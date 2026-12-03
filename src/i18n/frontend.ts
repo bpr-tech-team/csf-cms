@@ -61,6 +61,25 @@ export const frontendMessages: Record<
             more: string;
             page: string;
         };
+        serviceOrders: {
+            title: string;
+            signOut: string;
+            active: string;
+            history: string;
+            empty: string;
+            search: string;
+            clearSearch: string;
+            searchHint: string;
+            searchResultCount: string;
+            noSearchResults: string;
+            repairNumber: string;
+            deviceName: string;
+            serialNumber: string;
+            repairType: string;
+            receivedOn: string;
+            completedOn: string;
+            status: string;
+        };
         selectSlide: string;
         slide: string;
     }
@@ -128,6 +147,26 @@ export const frontendMessages: Record<
             more: "Další stránky",
             page: "Strana",
         },
+        serviceOrders: {
+            title: "Přehled zakázek",
+            signOut: "Odhlásit se",
+            active: "Aktivní zakázky",
+            history: "Historie zakázek",
+            empty: "Zatím tu nejsou žádné zakázky.",
+            search: "Hledat v zakázkách",
+            clearSearch: "Vymazat hledání",
+            searchHint:
+                "Podle čísla zakázky, názvu zařízení nebo výrobního čísla.",
+            searchResultCount: "Počet nalezených zakázek",
+            noSearchResults: "Žádné zakázky neodpovídají hledání.",
+            repairNumber: "Číslo zakázky",
+            deviceName: "Zařízení",
+            serialNumber: "Výrobní číslo",
+            repairType: "Typ opravy",
+            receivedOn: "Přijato",
+            completedOn: "Ukončeno",
+            status: "Stav",
+        },
         selectSlide: "Přepnout snímek",
         slide: "Snímek",
     },
@@ -193,6 +232,26 @@ export const frontendMessages: Record<
             next: "Next",
             more: "More pages",
             page: "Page",
+        },
+        serviceOrders: {
+            title: "Service orders",
+            signOut: "Sign out",
+            active: "Active orders",
+            history: "Order history",
+            empty: "No service orders yet.",
+            search: "Search service orders",
+            clearSearch: "Clear search",
+            searchHint:
+                "Search by order number, device name, or serial number.",
+            searchResultCount: "Number of matching orders",
+            noSearchResults: "No orders match your search.",
+            repairNumber: "Order number",
+            deviceName: "Device",
+            serialNumber: "Serial number",
+            repairType: "Repair type",
+            receivedOn: "Received",
+            completedOn: "Completed",
+            status: "Status",
         },
         selectSlide: "Select slide",
         slide: "Slide",

@@ -5,6 +5,7 @@ declare global {
             DATABASE_URL: string;
             NEXT_PUBLIC_SERVER_URL: string;
             VERCEL_PROJECT_PRODUCTION_URL: string;
+            CSF_SERVICE_SYNC_KEY?: string;
             BLOB_READ_WRITE_TOKEN?: string;
             BLOB_PUBLIC_URL?: string;
             SMTP_FROM_ADDRESS?: string;
