@@ -4,11 +4,17 @@ import { BlockSection } from "@/components/BlockSection";
 import type { BlockSpacingProps } from "@/utilities/blockSpacing";
 import { useId, useRef, useState, type FormEvent } from "react";
 import { LoaderCircle } from "lucide-react";
+import { useRouter } from "next/navigation";
 
+import {
+    serviceOrdersPath,
+    serviceSignInEndpoint,
+} from "@/client-service/paths";
 import { Eyebrow } from "@/components/Eyebrow";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { defaultLocale, type AppLocale } from "@/i18n/config";
 import type { ClientServiceBlock as ClientServiceBlockProps } from "@/payload-types";
 import { applyTypography } from "@/utilities/typography";
@@ -17,13 +23,13 @@ const messages = {
     cs: {
         pending: "Přihlašování…",
         unavailable:
-            "Přihlášení do zákaznické zóny zatím není dostupné. Zkuste to prosím později.",
+            "Přihlášení do zákaznické zóny je dočasně nedostupné. Zkuste to prosím později.",
         error: "Přihlášení se nezdařilo. Zkuste to prosím znovu.",
     },
     en: {
         pending: "Signing in…",
         unavailable:
-            "Client sign-in is not available yet. Please try again later.",
+            "Client sign-in is temporarily unavailable. Please try again later.",
         error: "Sign-in failed. Please try again.",
     },
 };
@@ -43,6 +49,7 @@ export const ClientServiceBlock = ({
     locale = defaultLocale,
 }: ClientServiceBlockProps & BlockSpacingProps & { locale?: AppLocale }) => {
     const id = useId();
+    const router = useRouter();
     const submitting = useRef(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [error, setError] = useState<string>();
@@ -59,7 +66,7 @@ export const ClientServiceBlock = ({
         setError(undefined);
 
         try {
-            const response = await fetch("/api/client-service", {
+            const response = await fetch(serviceSignInEndpoint, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
@@ -68,8 +75,11 @@ export const ClientServiceBlock = ({
                 }),
             });
 
-            // The endpoint is a stub; it cannot establish an authenticated session yet.
-            setError(response.status === 501 ? copy.unavailable : copy.error);
+            if (response.ok) {
+                router.replace(serviceOrdersPath);
+                return;
+            }
+            setError(response.status >= 500 ? copy.unavailable : copy.error);
         } catch {
             setError(copy.error);
         } finally {
@@ -119,19 +129,20 @@ export const ClientServiceBlock = ({
                 className="mx-auto mt-10 max-w-[672px] rounded-[16px] border border-brand-500/10 bg-brand-500/5 p-6 md:mt-12 md:p-10"
                 method="post"
                 onSubmit={onSubmit}
-                action="/api/client-service"
+                action={serviceSignInEndpoint}
             >
                 <fieldset
                     className="m-0 min-w-0 border-0 p-0"
                     disabled={isSubmitting}
                 >
                     <div>
-                        <label
+                        <Label
                             className="mb-2 block text-xs leading-[18px] font-semibold uppercase"
                             htmlFor={`${id}-login`}
+                            typography={false}
                         >
                             {applyTypography(loginLabel, { locale })}
-                        </label>
+                        </Label>
                         <Input
                             autoComplete="username"
                             autoCapitalize="none"
@@ -145,12 +156,13 @@ export const ClientServiceBlock = ({
                         />
                     </div>
                     <div className="mt-5">
-                        <label
+                        <Label
                             className="mb-2 block text-xs leading-[18px] font-semibold uppercase"
                             htmlFor={`${id}-password`}
+                            typography={false}
                         >
                             {applyTypography(passwordLabel, { locale })}
-                        </label>
+                        </Label>
                         <Input
                             autoComplete="current-password"
                             className="h-[47px] rounded-xs border-brand-500/15 bg-brand-500/5 px-4 text-paper-0 placeholder:text-paper-0/50"

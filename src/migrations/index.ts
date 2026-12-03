@@ -37,6 +37,8 @@ import * as migration_20261127_133245_pdf_downloads from "./20261127_133245_pdf_
 import * as migration_20261127_190026_form_large_text from "./20261127_190026_form_large_text";
 import * as migration_20261127_213801_centered_cta_theme from "./20261127_213801_centered_cta_theme";
 import * as migration_20261128_074638_redirect_http_status from "./20261128_074638_redirect_http_status";
+import * as migration_20261203_062658_client_service from "./20261203_062658_client_service";
+import * as migration_20261203_073840_service_customer_login_index from "./20261203_073840_service_customer_login_index";
 
 export const migrations = [
     {
@@ -233,5 +235,15 @@ export const migrations = [
         up: migration_20261128_074638_redirect_http_status.up,
         down: migration_20261128_074638_redirect_http_status.down,
         name: "20261128_074638_redirect_http_status",
+    },
+    {
+        up: migration_20261203_062658_client_service.up,
+        down: migration_20261203_062658_client_service.down,
+        name: "20261203_062658_client_service",
+    },
+    {
+        up: migration_20261203_073840_service_customer_login_index.up,
+        down: migration_20261203_073840_service_customer_login_index.down,
+        name: "20261203_073840_service_customer_login_index",
     },
 ];

@@ -17,6 +17,7 @@ import { getServerSideURL } from "./utilities/getURL";
 import { defaultLocale, localeLabels, locales } from "@/i18n/config";
 import { createSMTPEmailAdapter } from "@/email/smtp";
 import { accentInsensitivePostgresAdapter } from "./db/accentInsensitivePostgresAdapter";
+import { clientServiceTables } from "./client-service/schema";
 
 const filename = fileURLToPath(import.meta.url);
 const dirname = path.dirname(filename);
@@ -91,6 +92,12 @@ export default buildConfig({
         })),
     },
     db: accentInsensitivePostgresAdapter({
+        beforeSchemaInit: [
+            ({ schema }) => ({
+                ...schema,
+                tables: { ...schema.tables, ...clientServiceTables },
+            }),
+        ],
         migrationDir: path.resolve(dirname, "migrations"),
         pool: {
             connectionString: process.env.DATABASE_URL || "",
