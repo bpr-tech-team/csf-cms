@@ -1,72 +1,113 @@
+import { z } from "zod";
+
 export class InvalidSyncInput extends Error {}
 
-function parameter(query: URLSearchParams, name: string): string | undefined {
-    const values = query.getAll(name);
-    if (values.length > 1 || values[0]?.includes("\0")) {
-        throw new InvalidSyncInput(name);
-    }
-    return values[0];
-}
+export type SyncTarget =
+    { operation: "create" } | { operation: "update"; pathId: string };
 
-function identifier(value: string | undefined) {
-    const number =
-        value !== undefined && /^-?\d+$/.test(value) ? Number(value) : NaN;
+export type SyncOperation = SyncTarget["operation"];
+
+const syncId = z.int32();
+const pathId = z
+    .string()
+    .regex(/^-?\d+$/)
+    .transform(Number)
+    .pipe(syncId);
+const syncText = z.string().refine((value) => !value.includes("\0"));
+const login = syncText.trim();
+const password = syncText.min(1);
+const completionFlag = z.literal([0, 1]).transform((value) => value === 1);
+const repairDate = z.union([
+    z.literal("").transform(() => undefined),
+    z
+        .string()
+        .regex(/^\d{2}\.\d{2}\.(?!0000)\d{4}$/)
+        .transform((value) => {
+            const [day, month, year] = value.split(".");
+            return `${year}-${month}-${day}`;
+        })
+        .pipe(z.iso.date()),
+]);
+
+const customerPatch = z.strictObject({
+    login: login.optional(),
+    code: password.optional(),
+    comp: syncText.optional(),
+    uname: syncText.optional(),
+});
+
+const customerPost = customerPatch.extend({
+    uid: syncId,
+    login: login.min(1),
+    code: password,
+});
+
+const repairPatch = z.strictObject({
+    uid: syncId.optional(),
+    success: completionFlag.optional(),
+    type: syncText.optional(),
+    dname: syncText.optional(),
+    dsn: syncText.optional(),
+    state: syncText.optional(),
+    startdate: repairDate.optional(),
+    enddate: repairDate.optional(),
+});
+
+const repairPost = repairPatch.extend({
+    repid: syncId,
+    uid: syncId,
+    success: completionFlag,
+});
+
+function parseSyncValue<Output>(schema: z.ZodType<Output>, input: unknown) {
+    // Zod skips this key even in strict objects. The sync API rejects every unknown key.
     if (
-        !Number.isInteger(number) ||
-        number < -2147483648 ||
-        number > 2147483647
+        typeof input === "object" &&
+        input !== null &&
+        Object.hasOwn(input, "__proto__")
     ) {
-        throw new InvalidSyncInput("identifier");
+        throw new InvalidSyncInput();
     }
-    return number;
+    const result = schema.safeParse(input);
+    if (!result.success) throw new InvalidSyncInput();
+    return result.data;
 }
 
-function repairDate(value: string | undefined) {
-    if (value === undefined || value === "") return undefined;
-    const date = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(value);
-    if (!date || date[3] === "0000") throw new InvalidSyncInput("date");
-    const iso = `${date[3]}-${date[2]}-${date[1]}`;
-    const timestamp = new Date(`${iso}T00:00:00Z`);
-    if (
-        Number.isNaN(timestamp.getTime()) ||
-        timestamp.toISOString().slice(0, 10) !== iso
-    ) {
-        throw new InvalidSyncInput("date");
-    }
-    return iso;
-}
-
-function repairEnded(value: string | undefined) {
-    if (value === undefined) return undefined;
-    if (value !== "0" && value !== "1") throw new InvalidSyncInput("success");
-    return value === "1";
-}
-
-export function parseCustomerSyncInput(query: URLSearchParams) {
-    const password = parameter(query, "code");
-    if (password === "") throw new InvalidSyncInput("code");
-
+export function parseCustomerSyncInput(input: unknown, target: SyncTarget) {
+    const body =
+        target.operation === "create"
+            ? parseSyncValue(customerPost, input)
+            : {
+                  ...parseSyncValue(customerPatch, input),
+                  uid: parseSyncValue(pathId, target.pathId),
+              };
     return {
-        customerId: identifier(parameter(query, "uid")),
-        login: parameter(query, "login")?.trim(),
-        password,
-        company: parameter(query, "comp"),
-        contactName: parameter(query, "uname"),
+        customerId: body.uid,
+        login: body.login,
+        password: body.code,
+        company: body.comp,
+        contactName: body.uname,
     };
 }
 
-export function parseRepairSyncInput(query: URLSearchParams) {
-    const uid = parameter(query, "uid");
+export function parseRepairSyncInput(input: unknown, target: SyncTarget) {
+    const body =
+        target.operation === "create"
+            ? parseSyncValue(repairPost, input)
+            : {
+                  ...parseSyncValue(repairPatch, input),
+                  repid: parseSyncValue(pathId, target.pathId),
+              };
     return {
-        repairId: identifier(parameter(query, "repid")),
-        customerId: uid === undefined ? undefined : identifier(uid),
-        ended: repairEnded(parameter(query, "success")),
-        repairType: parameter(query, "type"),
-        deviceName: parameter(query, "dname"),
-        serialNumber: parameter(query, "dsn"),
-        status: parameter(query, "state"),
-        receivedOn: repairDate(parameter(query, "startdate")),
-        completedOn: repairDate(parameter(query, "enddate")),
+        repairId: body.repid,
+        customerId: body.uid,
+        ended: body.success,
+        repairType: body.type,
+        deviceName: body.dname,
+        serialNumber: body.dsn,
+        status: body.state,
+        receivedOn: body.startdate,
+        completedOn: body.enddate,
     };
 }
 

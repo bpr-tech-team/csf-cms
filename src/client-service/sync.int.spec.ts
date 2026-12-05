@@ -1,24 +1,31 @@
 // @vitest-environment node
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { POST as createCustomer } from "@/app/(frontend)/api/service-sync/customers/route";
+import { PATCH as updateCustomer } from "@/app/(frontend)/api/service-sync/customers/[id]/route";
+import { POST as createRepair } from "@/app/(frontend)/api/service-sync/repairs/route";
 import { getServiceDatabase } from "./database";
 import { hashServicePassword, verifyServicePassword } from "./passwords";
 import { isSameOriginServiceRequest } from "./request";
-import { rejectServiceSyncHead, serviceSyncRoute } from "./sync-route";
 
 vi.mock("./database", () => ({ getServiceDatabase: vi.fn() }));
 
-function request(parameters: Record<string, string> = {}) {
-    const query = new URLSearchParams({
-        auth: "synthetic-test-key",
-        ...parameters,
+const testKey = "synthetic-test-key";
+
+function request(path: string, init?: RequestInit) {
+    return new Request(`http://localhost/api/service-sync/${path}`, {
+        method: "POST",
+        headers: {
+            Authorization: `Bearer ${testKey}`,
+            "Content-Type": "application/json",
+        },
+        ...init,
     });
-    return new Request(`http://localhost/api/service-sync?${query}`);
 }
 
 describe("CSF synchronization request validation", () => {
     beforeEach(() => {
-        vi.stubEnv("CSF_SERVICE_SYNC_KEY", "synthetic-test-key");
+        vi.stubEnv("CSF_SERVICE_SYNC_KEY", testKey);
         vi.mocked(getServiceDatabase).mockClear();
     });
 
@@ -26,45 +33,119 @@ describe("CSF synchronization request validation", () => {
         vi.unstubAllEnvs();
     });
 
-    it("rejects an invalid or repeated key without accessing the database", async () => {
-        const handler = serviceSyncRoute("customer", "create");
-        const invalid = await handler(request({ auth: "different-test-key" }));
-        const repeated = await handler(
-            new Request(`${request().url}&auth=synthetic-test-key`),
-        );
-        expect(invalid.status).toBe(401);
-        expect(repeated.status).toBe(401);
-        expect(invalid.headers.get("cache-control")).toBe("no-store");
-        expect(getServiceDatabase).not.toHaveBeenCalled();
-    });
+    it.each([
+        ["missing", undefined],
+        ["invalid", "Bearer different-test-key"],
+        ["wrong scheme", `Basic ${testKey}`],
+        ["combined", `Bearer ${testKey}, Bearer ${testKey}`],
+    ] as const)(
+        "rejects a %s Bearer key even when a key is supplied in the URL",
+        async (_, authorization) => {
+            const response = await createCustomer(
+                request(`customers?auth=${testKey}`, {
+                    headers: authorization
+                        ? { Authorization: authorization }
+                        : {},
+                    body: "{",
+                }),
+            );
+            expect(response.status).toBe(401);
+            expect(response.headers.get("www-authenticate")).toBe("Bearer");
+            expect(response.headers.get("cache-control")).toBe("no-store");
+            expect(await response.json()).toEqual({
+                ok: false,
+                code: "UNAUTHORIZED",
+            });
+            expect(getServiceDatabase).not.toHaveBeenCalled();
+        },
+    );
 
     it("returns a service error when a key hasn't been configured", async () => {
         vi.stubEnv("CSF_SERVICE_SYNC_KEY", "");
-        const response = await serviceSyncRoute(
-            "customer",
-            "create",
-        )(request());
+        const response = await createCustomer(request("customers"));
         expect(response.status).toBe(503);
         expect(getServiceDatabase).not.toHaveBeenCalled();
     });
 
-    it("rejects HEAD without writing a record", () => {
-        const response = rejectServiceSyncHead();
-        expect(response.status).toBe(405);
-        expect(response.headers.get("allow")).toContain("GET");
+    it("rejects query parameters even with a valid Bearer key", async () => {
+        const response = await createCustomer(
+            request("customers?uid=900001", { body: "{}" }),
+        );
+        expect(response.status).toBe(400);
+        expect(await response.json()).toEqual({
+            ok: false,
+            code: "INVALID_INPUT",
+        });
+        expect(getServiceDatabase).not.toHaveBeenCalled();
+    });
+
+    it("requires a JSON content type", async () => {
+        const response = await createCustomer(
+            request("customers", {
+                headers: { Authorization: `Bearer ${testKey}` },
+                body: "{}",
+            }),
+        );
+        expect(response.status).toBe(415);
+        expect(await response.json()).toEqual({
+            ok: false,
+            code: "UNSUPPORTED_MEDIA_TYPE",
+        });
         expect(getServiceDatabase).not.toHaveBeenCalled();
     });
 
     it.each([
         ["impossible date", { startdate: "29.02.2026" }],
-        ["invalid completion flag", { success: "true" }],
-        ["out-of-range identifier", { repid: "2147483648" }],
-        ["missing required link", { uid: "" }],
+        ["year zero", { enddate: "01.01.0000" }],
+        ["invalid completion flag", { success: "0" }],
+        ["out-of-range identifier", { repid: 2147483648 }],
+        ["missing required link", { uid: undefined }],
+        ["a string identifier", { uid: "900001" }],
+        ["a null field", { state: null }],
+        ["a NUL character", { dname: "device\0name" }],
+        ["an unknown field", { action: "create" }],
+        ["a prototype key", { ["__proto__"]: {} }],
     ])("rejects %s before accessing the database", async (_, values) => {
-        const response = await serviceSyncRoute(
-            "repair",
-            "create",
-        )(request({ repid: "990001", uid: "900001", success: "0", ...values }));
+        const response = await createRepair(
+            request("repairs", {
+                body: JSON.stringify({
+                    repid: 990001,
+                    uid: 900001,
+                    success: 0,
+                    ...values,
+                }),
+            }),
+        );
+        expect(response.status).toBe(400);
+        expect(await response.json()).toEqual({
+            ok: false,
+            code: "INVALID_INPUT",
+        });
+        expect(getServiceDatabase).not.toHaveBeenCalled();
+    });
+
+    it.each(["{", "[]", "null"])(
+        "rejects a malformed or non-object JSON body (%s)",
+        async (body) => {
+            const response = await createCustomer(
+                request("customers", { body }),
+            );
+            expect(response.status).toBe(400);
+            expect(getServiceDatabase).not.toHaveBeenCalled();
+        },
+    );
+
+    it.each([
+        ["an invalid path identifier", "2147483648", {}],
+        ["a second identifier in the body", "900001", { uid: 900002 }],
+    ])("rejects %s on PATCH", async (_, id, body) => {
+        const response = await updateCustomer(
+            request(`customers/${id}`, {
+                method: "PATCH",
+                body: JSON.stringify(body),
+            }),
+            { params: Promise.resolve({ id }) },
+        );
         expect(response.status).toBe(400);
         expect(getServiceDatabase).not.toHaveBeenCalled();
     });

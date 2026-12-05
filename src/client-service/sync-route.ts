@@ -4,24 +4,35 @@ import {
     InvalidSyncInput,
     parseCustomerSyncInput,
     parseRepairSyncInput,
-} from "./sync-input";
-import {
-    syncCustomer,
-    syncRepair,
     type SyncOperation,
-    type SyncResult,
-} from "./sync";
+    type SyncTarget,
+} from "./sync-input";
+import { syncCustomer, syncRepair, type SyncResult } from "./sync";
 
-const syncStatus: Record<SyncResult, number> = {
-    saved: 200,
-    "invalid-input": 400,
-    "login-conflict": 409,
-};
+const errorStatuses = {
+    INVALID_INPUT: 400,
+    UNAUTHORIZED: 401,
+    NOT_FOUND: 404,
+    LOGIN_CONFLICT: 409,
+    UNSUPPORTED_MEDIA_TYPE: 415,
+    INTERNAL_ERROR: 500,
+    SERVICE_UNAVAILABLE: 503,
+} as const;
 
-function syncResponse(status: number) {
+const syncErrorCodes = {
+    "invalid-input": "INVALID_INPUT",
+    "not-found": "NOT_FOUND",
+    "login-conflict": "LOGIN_CONFLICT",
+} as const;
+
+function errorResponse(code: keyof typeof errorStatuses) {
+    const headers =
+        code === "UNAUTHORIZED"
+            ? { ...serviceNoStoreHeaders, "WWW-Authenticate": "Bearer" }
+            : serviceNoStoreHeaders;
     return Response.json(
-        { ok: status === 200 },
-        { status, headers: serviceNoStoreHeaders },
+        { ok: false, code },
+        { status: errorStatuses[code], headers },
     );
 }
 
@@ -29,42 +40,111 @@ function digest(value: string) {
     return createHash("sha256").update(value).digest();
 }
 
-export function serviceSyncRoute(
-    entity: "customer" | "repair",
-    operation: SyncOperation,
-) {
-    return async (request: Request) => {
-        const key = process.env.CSF_SERVICE_SYNC_KEY;
-        if (!key) return syncResponse(503);
+function isAuthorizedSyncRequest(request: Request, key: string) {
+    // Route Handlers receive normalized headers. Reject any combined values still visible here.
+    const header = request.headers.get("authorization");
+    const token = /^Bearer +([A-Za-z0-9._~+/-]+=*)$/i.exec(header ?? "")?.[1];
+    return token !== undefined && timingSafeEqual(digest(token), digest(key));
+}
 
-        const query = new URL(request.url).searchParams;
-        const credentials = query.getAll("auth");
-        if (
-            credentials.length !== 1 ||
-            !timingSafeEqual(digest(credentials[0]), digest(key))
-        ) {
-            return syncResponse(401);
+async function readJson(request: Request): Promise<unknown> {
+    try {
+        return await request.json();
+    } catch {
+        throw new InvalidSyncInput();
+    }
+}
+
+function createSyncRoute<Input>(
+    resource: "customers" | "repairs",
+    parse: (body: unknown, target: SyncTarget) => Input,
+    save: (input: Input, operation: SyncOperation) => Promise<SyncResult>,
+    getRecordId: (input: Input) => number,
+) {
+    async function handle(request: Request, target: SyncTarget) {
+        const key = process.env.CSF_SERVICE_SYNC_KEY;
+        if (!key) return errorResponse("SERVICE_UNAVAILABLE");
+        if (!isAuthorizedSyncRequest(request, key)) {
+            return errorResponse("UNAUTHORIZED");
+        }
+        if (new URL(request.url).search) {
+            return errorResponse("INVALID_INPUT");
+        }
+
+        const contentType = request.headers
+            .get("content-type")
+            ?.split(";", 1)[0]
+            .trim()
+            .toLowerCase();
+        if (contentType !== "application/json") {
+            return errorResponse("UNSUPPORTED_MEDIA_TYPE");
         }
 
         try {
-            const result =
-                entity === "customer"
-                    ? await syncCustomer(
-                          parseCustomerSyncInput(query),
-                          operation,
-                      )
-                    : await syncRepair(parseRepairSyncInput(query), operation);
-            return syncResponse(syncStatus[result]);
+            const input = parse(await readJson(request), target);
+            const result = await save(input, target.operation);
+            if (result === "created") {
+                return Response.json(
+                    { ok: true },
+                    {
+                        status: 201,
+                        headers: {
+                            ...serviceNoStoreHeaders,
+                            Location: `/api/service-sync/${resource}/${getRecordId(input)}`,
+                        },
+                    },
+                );
+            }
+            if (result === "saved") {
+                return Response.json(
+                    { ok: true },
+                    { headers: serviceNoStoreHeaders },
+                );
+            }
+            return errorResponse(syncErrorCodes[result]);
         } catch (error) {
-            return syncResponse(error instanceof InvalidSyncInput ? 400 : 500);
+            return errorResponse(
+                error instanceof InvalidSyncInput
+                    ? "INVALID_INPUT"
+                    : "INTERNAL_ERROR",
+            );
         }
+    }
+
+    return {
+        create: (request: Request) => handle(request, { operation: "create" }),
+        async update(
+            request: Request,
+            { params }: { params: Promise<{ id: string }> },
+        ) {
+            const { id } = await params;
+            return handle(request, { operation: "update", pathId: id });
+        },
     };
 }
 
-// Next.js normally invokes GET for HEAD if a route does not define HEAD.
-export function rejectServiceSyncHead() {
-    return new Response(null, {
-        status: 405,
-        headers: { ...serviceNoStoreHeaders, Allow: "GET, OPTIONS" },
-    });
+export const customerSyncRoute = createSyncRoute(
+    "customers",
+    parseCustomerSyncInput,
+    syncCustomer,
+    (customer) => customer.customerId,
+);
+export const repairSyncRoute = createSyncRoute(
+    "repairs",
+    parseRepairSyncInput,
+    syncRepair,
+    (repair) => repair.repairId,
+);
+
+export function serviceSyncMethods(method: "POST" | "PATCH") {
+    const headers = { ...serviceNoStoreHeaders, Allow: `${method}, OPTIONS` };
+    const optionsHeaders =
+        method === "PATCH"
+            ? { ...headers, "Accept-Patch": "application/json" }
+            : headers;
+    return {
+        reject: () => new Response(null, { status: 405, headers }),
+        options: () =>
+            new Response(null, { status: 204, headers: optionsHeaders }),
+    };
 }

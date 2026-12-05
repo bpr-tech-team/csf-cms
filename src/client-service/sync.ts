@@ -7,10 +7,14 @@ import {
     serviceCustomers,
     serviceRepairs,
 } from "./schema";
-import type { CustomerSyncInput, RepairSyncInput } from "./sync-input";
+import type {
+    CustomerSyncInput,
+    RepairSyncInput,
+    SyncOperation,
+} from "./sync-input";
 
-export type SyncOperation = "create" | "update";
-export type SyncResult = "saved" | "invalid-input" | "login-conflict";
+export type SyncResult =
+    "created" | "saved" | "invalid-input" | "not-found" | "login-conflict";
 
 function isLoginConflict(error: unknown) {
     const cause = error instanceof DrizzleQueryError ? error.cause : error;
@@ -44,41 +48,36 @@ export async function syncCustomer(
                 .where(byId)
                 .limit(1);
 
-            if (existing) {
-                if (
-                    operation === "create" ||
-                    !hasDefinedValues({ ...details, password })
-                )
-                    return "saved";
-                const passwordHash =
-                    password === undefined
-                        ? undefined
-                        : await hashServicePassword(password);
+            let passwordHash: string | undefined;
+            if (!existing) {
+                if (!registration) return "not-found";
+                passwordHash = await hashServicePassword(registration.password);
+                const [created] = await tx
+                    .insert(serviceCustomers)
+                    .values({
+                        customerId,
+                        login: registration.login,
+                        ...details,
+                        passwordHash,
+                    })
+                    .onConflictDoNothing({
+                        target: serviceCustomers.customerId,
+                    })
+                    .returning({ id: serviceCustomers.customerId });
+                if (created) return "created";
+            }
+
+            if (
+                operation === "update" &&
+                hasDefinedValues({ ...details, password })
+            ) {
+                if (password !== undefined && passwordHash === undefined) {
+                    passwordHash = await hashServicePassword(password);
+                }
                 await tx
                     .update(serviceCustomers)
                     .set({ ...details, passwordHash })
                     .where(byId);
-                return "saved";
-            }
-
-            if (!registration) return "invalid-input";
-
-            const changes = {
-                ...details,
-                passwordHash: await hashServicePassword(registration.password),
-            };
-            const insert = tx
-                .insert(serviceCustomers)
-                .values({ customerId, login: registration.login, ...changes });
-            if (operation === "create") {
-                await insert.onConflictDoNothing({
-                    target: serviceCustomers.customerId,
-                });
-            } else {
-                await insert.onConflictDoUpdate({
-                    target: serviceCustomers.customerId,
-                    set: changes,
-                });
             }
             return "saved";
         });
@@ -93,27 +92,49 @@ export async function syncRepair(
     operation: SyncOperation,
 ): Promise<SyncResult> {
     const { customerId, ended } = changes;
-    const canInsert = customerId !== undefined && ended !== undefined;
-    if (operation === "create" && !canInsert) return "invalid-input";
+    const newRepair =
+        customerId !== undefined && ended !== undefined
+            ? { ...changes, repairId, customerId, ended }
+            : undefined;
+    if (operation === "create" && !newRepair) return "invalid-input";
 
     const db = await getServiceDatabase();
-    if (canInsert) {
-        const insert = db
-            .insert(serviceRepairs)
-            .values({ ...changes, repairId, customerId, ended });
-        const target = serviceRepairs.repairId;
-        if (operation === "create") {
-            await insert.onConflictDoNothing({ target });
-        } else {
-            await insert.onConflictDoUpdate({ target, set: changes });
-        }
-        return "saved";
+    const byId = eq(serviceRepairs.repairId, repairId);
+    const selectedId = { id: serviceRepairs.repairId };
+    async function updateExisting(
+        database: Pick<typeof db, "update" | "select">,
+    ): Promise<SyncResult> {
+        const [existing] = hasDefinedValues(changes)
+            ? await database
+                  .update(serviceRepairs)
+                  .set(changes)
+                  .where(byId)
+                  .returning(selectedId)
+            : await database
+                  .select(selectedId)
+                  .from(serviceRepairs)
+                  .where(byId)
+                  .limit(1);
+        return existing ? "saved" : "not-found";
     }
 
-    const byId = eq(serviceRepairs.repairId, repairId);
-    const id = { id: serviceRepairs.repairId };
-    const [existing] = hasDefinedValues(changes)
-        ? await db.update(serviceRepairs).set(changes).where(byId).returning(id)
-        : await db.select(id).from(serviceRepairs).where(byId).limit(1);
-    return existing ? "saved" : "invalid-input";
+    if (!newRepair) return updateExisting(db);
+
+    const insertRepair = async (database: Pick<typeof db, "insert">) => {
+        const [created] = await database
+            .insert(serviceRepairs)
+            .values(newRepair)
+            .onConflictDoNothing({ target: serviceRepairs.repairId })
+            .returning(selectedId);
+        return created !== undefined;
+    };
+
+    if (operation === "create") {
+        return (await insertRepair(db)) ? "created" : "saved";
+    }
+
+    return db.transaction(async (tx) => {
+        if (await insertRepair(tx)) return "created";
+        return updateExisting(tx);
+    });
 }

@@ -21,6 +21,7 @@
         "check": "pnpm format:check && pnpm lint && pnpm typecheck",
         "test": "pnpm run test:int && pnpm run test:e2e",
         "test:int": "cross-env NODE_OPTIONS=--no-deprecation vitest run --config ./vitest.config.mts",
+        "test:service-sync": "cross-env NODE_OPTIONS=--no-deprecation vitest run --config ./vitest.service-sync.config.mts",
         "test:e2e": "cross-env NODE_OPTIONS=\"--no-deprecation --import=tsx/esm\" playwright test --config=playwright.config.ts"
     },
     "dependencies": {
@@ -68,7 +69,8 @@
         "sanitize-html": "^2.17.7",
         "sharp": "0.35.4",
         "tailwind-merge": "^3.4.0",
-        "typopo": "3.1.0"
+        "typopo": "3.1.0",
+        "zod": "4.4.3"
     },
     "devDependencies": {
         "@eslint/eslintrc": "^3.2.0",
