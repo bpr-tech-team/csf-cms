@@ -12,6 +12,7 @@ import { getCanonicalUrl } from "@/seo/config";
 import { getSeoTitle } from "@/seo/getSeoTitle";
 import { getPagePath } from "@/utilities/getPagePath";
 import { renderFormEmails } from "@/email/richText";
+import { revalidateForms } from "@/hooks/revalidateForms";
 import { validateFormSubmission } from "@/hooks/validateFormSubmission";
 import { verifyFormRecaptcha } from "@/hooks/verifyFormRecaptcha";
 import {
@@ -19,6 +20,7 @@ import {
     notifyFallbackForFormsWithoutEmails,
     withEmailFallback,
 } from "@/email/fallback";
+import { checkboxWithRichLabel } from "./formCheckbox";
 import { formLabels, formSubmissionLabels } from "./formLabels";
 
 const generateTitle: GenerateTitle<Page> = ({ doc, locale }) =>
@@ -82,10 +84,14 @@ export const plugins: Plugin[] = [
         beforeEmail: withEmailFallback(renderFormEmails),
         defaultToEmail: getEmailFallbacks().to,
         fields: {
+            checkbox: checkboxWithRichLabel,
             payment: false,
         },
         formOverrides: {
             fields: formLabels,
+            hooks: {
+                afterChange: [revalidateForms],
+            },
             labels: {
                 plural: {
                     cs: "Formuláře",

@@ -1,6 +1,14 @@
 import { frontendMessages } from "@/i18n/frontend";
 import { useLocale } from "@/providers/Locale";
 import type { CheckboxField } from "@payloadcms/plugin-form-builder/types";
+import type {
+    DefaultNodeTypes,
+    DefaultTypedEditorState,
+} from "@payloadcms/richtext-lexical";
+import {
+    RichText,
+    type JSXConvertersFunction,
+} from "@payloadcms/richtext-lexical/react";
 import type { Control, FieldValues } from "react-hook-form";
 
 import { Checkbox as CheckboxUi } from "@/components/ui/checkbox";
@@ -12,14 +20,18 @@ import {
     FormMessage,
     RequiredMark,
 } from "@/components/ui/form";
+import { jsxConverters } from "@/components/RichText";
+import type { AppLocale } from "@/i18n/config";
 import React from "react";
 
 export const Checkbox: React.FC<
     CheckboxField & {
         control: Control<FieldValues>;
+        richLabel?: DefaultTypedEditorState | null;
     }
-> = ({ name, defaultValue, label, control, required }) => {
-    const messages = frontendMessages[useLocale()].form;
+> = ({ name, defaultValue, label, richLabel, control, required }) => {
+    const locale = useLocale();
+    const messages = frontendMessages[locale].form;
 
     return (
         <FormField
@@ -39,7 +51,15 @@ export const Checkbox: React.FC<
                             />
                         </FormControl>
                         <FormLabel>
-                            {label}
+                            {hasContent(richLabel) ? (
+                                <RichText
+                                    converters={labelConverters(locale)}
+                                    data={richLabel}
+                                    disableContainer
+                                />
+                            ) : (
+                                label
+                            )}
                             {required && <RequiredMark />}
                         </FormLabel>
                     </div>
@@ -50,3 +70,25 @@ export const Checkbox: React.FC<
         />
     );
 };
+
+const hasContent = (
+    data: DefaultTypedEditorState | null | undefined,
+): data is DefaultTypedEditorState =>
+    data?.root?.children?.some(
+        (node) =>
+            "children" in node &&
+            Array.isArray(node.children) &&
+            node.children.length > 0,
+    ) ?? false;
+
+// A label holds phrasing content only: paragraphs become spans, links stay links.
+const labelConverters =
+    (locale: AppLocale): JSXConvertersFunction<DefaultNodeTypes> =>
+    (args) => ({
+        ...jsxConverters(locale)(args),
+        paragraph: ({ node, nodesToJSX }) => (
+            <span className="block">
+                {nodesToJSX({ nodes: node.children })}
+            </span>
+        ),
+    });

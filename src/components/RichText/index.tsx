@@ -38,7 +38,7 @@ const internalDocToHref = (
     );
 };
 
-const jsxConverters =
+export const jsxConverters =
     (locale: AppLocale): JSXConvertersFunction<DefaultNodeTypes> =>
     ({ defaultConverters }) => ({
         ...defaultConverters,

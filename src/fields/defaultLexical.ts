@@ -16,6 +16,40 @@ import {
 import { TextColorFeature } from "@/fields/TextColorFeature/server";
 import { withCzechLabels } from "@/i18n/lexical";
 
+/** Links to pages of the site or to external URLs, shared by all rich text editors. */
+export const pageLinkFeature = LinkFeature({
+    enabledCollections: ["pages"],
+    fields: ({ defaultFields }) => {
+        const defaultFieldsWithoutUrl = defaultFields.filter((field) => {
+            if ("name" in field && field.name === "url") return false;
+            return true;
+        });
+
+        return [
+            ...defaultFieldsWithoutUrl,
+            {
+                name: "url",
+                type: "text",
+                admin: {
+                    condition: (_data, siblingData) =>
+                        siblingData?.linkType !== "internal",
+                },
+                label: ({ t }) => t("fields:enterURL"),
+                required: true,
+                validate: ((value, options) => {
+                    if (
+                        (options?.siblingData as LinkFields)?.linkType ===
+                        "internal"
+                    ) {
+                        return true; // no validation needed, as no url should exist for internal links
+                    }
+                    return value ? true : options.req.t("validation:required");
+                }) as TextFieldSingleValidation,
+            },
+        ];
+    },
+});
+
 export const defaultLexical = lexicalEditor({
     features: [
         ParagraphFeature(),
@@ -28,42 +62,6 @@ export const defaultLexical = lexicalEditor({
         TextColorFeature(),
         FixedToolbarFeature(),
         InlineToolbarFeature(),
-        LinkFeature({
-            enabledCollections: ["pages"],
-            fields: ({ defaultFields }) => {
-                const defaultFieldsWithoutUrl = defaultFields.filter(
-                    (field) => {
-                        if ("name" in field && field.name === "url")
-                            return false;
-                        return true;
-                    },
-                );
-
-                return [
-                    ...defaultFieldsWithoutUrl,
-                    {
-                        name: "url",
-                        type: "text",
-                        admin: {
-                            condition: (_data, siblingData) =>
-                                siblingData?.linkType !== "internal",
-                        },
-                        label: ({ t }) => t("fields:enterURL"),
-                        required: true,
-                        validate: ((value, options) => {
-                            if (
-                                (options?.siblingData as LinkFields)
-                                    ?.linkType === "internal"
-                            ) {
-                                return true; // no validation needed, as no url should exist for internal links
-                            }
-                            return value
-                                ? true
-                                : options.req.t("validation:required");
-                        }) as TextFieldSingleValidation,
-                    },
-                ];
-            },
-        }),
+        pageLinkFeature,
     ],
 });

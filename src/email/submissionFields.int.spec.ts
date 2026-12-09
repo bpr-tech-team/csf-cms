@@ -62,4 +62,16 @@ describe("Submitted form fields in emails", () => {
                 "</table>",
         );
     });
+
+    it("keeps line breaks in values after escaping them", () => {
+        const entries = describeSubmission(fields, [
+            { field: "jmeno", value: "<b>A</b>\r\nB\nC" },
+        ]);
+        expect(renderSubmissionLines(entries)).toBe(
+            "Jméno a příjmení (jmeno): &lt;b&gt;A&lt;/b&gt;<br />B<br />C",
+        );
+        expect(renderSubmissionRows(entries)).toContain(
+            "<td>&lt;b&gt;A&lt;/b&gt;<br />B<br />C</td>",
+        );
+    });
 });
