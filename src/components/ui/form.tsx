@@ -1,6 +1,7 @@
 "use client";
 
 import { Slot } from "@radix-ui/react-slot";
+import { CircleAlert } from "lucide-react";
 import * as React from "react";
 import {
     Controller,
@@ -139,13 +140,27 @@ const FormMessage = React.forwardRef<
     return (
         <p
             ref={ref}
-            className={cn("text-sm text-destructive", className)}
+            className={cn(
+                "text-sm text-destructive",
+                error && "flex items-start gap-1.5",
+                className,
+            )}
             data-slot="form-message"
             id={formMessageId}
             role={error ? "alert" : undefined}
             {...props}
         >
-            {typographyChildren(body, { locale })}
+            {error ? (
+                <>
+                    <CircleAlert
+                        aria-hidden
+                        className="mt-0.75 size-3.5 shrink-0"
+                    />
+                    <span>{typographyChildren(body, { locale })}</span>
+                </>
+            ) : (
+                typographyChildren(body, { locale })
+            )}
         </p>
     );
 });

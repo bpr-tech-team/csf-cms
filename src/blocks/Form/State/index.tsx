@@ -45,7 +45,7 @@ export const State: React.FC<
                         onValueChange={field.onChange}
                         value={field.value || undefined}
                     >
-                        <FormControl>
+                        <FormControl ref={field.ref}>
                             <SelectTrigger className="w-full">
                                 <SelectValue placeholder={label} />
                             </SelectTrigger>

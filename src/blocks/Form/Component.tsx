@@ -18,9 +18,9 @@ import { Button } from "@/components/ui/button";
 import { Form } from "@/components/ui/form";
 import { getClientSideURL } from "@/utilities/getURL";
 import { cn } from "@/utilities/ui";
-import { CircleAlert, CircleCheck, LoaderCircle } from "lucide-react";
+import { CircleAlert, LoaderCircle, RotateCw } from "lucide-react";
 import { useRouter } from "next/navigation";
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import type { FieldValues } from "react-hook-form";
 import { useForm } from "react-hook-form";
 
@@ -28,6 +28,7 @@ import { LocaleProvider } from "@/providers/Locale";
 import { RECAPTCHA_HEADER } from "@/security/recaptcha";
 import { getRecaptchaToken, loadRecaptcha } from "@/security/recaptchaClient";
 
+import { FormConfirmation } from "./Confirmation";
 import { fields } from "./fields";
 import { EmployeeCard } from "./EmployeeCard";
 import styles from "./styles.module.css";
@@ -35,6 +36,25 @@ import styles from "./styles.module.css";
 export type FormBlockType = Omit<GeneratedFormBlock, "form"> & {
     form: FormType;
 };
+
+type FormFieldConfig = NonNullable<FormType["fields"]>[number];
+type NamedFormField = Extract<FormFieldConfig, { name: string }>;
+
+const isNamedField = (field: FormFieldConfig): field is NamedFormField =>
+    "name" in field && Boolean(field.name);
+
+// Explicit per-field defaults let `reset()` restore a clean form when the
+// visitor wants to send another message.
+const getDefaultValues = (formFields: FormType["fields"]): FieldValues =>
+    Object.fromEntries(
+        (formFields ?? []).filter(isNamedField).map((field) => {
+            const fallback = field.blockType === "checkbox" ? false : "";
+            const defaultValue =
+                "defaultValue" in field ? field.defaultValue : undefined;
+
+            return [field.name, defaultValue ?? fallback];
+        }),
+    );
 
 export const FormBlock: React.FC<
     {
@@ -67,19 +87,55 @@ export const FormBlock: React.FC<
     const messages = frontendMessages[locale].form;
 
     const formMethods = useForm({
-        defaultValues: formFromProps.fields || [],
+        defaultValues: getDefaultValues(formFromProps.fields),
     });
     const {
         control,
-        formState: { isSubmitting },
+        formState: { errors, isSubmitting, submitCount },
         handleSubmit,
+        reset,
+        setFocus,
     } = formMethods;
 
     const [hasSubmitted, setHasSubmitted] = useState(false);
     const [error, setError] = useState<string>();
+    const errorRef = useRef<HTMLDivElement>(null);
+    const submitButtonRef = useRef<HTMLButtonElement>(null);
+    const focusFirstFieldRef = useRef(false);
     const router = useRouter();
     const isHomepageDark = appearance === "homepageDark";
     const showEmployee = Boolean(enableEmployee && employee);
+    const showConfirmation = hasSubmitted && confirmationType !== "redirect";
+    const showValidationSummary =
+        !error &&
+        !isSubmitting &&
+        submitCount > 0 &&
+        Object.keys(errors).length > 0;
+    const firstFieldName = formFromProps.fields?.find(isNamedField)?.name;
+
+    // Submitting disables the fieldset, which drops focus from the button.
+    // Put it on the error next to the button so it is read and in view.
+    useEffect(() => {
+        if (!error) return;
+
+        errorRef.current?.focus({ preventScroll: true });
+        // Keep the retry button in view together with the message.
+        submitButtonRef.current?.scrollIntoView({ block: "nearest" });
+    }, [error]);
+
+    useEffect(() => {
+        if (hasSubmitted || !focusFirstFieldRef.current) return;
+
+        focusFirstFieldRef.current = false;
+        if (firstFieldName) setFocus(firstFieldName);
+    }, [firstFieldName, hasSubmitted, setFocus]);
+
+    const handleSendAnother = useCallback(() => {
+        reset();
+        setError(undefined);
+        focusFirstFieldRef.current = true;
+        setHasSubmitted(false);
+    }, [reset]);
 
     const onSubmit = useCallback(
         async (data: FieldValues) => {
@@ -195,41 +251,15 @@ export const FormBlock: React.FC<
                             )}
                         >
                             <Form {...formMethods}>
-                                {hasSubmitted &&
-                                    confirmationType === "message" &&
-                                    confirmationMessage && (
-                                        <Alert
-                                            aria-live="polite"
-                                            className="mb-6"
-                                            role="status"
-                                            variant="success"
-                                        >
-                                            <CircleCheck aria-hidden />
-                                            <AlertTitle>
-                                                {messages.successTitle}
-                                            </AlertTitle>
-                                            <AlertDescription>
-                                                <RichText
-                                                    locale={locale}
-                                                    data={confirmationMessage}
-                                                />
-                                            </AlertDescription>
-                                        </Alert>
-                                    )}
-                                {error && (
-                                    <Alert
-                                        className="mb-6"
-                                        role="alert"
-                                        variant="destructive"
-                                    >
-                                        <CircleAlert aria-hidden />
-                                        <AlertTitle>
-                                            {messages.errorTitle}
-                                        </AlertTitle>
-                                        <AlertDescription>
-                                            {applyTypography(error, { locale })}
-                                        </AlertDescription>
-                                    </Alert>
+                                {showConfirmation && (
+                                    <FormConfirmation
+                                        confirmationMessage={
+                                            confirmationMessage
+                                        }
+                                        locale={locale}
+                                        onSendAnother={handleSendAnother}
+                                        showHomeLink={!isHomepageDark}
+                                    />
                                 )}
                                 {!hasSubmitted && (
                                     <form
@@ -241,7 +271,9 @@ export const FormBlock: React.FC<
                                                 console.warn,
                                             )
                                         }
-                                        onSubmit={handleSubmit(onSubmit)}
+                                        onSubmit={handleSubmit(onSubmit, () =>
+                                            setError(undefined),
+                                        )}
                                     >
                                         <fieldset
                                             className="m-0 min-w-0 border-0 p-0"
@@ -291,21 +323,69 @@ export const FormBlock: React.FC<
                                                 )}
                                             </div>
 
+                                            {error && (
+                                                <Alert
+                                                    className="mt-8 scroll-mb-4 px-5 py-4 outline-none text-base has-[>svg]:grid-cols-[calc(var(--spacing)*5)_1fr] [&>svg]:size-5"
+                                                    ref={errorRef}
+                                                    role="alert"
+                                                    tabIndex={-1}
+                                                    variant="destructive"
+                                                >
+                                                    <CircleAlert aria-hidden />
+                                                    <AlertTitle className="font-semibold">
+                                                        {messages.errorTitle}
+                                                    </AlertTitle>
+                                                    <AlertDescription className="text-foreground">
+                                                        {applyTypography(
+                                                            error,
+                                                            { locale },
+                                                        )}
+                                                    </AlertDescription>
+                                                </Alert>
+                                            )}
+                                            {showValidationSummary && (
+                                                <p
+                                                    className="mt-8 flex items-center justify-center gap-2 text-sm font-medium text-destructive"
+                                                    data-slot="form-error-summary"
+                                                >
+                                                    <CircleAlert
+                                                        aria-hidden
+                                                        className="size-4 shrink-0"
+                                                    />
+                                                    {applyTypography(
+                                                        messages.validationSummary,
+                                                        { locale },
+                                                    )}
+                                                </p>
+                                            )}
                                             <Button
-                                                className="mt-8 w-full"
+                                                ref={submitButtonRef}
+                                                className={cn(
+                                                    "w-full",
+                                                    error ||
+                                                        showValidationSummary
+                                                        ? "mt-4"
+                                                        : "mt-8",
+                                                )}
                                                 type="submit"
                                                 variant="default"
                                             >
-                                                {isSubmitting && (
+                                                {isSubmitting ? (
                                                     <LoaderCircle
                                                         aria-hidden
                                                         className="animate-spin"
                                                     />
+                                                ) : (
+                                                    error && (
+                                                        <RotateCw aria-hidden />
+                                                    )
                                                 )}
                                                 {isSubmitting
                                                     ? messages.submitting
-                                                    : submitButtonLabel ||
-                                                      messages.submit}
+                                                    : error
+                                                      ? messages.retry
+                                                      : submitButtonLabel ||
+                                                        messages.submit}
                                             </Button>
                                         </fieldset>
                                     </form>

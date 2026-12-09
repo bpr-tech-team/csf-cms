@@ -15,8 +15,13 @@ export const frontendMessages: Record<
             invalidEmail: string;
             submissionError: string;
             networkError: string;
+            validationSummary: string;
             successTitle: string;
+            successDescription: string;
+            sendAnother: string;
+            backHome: string;
             errorTitle: string;
+            retry: string;
             submitting: string;
             submit: string;
         };
@@ -97,11 +102,16 @@ export const frontendMessages: Record<
             required: "Toto pole je povinné.",
             invalidEmail: "Zadejte platnou e-mailovou adresu.",
             submissionError:
-                "Formulář se nepodařilo odeslat. Zkuste to prosím znovu.",
+                "Vaše údaje zůstaly ve formuláři. Zkuste to prosím znovu za chvíli.",
             networkError:
-                "Při odesílání formuláře došlo k chybě. Zkuste to prosím znovu.",
+                "Zkontrolujte připojení k internetu a zkuste to znovu. Vaše údaje zůstaly ve formuláři.",
+            validationSummary: "Zkontrolujte prosím zvýrazněná pole.",
             successTitle: "Formulář byl odeslán",
+            successDescription: "Děkujeme, ozveme se vám co nejdříve.",
+            sendAnother: "Odeslat další zprávu",
+            backHome: "Zpět na úvod",
             errorTitle: "Odeslání se nezdařilo",
+            retry: "Zkusit znovu",
             submitting: "Odesílání…",
             submit: "Odeslat",
         },
@@ -183,11 +193,17 @@ export const frontendMessages: Record<
             required: "This field is required.",
             invalidEmail: "Enter a valid email address.",
             submissionError:
-                "The form could not be submitted. Please try again.",
+                "Your details are still in the form. Please try again in a moment.",
             networkError:
-                "An error occurred while submitting the form. Please try again.",
+                "Check your internet connection and try again. Your details are still in the form.",
+            validationSummary: "Please check the highlighted fields.",
             successTitle: "Form submitted",
+            successDescription:
+                "Thank you, we will get back to you as soon as possible.",
+            sendAnother: "Send another message",
+            backHome: "Back to homepage",
             errorTitle: "Submission failed",
+            retry: "Try again",
             submitting: "Sending…",
             submit: "Submit",
         },
