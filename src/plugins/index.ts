@@ -11,7 +11,9 @@ import { defaultLocale, isLocale, withLocalePrefix } from "@/i18n/config";
 import { getCanonicalUrl } from "@/seo/config";
 import { getSeoTitle } from "@/seo/getSeoTitle";
 import { getPagePath } from "@/utilities/getPagePath";
-import { preserveFormEmailColors } from "@/email/richText";
+import { renderFormEmails } from "@/email/richText";
+import { validateFormSubmission } from "@/hooks/validateFormSubmission";
+import { verifyFormRecaptcha } from "@/hooks/verifyFormRecaptcha";
 import {
     getEmailFallbacks,
     notifyFallbackForFormsWithoutEmails,
@@ -77,7 +79,7 @@ export const plugins: Plugin[] = [
     }),
     formBuilderPlugin({
         // Sends form emails itself so failed deliveries can fall back to EMAIL_*_FALLBACK.
-        beforeEmail: withEmailFallback(preserveFormEmailColors),
+        beforeEmail: withEmailFallback(renderFormEmails),
         defaultToEmail: getEmailFallbacks().to,
         fields: {
             payment: false,
@@ -99,6 +101,7 @@ export const plugins: Plugin[] = [
             fields: formSubmissionLabels,
             hooks: {
                 afterChange: [notifyFallbackForFormsWithoutEmails],
+                beforeValidate: [verifyFormRecaptcha, validateFormSubmission],
             },
             labels: {
                 plural: {

@@ -5,6 +5,8 @@ type EmailMessages = {
     undeliveredNotice: (recipients: string) => string;
     newSubmissionSubject: (formTitle: string) => string;
     newSubmissionIntro: (formTitle: string, submissionID: string) => string;
+    checkboxChecked: string;
+    checkboxUnchecked: string;
 };
 
 // Texts of emails sent to CSF staff. Values passed in are already HTML-escaped where needed.
@@ -17,6 +19,8 @@ export const emailMessages: Record<AppLocale, EmailMessages> = {
             `Nové odeslání formuláře: ${formTitle}`,
         newSubmissionIntro: (formTitle, submissionID) =>
             `Nové odeslání formuláře <strong>${formTitle}</strong> (ID ${submissionID}).`,
+        checkboxChecked: "Ano",
+        checkboxUnchecked: "Ne",
     },
     en: {
         undeliveredSubject: (subject) => `[Undelivered] ${subject}`,
@@ -26,6 +30,8 @@ export const emailMessages: Record<AppLocale, EmailMessages> = {
             `New form submission: ${formTitle}`,
         newSubmissionIntro: (formTitle, submissionID) =>
             `New submission of form <strong>${formTitle}</strong> (ID ${submissionID}).`,
+        checkboxChecked: "Yes",
+        checkboxUnchecked: "No",
     },
 };
 

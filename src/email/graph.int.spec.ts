@@ -16,6 +16,11 @@ const tokenResponse = () =>
     new Response(JSON.stringify({ access_token: "token", expires_in: 3600 }));
 
 describe("Microsoft Graph email adapter", () => {
+    it("never keeps line breaks in addresses", () => {
+        const [first] = parseAddresses("a@x.cz\r\nBcc: b@y.cz");
+        expect(first?.address).not.toMatch(/[\r\n]/);
+    });
+
     it("parses header-style address lists", () => {
         expect(
             parseAddresses(

@@ -6,6 +6,13 @@ import type {
 } from "payload";
 import { getEmailMessages } from "@/i18n/email";
 import { parseAddresses } from "./graph";
+import {
+    describeSubmission,
+    escapeHTML,
+    renderSubmissionRows,
+    type FormFieldBlock,
+    type SubmissionValue,
+} from "./submissionFields";
 
 type FallbackEnvironment = {
     EMAIL_FROM_FALLBACK?: string;
@@ -22,19 +29,6 @@ export const getEmailFallbacks = (
 });
 
 type FormEmail = Parameters<BeforeEmail>[0][number];
-
-const escapeHTML = (value: unknown) =>
-    String(value ?? "").replace(
-        /[&<>"']/g,
-        (char) =>
-            ({
-                "&": "&amp;",
-                "<": "&lt;",
-                ">": "&gt;",
-                '"': "&quot;",
-                "'": "&#39;",
-            })[char]!,
-    );
 
 const hasAddress = (value: unknown) =>
     parseAddresses(value as Parameters<typeof parseAddresses>[0]).length > 0;
@@ -138,20 +132,13 @@ export const withEmailFallback =
         return [];
     };
 
-type SubmissionValue = { field: string; value: unknown };
-
 export const renderSubmissionTable = (
-    formTitle: string,
+    form: { fields?: FormFieldBlock[] | null; title: string },
     submissionData: SubmissionValue[],
     submissionID: string | number,
 ) =>
-    `<p>${getEmailMessages().newSubmissionIntro(escapeHTML(formTitle), escapeHTML(submissionID))}</p>` +
-    `<table>${submissionData
-        .map(
-            ({ field, value }) =>
-                `<tr><td>${escapeHTML(field)}</td><td>${escapeHTML(value)}</td></tr>`,
-        )
-        .join("")}</table>`;
+    `<p>${getEmailMessages().newSubmissionIntro(escapeHTML(form.title), escapeHTML(submissionID))}</p>` +
+    renderSubmissionRows(describeSubmission(form.fields, submissionData));
 
 /**
  * Forms without any configured email would otherwise send nothing:
@@ -181,7 +168,14 @@ export const notifyFallbackForFormsWithoutEmails: CollectionAfterChangeHook =
             const fallbacks = getEmailFallbacks();
             await payload.sendEmail({
                 from: fallbacks.from,
-                html: renderSubmissionTable(form.title, submissionData, doc.id),
+                html: renderSubmissionTable(
+                    {
+                        fields: form.fields as FormFieldBlock[] | null,
+                        title: form.title,
+                    },
+                    submissionData,
+                    doc.id,
+                ),
                 replyTo,
                 subject: getEmailMessages().newSubmissionSubject(form.title),
                 to: fallbacks.to,

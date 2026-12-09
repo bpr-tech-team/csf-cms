@@ -57,7 +57,8 @@ export const parseAddresses = (input: AddressInput): MailAddress[] => {
     const items = Array.isArray(input) ? input : [input];
     return items.flatMap((item) => {
         if (typeof item === "string")
-            return splitAddressList(item)
+            // Line breaks and control characters never belong in an address list.
+            return splitAddressList(item.replace(/[\x00-\x1f\x7f]+/g, " "))
                 .map(parseAddress)
                 .filter((address): address is MailAddress => !!address);
         const address = item.address?.trim();

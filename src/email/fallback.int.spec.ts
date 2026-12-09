@@ -82,10 +82,14 @@ describe("Form email fallbacks", () => {
 
     it("escapes submitted values in the fallback notification", () => {
         const html = renderSubmissionTable(
-            "Dotaz",
+            {
+                fields: [{ blockType: "text", label: "Jméno", name: "name" }],
+                title: "Dotaz",
+            },
             [{ field: "name", value: "<b>x</b>" }],
             5,
         );
+        expect(html).toContain("<strong>Jméno (name):</strong>");
         expect(html).toContain("&lt;b&gt;x&lt;/b&gt;");
         expect(html).not.toContain("<b>x");
     });

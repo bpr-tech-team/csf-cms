@@ -15,6 +15,9 @@ declare global {
             MS_GRAPH_CLIENT_ID?: string;
             MS_GRAPH_CLIENT_SECRET?: string;
             MS_GRAPH_TENANT_ID?: string;
+            NEXT_PUBLIC_RECAPTCHA_SITE_KEY?: string;
+            RECAPTCHA_MIN_SCORE?: string;
+            RECAPTCHA_SECRET_KEY?: string;
             SMTP_FROM_ADDRESS?: string;
             SMTP_FROM_NAME?: string;
             SMTP_HOST?: string;
