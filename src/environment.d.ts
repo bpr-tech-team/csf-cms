@@ -8,6 +8,13 @@ declare global {
             CSF_SERVICE_SYNC_KEY?: string;
             BLOB_READ_WRITE_TOKEN?: string;
             BLOB_PUBLIC_URL?: string;
+            EMAIL_FROM_FALLBACK?: string;
+            EMAIL_FROM_NAME?: string;
+            EMAIL_LOCALE?: string;
+            EMAIL_TO_FALLBACK?: string;
+            MS_GRAPH_CLIENT_ID?: string;
+            MS_GRAPH_CLIENT_SECRET?: string;
+            MS_GRAPH_TENANT_ID?: string;
             SMTP_FROM_ADDRESS?: string;
             SMTP_FROM_NAME?: string;
             SMTP_HOST?: string;

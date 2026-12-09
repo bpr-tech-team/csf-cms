@@ -1,6 +1,8 @@
 import { nodemailerAdapter } from "@payloadcms/email-nodemailer";
 
 type SMTPEnvironment = {
+    EMAIL_FROM_FALLBACK?: string;
+    EMAIL_FROM_NAME?: string;
     SMTP_FROM_ADDRESS?: string;
     SMTP_FROM_NAME?: string;
     SMTP_HOST?: string;
@@ -47,8 +49,13 @@ export const createSMTPEmailAdapter = (
 
     return nodemailerAdapter({
         defaultFromAddress:
-            environment.SMTP_FROM_ADDRESS?.trim() || "info@csf.cz",
-        defaultFromName: environment.SMTP_FROM_NAME?.trim() || "CSF",
+            environment.SMTP_FROM_ADDRESS?.trim() ||
+            environment.EMAIL_FROM_FALLBACK?.trim() ||
+            "noreply@csf.cz",
+        defaultFromName:
+            environment.SMTP_FROM_NAME?.trim() ||
+            environment.EMAIL_FROM_NAME?.trim() ||
+            "CSF",
         skipVerify: parseBoolean({
             defaultValue: false,
             name: "SMTP_SKIP_VERIFY",
