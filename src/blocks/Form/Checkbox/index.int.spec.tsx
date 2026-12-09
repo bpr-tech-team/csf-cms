@@ -90,6 +90,11 @@ describe("Checkbox", () => {
         expect(link.getAttribute("href")).toBe("/prohlaseni-osobni-udaje");
         expect(screen.queryByText("Souhlas")).toBeNull();
 
+        // Inline content only, so the required mark stays on the text's line.
+        const label = link.closest("label")!;
+        expect(label.querySelector("p, div, .block")).toBeNull();
+        expect(label.lastElementChild?.textContent).toBe("*");
+
         const checkbox = screen.getByRole("checkbox", {
             name: /Souhlasím se zpracováním osobních údajů/,
         });

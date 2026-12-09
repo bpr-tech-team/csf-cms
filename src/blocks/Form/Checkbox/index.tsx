@@ -50,13 +50,15 @@ export const Checkbox: React.FC<
                                 ref={field.ref}
                             />
                         </FormControl>
-                        <FormLabel>
+                        <FormLabel className="leading-snug">
                             {hasContent(richLabel) ? (
-                                <RichText
-                                    converters={labelConverters(locale)}
-                                    data={richLabel}
-                                    disableContainer
-                                />
+                                <span className={richLabelLinks}>
+                                    <RichText
+                                        converters={labelConverters(locale)}
+                                        data={richLabel}
+                                        disableContainer
+                                    />
+                                </span>
                             ) : (
                                 label
                             )}
@@ -81,14 +83,17 @@ const hasContent = (
             node.children.length > 0,
     ) ?? false;
 
-// A label holds phrasing content only: paragraphs become spans, links stay links.
+// Same link look as other rich text on the site (see SplitContent, BranchDetails).
+const richLabelLinks =
+    "[&_a]:font-medium [&_a]:underline [&_a]:underline-offset-4 [&_a]:hover:text-brand-600 [&_a]:focus-visible:outline-2 [&_a]:focus-visible:outline-offset-4 [&_a]:focus-visible:outline-ring";
+
+// A label holds phrasing content only: paragraphs become inline spans, so the
+// required mark stays on the same line as the text.
 const labelConverters =
     (locale: AppLocale): JSXConvertersFunction<DefaultNodeTypes> =>
     (args) => ({
         ...jsxConverters(locale)(args),
         paragraph: ({ node, nodesToJSX }) => (
-            <span className="block">
-                {nodesToJSX({ nodes: node.children })}
-            </span>
+            <span>{nodesToJSX({ nodes: node.children })}</span>
         ),
     });
