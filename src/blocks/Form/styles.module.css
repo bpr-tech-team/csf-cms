@@ -67,6 +67,11 @@
     --tw-prose-invert-bullets: var(--muted-foreground);
 }
 
+/* Focusing an invalid field must not leave it under the fixed header. */
+.root [data-slot="form-control"] {
+    scroll-margin-top: calc(var(--site-header-height) + 2.5rem);
+}
+
 .root [data-slot="form-control"]:focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
