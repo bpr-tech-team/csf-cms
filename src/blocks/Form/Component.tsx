@@ -25,6 +25,8 @@ import type { FieldValues } from "react-hook-form";
 import { useForm } from "react-hook-form";
 
 import { LocaleProvider } from "@/providers/Locale";
+import { RECAPTCHA_HEADER } from "@/security/recaptcha";
+import { getRecaptchaToken, loadRecaptcha } from "@/security/recaptchaClient";
 
 import { fields } from "./fields";
 import { EmployeeCard } from "./EmployeeCard";
@@ -89,6 +91,7 @@ export const FormBlock: React.FC<
             }));
 
             try {
+                const recaptchaToken = await getRecaptchaToken();
                 const response = await fetch(
                     `${getClientSideURL()}/api/form-submissions`,
                     {
@@ -98,6 +101,9 @@ export const FormBlock: React.FC<
                         }),
                         headers: {
                             "Content-Type": "application/json",
+                            ...(recaptchaToken
+                                ? { [RECAPTCHA_HEADER]: recaptchaToken }
+                                : {}),
                         },
                         method: "POST",
                     },
@@ -230,6 +236,11 @@ export const FormBlock: React.FC<
                                         aria-busy={isSubmitting}
                                         id={formID}
                                         noValidate
+                                        onFocusCapture={() =>
+                                            void loadRecaptcha().catch(
+                                                console.warn,
+                                            )
+                                        }
                                         onSubmit={handleSubmit(onSubmit)}
                                     >
                                         <fieldset

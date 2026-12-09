@@ -15,37 +15,27 @@ import {
 import type { Page } from "@/payload-types";
 import { getPagePath } from "@/utilities/getPagePath";
 import { getServerSideURL } from "@/utilities/getURL";
-
-type Variable = { field: string; value: unknown };
-const escapeHTML = (value: unknown) =>
-    String(value ?? "").replace(
-        /[&<>"']/g,
-        (char) =>
-            ({
-                "&": "&amp;",
-                "<": "&lt;",
-                ">": "&gt;",
-                '"': "&quot;",
-                "'": "&#39;",
-            })[char]!,
-    );
+import {
+    describeSubmission,
+    escapeHTML,
+    renderSubmissionLines,
+    renderSubmissionRows,
+    type FormFieldBlock,
+    type SubmissionEntry,
+    type SubmissionValue as Variable,
+} from "./submissionFields";
+import { buildFormEmailHeaders } from "./formEmailHeaders";
 
 function replaceVariables(
     text: string,
     variables: Variable[],
+    entries: SubmissionEntry[],
     html = true,
 ): string {
     const encode = html ? escapeHTML : (value: unknown) => String(value ?? "");
     return text.replace(/\{\{(.+?)\}\}/g, (_, key: string) => {
-        if (html && key === "*")
-            return variables
-                .map(
-                    ({ field, value }) =>
-                        `${escapeHTML(field)} : ${escapeHTML(value)}`,
-                )
-                .join(" <br /> ");
-        if (html && key === "*:table")
-            return `<table>${variables.map(({ field, value }) => `<tr><td>${escapeHTML(field)}</td><td>${escapeHTML(value)}</td></tr>`).join("")}</table>`;
+        if (html && key === "*") return renderSubmissionLines(entries);
+        if (html && key === "*:table") return renderSubmissionRows(entries);
         const variable = variables.find(({ field }) => field === key);
         return variable ? encode(variable.value) : key;
     });
@@ -55,7 +45,9 @@ export function renderFormEmail(
     data: SerializedEditorState,
     variables: Variable[],
     locale: AppLocale = defaultLocale,
+    fields: FormFieldBlock[] = [],
 ): string {
+    const entries = describeSubmission(fields, variables);
     const links = LinkHTMLConverter({
         internalDocToHref: ({ linkNode }) => {
             const doc = linkNode.fields.doc;
@@ -87,6 +79,7 @@ export function renderFormEmail(
                             url: replaceVariables(
                                 args.node.fields.url ?? "",
                                 variables,
+                                entries,
                                 false,
                             ),
                         },
@@ -99,7 +92,7 @@ export function renderFormEmail(
                     typeof converter === "function"
                         ? converter(args)
                         : escapeHTML(args.node.text);
-                const text = replaceVariables(content, variables);
+                const text = replaceVariables(content, variables, entries);
                 const color = getTextColor(args.node.style);
                 return color
                     ? `<span style="color: ${color}">${text}</span>`
@@ -109,21 +102,29 @@ export function renderFormEmail(
     });
 }
 
-function hasTextColor(node: unknown): boolean {
-    if (!node || typeof node !== "object") return false;
-    const item = node as {
-        type?: string;
-        style?: string;
-        children?: unknown[];
-    };
-    return (
-        (item.type === "text" && Boolean(getTextColor(item.style))) ||
-        Boolean(item.children?.some(hasTextColor))
-    );
-}
+const isLexicalMessage = (message: unknown): message is SerializedEditorState =>
+    typeof message === "object" &&
+    message !== null &&
+    !Array.isArray(message) &&
+    "root" in message;
 
-// The form plugin's built-in email renderer ignores Lexical text styles.
-export const preserveFormEmailColors: BeforeEmail = async (emails, args) => {
+/** True when the HTML shows nothing: no text and no images. */
+const isBlankHTML = (html: string | undefined) =>
+    !html ||
+    (!/<img\b/i.test(html) &&
+        !html
+            .replace(/<[^>]*>/g, "")
+            .replace(/&nbsp;|&#160;/g, "")
+            .trim());
+
+/**
+ * Builds every form email: the submitted fields as a table first, then the
+ * form's message ("Zpráva") below it when it has content. The plugin's renderer
+ * ignores Lexical text colors and prints raw field names, so Lexical messages are
+ * rendered here; other message formats keep the plugin's HTML. Headers are rebuilt
+ * from the form's templates so visitor input cannot add recipients or break the subject.
+ */
+export const renderFormEmails: BeforeEmail = async (emails, args) => {
     const { data, req } = args;
     if (!data?.form) return emails;
     const form = await req.payload.findByID({
@@ -132,17 +133,39 @@ export const preserveFormEmailColors: BeforeEmail = async (emails, args) => {
         locale: req.locale,
         req,
     });
-    const variables: Variable[] = [...(data.submissionData ?? [])];
     // The plugin currently types this as beforeChange, but invokes it in afterChange.
-    const doc = (args as typeof args & { doc?: { id: string | number } }).doc;
+    const doc = (
+        args as typeof args & {
+            doc?: { id: string | number; submissionData?: Variable[] | null };
+        }
+    ).doc;
+    // The saved document holds the submission as validated by validateFormSubmission.
+    const variables: Variable[] = [
+        ...(doc?.submissionData ?? data.submissionData ?? []),
+    ];
     if (doc) variables.push({ field: "formSubmissionID", value: doc.id });
     const locale = isLocale(req.locale) ? req.locale : defaultLocale;
+    const fields = (form.fields ?? []) as FormFieldBlock[];
+    const table = renderSubmissionRows(describeSubmission(fields, variables));
     return emails.map((email, index) => {
-        const message = form.emails?.[index]?.message;
-        if (!message || !hasTextColor(message.root)) return email;
+        const config = form.emails?.[index];
+        const message: unknown = config?.message;
+        const body = isLexicalMessage(message)
+            ? renderFormEmail(message, variables, locale, fields)
+            : email.html;
+        const headers = config
+            ? buildFormEmailHeaders(config, variables, (header, placeholder) =>
+                  req.payload.logger.warn(
+                      `Form ${form.id} email ${index + 1}: {{${placeholder}}} is not a single valid address, left out of ${header}.`,
+                  ),
+              )
+            : {};
         return {
             ...email,
-            html: `<div>${renderFormEmail(message, variables, locale)}</div>`,
+            ...headers,
+            html: isBlankHTML(body)
+                ? `<div>${table}</div>`
+                : `<div>${table}<hr />${body}</div>`,
         };
     });
 };
