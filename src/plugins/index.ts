@@ -12,6 +12,11 @@ import { getCanonicalUrl } from "@/seo/config";
 import { getSeoTitle } from "@/seo/getSeoTitle";
 import { getPagePath } from "@/utilities/getPagePath";
 import { preserveFormEmailColors } from "@/email/richText";
+import {
+    getEmailFallbacks,
+    notifyFallbackForFormsWithoutEmails,
+    withEmailFallback,
+} from "@/email/fallback";
 import { formLabels, formSubmissionLabels } from "./formLabels";
 
 const generateTitle: GenerateTitle<Page> = ({ doc, locale }) =>
@@ -71,7 +76,9 @@ export const plugins: Plugin[] = [
         generateURL,
     }),
     formBuilderPlugin({
-        beforeEmail: preserveFormEmailColors,
+        // Sends form emails itself so failed deliveries can fall back to EMAIL_*_FALLBACK.
+        beforeEmail: withEmailFallback(preserveFormEmailColors),
+        defaultToEmail: getEmailFallbacks().to,
         fields: {
             payment: false,
         },
@@ -90,6 +97,9 @@ export const plugins: Plugin[] = [
         },
         formSubmissionOverrides: {
             fields: formSubmissionLabels,
+            hooks: {
+                afterChange: [notifyFallbackForFormsWithoutEmails],
+            },
             labels: {
                 plural: {
                     cs: "Odeslání formulářů",

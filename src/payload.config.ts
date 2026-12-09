@@ -15,13 +15,15 @@ import { plugins } from "./plugins";
 import { defaultLexical } from "@/fields/defaultLexical";
 import { getServerSideURL } from "./utilities/getURL";
 import { defaultLocale, localeLabels, locales } from "@/i18n/config";
+import { createGraphEmailAdapter } from "@/email/graph";
 import { createSMTPEmailAdapter } from "@/email/smtp";
 import { accentInsensitivePostgresAdapter } from "./db/accentInsensitivePostgresAdapter";
 import { clientServiceTables } from "./client-service/schema";
 
 const filename = fileURLToPath(import.meta.url);
 const dirname = path.dirname(filename);
-const email = createSMTPEmailAdapter();
+// Microsoft Graph is preferred; SMTP remains available when Graph is not configured.
+const email = createGraphEmailAdapter() ?? createSMTPEmailAdapter();
 
 export default buildConfig({
     admin: {
