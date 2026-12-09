@@ -29,6 +29,10 @@ export const escapeHTML = (value: unknown) =>
             })[char]!,
     );
 
+/** Escaped value with its line breaks kept (addresses, long messages). */
+export const escapeMultiline = (value: unknown) =>
+    escapeHTML(value).replace(/\r\n|\r|\n/g, "<br />");
+
 const ENTITIES: Record<string, string> = {
     "&amp;": "&",
     "&lt;": "<",
@@ -87,7 +91,7 @@ const entryTitle = ({ label, name }: SubmissionEntry) =>
 /** The submitted fields as lines, used for the plugin's `{{*}}` placeholder. */
 export const renderSubmissionLines = (entries: SubmissionEntry[]) =>
     entries
-        .map((entry) => `${entryTitle(entry)}: ${escapeHTML(entry.value)}`)
+        .map((entry) => `${entryTitle(entry)}: ${escapeMultiline(entry.value)}`)
         .join("<br />");
 
 /** The submitted fields as a table, also used for `{{*:table}}`. */
@@ -95,6 +99,6 @@ export const renderSubmissionRows = (entries: SubmissionEntry[]) =>
     `<table>${entries
         .map(
             (entry) =>
-                `<tr><td><strong>${entryTitle(entry)}:</strong></td><td>${escapeHTML(entry.value)}</td></tr>`,
+                `<tr><td><strong>${entryTitle(entry)}:</strong></td><td>${escapeMultiline(entry.value)}</td></tr>`,
         )
         .join("")}</table>`;

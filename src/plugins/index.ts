@@ -12,6 +12,7 @@ import { getCanonicalUrl } from "@/seo/config";
 import { getSeoTitle } from "@/seo/getSeoTitle";
 import { getPagePath } from "@/utilities/getPagePath";
 import { renderFormEmails } from "@/email/richText";
+import { revalidateForms } from "@/hooks/revalidateForms";
 import { validateFormSubmission } from "@/hooks/validateFormSubmission";
 import { verifyFormRecaptcha } from "@/hooks/verifyFormRecaptcha";
 import {
@@ -86,6 +87,9 @@ export const plugins: Plugin[] = [
         },
         formOverrides: {
             fields: formLabels,
+            hooks: {
+                afterChange: [revalidateForms],
+            },
             labels: {
                 plural: {
                     cs: "Formuláře",

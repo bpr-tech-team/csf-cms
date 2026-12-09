@@ -221,4 +221,62 @@ describe("Colored form emails", () => {
         expect(html).toContain('href="#"');
         expect(html).not.toContain("javascript:");
     });
+
+    it("adds no message block for a missing or empty message", async () => {
+        const findByID = vi.fn().mockResolvedValue({
+            id: 4,
+            emails: [
+                { emailTo: "info@csf.cz", message: null },
+                {
+                    emailTo: "info@csf.cz",
+                    message: {
+                        root: {
+                            type: "root",
+                            version: 1,
+                            direction: null,
+                            format: "",
+                            indent: 0,
+                            children: [],
+                        },
+                    },
+                },
+            ],
+            fields: [
+                { blockType: "textarea", label: "Adresa", name: "adresa" },
+            ],
+        });
+        const args = {
+            data: { form: 4, submissionData: [] },
+            doc: {
+                id: 7,
+                submissionData: [
+                    { field: "adresa", value: "Ulice 1\r\nPraha" },
+                ],
+            },
+            req: {
+                locale: "cs",
+                payload: { findByID, logger: { warn: vi.fn() } },
+            },
+        } as unknown as Parameters<typeof renderFormEmails>[1];
+        // The plugin's own HTML for a missing message.
+        const pluginEmail = {
+            from: "noreply@csf.cz",
+            html: "<div>undefined</div>",
+            replyTo: "",
+            subject: "S",
+            to: "info@csf.cz",
+        };
+        const result = await renderFormEmails([pluginEmail, pluginEmail], args);
+        const table =
+            "<table><tr><td><strong>Adresa (adresa):</strong></td><td>Ulice 1<br />Praha</td></tr></table>";
+        for (const email of result)
+            expect(email.html).toBe(`<div>${table}</div>`);
+    });
+
+    it("keeps line breaks of a single field in the message", () => {
+        const html = renderFormEmail(message("{{zprava}}", ""), [
+            { field: "zprava", value: "a <b>\nb" },
+        ]);
+        expect(html).toContain("a &lt;b&gt;<br />b");
+    });
 });

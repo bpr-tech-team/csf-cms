@@ -18,6 +18,7 @@ import { getServerSideURL } from "@/utilities/getURL";
 import {
     describeSubmission,
     escapeHTML,
+    escapeMultiline,
     renderSubmissionLines,
     renderSubmissionRows,
     type FormFieldBlock,
@@ -32,7 +33,9 @@ function replaceVariables(
     entries: SubmissionEntry[],
     html = true,
 ): string {
-    const encode = html ? escapeHTML : (value: unknown) => String(value ?? "");
+    const encode = html
+        ? escapeMultiline
+        : (value: unknown) => String(value ?? "");
     return text.replace(/\{\{(.+?)\}\}/g, (_, key: string) => {
         if (html && key === "*") return renderSubmissionLines(entries);
         if (html && key === "*:table") return renderSubmissionRows(entries);
@@ -150,9 +153,13 @@ export const renderFormEmails: BeforeEmail = async (emails, args) => {
     return emails.map((email, index) => {
         const config = form.emails?.[index];
         const message: unknown = config?.message;
+        // The plugin renders a missing message as "<div>undefined</div>", so its
+        // HTML is only used for a non-empty legacy (Slate) message.
         const body = isLexicalMessage(message)
             ? renderFormEmail(message, variables, locale, fields)
-            : email.html;
+            : Array.isArray(message) && message.length
+              ? email.html
+              : undefined;
         const headers = config
             ? buildFormEmailHeaders(config, variables, (header, placeholder) =>
                   req.payload.logger.warn(
