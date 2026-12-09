@@ -20,6 +20,7 @@ import {
     notifyFallbackForFormsWithoutEmails,
     withEmailFallback,
 } from "@/email/fallback";
+import { checkboxWithRichLabel } from "./formCheckbox";
 import { formLabels, formSubmissionLabels } from "./formLabels";
 
 const generateTitle: GenerateTitle<Page> = ({ doc, locale }) =>
@@ -83,6 +84,7 @@ export const plugins: Plugin[] = [
         beforeEmail: withEmailFallback(renderFormEmails),
         defaultToEmail: getEmailFallbacks().to,
         fields: {
+            checkbox: checkboxWithRichLabel,
             payment: false,
         },
         formOverrides: {

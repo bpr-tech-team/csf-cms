@@ -39,6 +39,7 @@ import * as migration_20261127_213801_centered_cta_theme from "./20261127_213801
 import * as migration_20261128_074638_redirect_http_status from "./20261128_074638_redirect_http_status";
 import * as migration_20261203_062658_client_service from "./20261203_062658_client_service";
 import * as migration_20261203_073840_service_customer_login_index from "./20261203_073840_service_customer_login_index";
+import * as migration_20261209_111124_form_checkbox_rich_label from "./20261209_111124_form_checkbox_rich_label";
 
 export const migrations = [
     {
@@ -245,5 +246,10 @@ export const migrations = [
         up: migration_20261203_073840_service_customer_login_index.up,
         down: migration_20261203_073840_service_customer_login_index.down,
         name: "20261203_073840_service_customer_login_index",
+    },
+    {
+        up: migration_20261209_111124_form_checkbox_rich_label.up,
+        down: migration_20261209_111124_form_checkbox_rich_label.down,
+        name: "20261209_111124_form_checkbox_rich_label",
     },
 ];
