@@ -151,6 +151,9 @@ importers:
       typopo:
         specifier: 3.1.0
         version: 3.1.0
+      vanilla-cookieconsent:
+        specifier: 3.3.1
+        version: 3.3.1
       zod:
         specifier: 4.4.3
         version: 4.4.3
@@ -5154,6 +5157,9 @@ packages:
   uuid@13.0.2:
     resolution: {integrity: sha512-vzi9uRZ926x4XV73S/4qQaTwPXM2JBj6/6lI/byHH1jOpCzb0zDbfytgA9LcN/hzb2l7WQSQnxITOVx5un/wGw==}
     hasBin: true
+
+  vanilla-cookieconsent@3.3.1:
+    resolution: {integrity: sha512-gfen9i8ulD6grHFKSTL/CWuZX1/Bcsc8DNRr0s68QTqGNFWtQSxqK9vrkmi/t3elpjE9D3Q0YG8wq5ZF6HJN7Q==}
 
   vfile-message@4.0.3:
     resolution: {integrity: sha512-QTHzsGd1EhbZs4AsQ20JX1rC3cOlt/IWJruk893DfLRr57lcnOeMaWG4K0JrRta4mIJZKth2Au3mM3u03/JWKw==}
@@ -10528,6 +10534,8 @@ snapshots:
   util-deprecate@1.0.2: {}
 
   uuid@13.0.2: {}
+
+  vanilla-cookieconsent@3.3.1: {}
 
   vfile-message@4.0.3:
     dependencies:

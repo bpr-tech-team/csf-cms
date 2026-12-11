@@ -107,11 +107,13 @@ export interface Config {
     header: Header;
     footer: Footer;
     'contact-details': ContactDetails;
+    'cookie-consent': CookieConsent;
   };
   globalsSelect: {
     header: HeaderSelect<false> | HeaderSelect<true>;
     footer: FooterSelect<false> | FooterSelect<true>;
     'contact-details': ContactDetailsSelect<false> | ContactDetailsSelect<true>;
+    'cookie-consent': CookieConsentSelect<false> | CookieConsentSelect<true>;
   };
   locale: 'cs' | 'en';
   widgets: {
@@ -3621,6 +3623,44 @@ export interface ContactDetails {
   createdAt?: string | null;
 }
 /**
+ * Cookie banner texts and the list of cookies in use. An empty field uses the default text. Buttons and categories are set in code. Contact a developer when adding a service: it must be connected to the consent and visitors must be asked again.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "cookie-consent".
+ */
+export interface CookieConsent {
+  id: number;
+  /**
+   * Linked from the banner and the settings. No link is shown until a page is selected.
+   */
+  privacyPage?: (number | null) | Page;
+  /**
+   * Add a link or button with the custom URL #nastaveni-cookies to the page: it opens the cookie settings. Without it, visitors cannot withdraw consent. The page must match the list of cookies below.
+   */
+  cookiePolicyPage?: (number | null) | Page;
+  bannerTitle?: string | null;
+  bannerDescription?: string | null;
+  preferencesDescription?: string | null;
+  necessaryDescription?: string | null;
+  analyticsDescription?: string | null;
+  externalContentDescription?: string | null;
+  /**
+   * Each language has its own list.
+   */
+  cookies?:
+    | {
+        category: 'necessary' | 'analytics' | 'external';
+        name: string;
+        provider: string;
+        purpose: string;
+        duration: string;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "header_select".
  */
@@ -3864,6 +3904,33 @@ export interface ContactDetailsSelect<T extends boolean = true> {
     | {
         label?: T;
         url?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "cookie-consent_select".
+ */
+export interface CookieConsentSelect<T extends boolean = true> {
+  privacyPage?: T;
+  cookiePolicyPage?: T;
+  bannerTitle?: T;
+  bannerDescription?: T;
+  preferencesDescription?: T;
+  necessaryDescription?: T;
+  analyticsDescription?: T;
+  externalContentDescription?: T;
+  cookies?:
+    | T
+    | {
+        category?: T;
+        name?: T;
+        provider?: T;
+        purpose?: T;
+        duration?: T;
         id?: T;
       };
   updatedAt?: T;

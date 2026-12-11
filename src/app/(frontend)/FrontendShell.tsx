@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
-import { Analytics } from "@vercel/analytics/next";
-import { SpeedInsights } from "@vercel/speed-insights/next";
 
+import { CookieConsentBanner } from "@/components/CookieConsent";
+import { SiteMeasurement } from "@/components/CookieConsent/SiteMeasurement";
 import { SiteCursor } from "@/components/SiteCursor";
 import { AdminBar } from "@/components/AdminBar";
 import { InitHeroReveal } from "@/components/HeroSection/InitHeroReveal";
+import { getConsentContent } from "@/cookie-consent/getConsentContent";
 import { Footer } from "@/globals/Footer/Component";
 import { Header } from "@/globals/Header/Component";
 import type { AppLocale } from "@/i18n/config";
@@ -59,18 +60,24 @@ export async function FrontendShell({
     children: React.ReactNode;
     locale: AppLocale;
 }) {
-    const [{ isEnabled }, footerData, contactDetails, branches] =
-        await Promise.all([
-            draftMode(),
-            getCachedGlobal("footer", 1, locale, "layout-v4")(),
-            getCachedGlobal(
-                "contact-details",
-                1,
-                defaultLocale,
-                "head-office-v1",
-            )(),
-            getBranchDirectory(locale),
-        ]);
+    const [
+        { isEnabled },
+        footerData,
+        contactDetails,
+        branches,
+        consentContent,
+    ] = await Promise.all([
+        draftMode(),
+        getCachedGlobal("footer", 1, locale, "layout-v4")(),
+        getCachedGlobal(
+            "contact-details",
+            1,
+            defaultLocale,
+            "head-office-v1",
+        )(),
+        getBranchDirectory(locale),
+        getConsentContent(locale),
+    ]);
     const headOfficeId =
         typeof contactDetails.headOffice === "object"
             ? contactDetails.headOffice?.id
@@ -115,13 +122,16 @@ export async function FrontendShell({
                         locale={locale}
                     />
                 </Providers>
-                {(process.env.VERCEL_ENV === "preview" ||
-                    process.env.VERCEL_ENV === "production") && (
-                    <SpeedInsights />
-                )}
-                {process.env.VERCEL_ENV === "production" && !isEnabled && (
-                    <Analytics />
-                )}
+                <CookieConsentBanner content={consentContent} locale={locale} />
+                <SiteMeasurement
+                    analytics={
+                        process.env.VERCEL_ENV === "production" && !isEnabled
+                    }
+                    speedInsights={
+                        process.env.VERCEL_ENV === "preview" ||
+                        process.env.VERCEL_ENV === "production"
+                    }
+                />
             </body>
         </html>
     );

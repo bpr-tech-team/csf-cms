@@ -26,6 +26,9 @@ describe("branch card media", () => {
 
         fireEvent.click(map);
         expect(map.getAttribute("aria-pressed")).toBe("true");
+        // Opening the panel alone must not contact Google.
+        expect(screen.queryByTitle(mapTitle)).toBeNull();
+        fireEvent.click(screen.getByRole("button", { name: "Načíst mapu" }));
         expect(screen.getByTitle(mapTitle).getAttribute("src")).toBe(mapUrl);
 
         fireEvent.click(photo);
@@ -49,6 +52,7 @@ describe("branch card media", () => {
         expect(screen.queryByTitle(mapTitle)).toBeNull();
 
         fireEvent.click(map);
+        fireEvent.click(screen.getByRole("button", { name: "Načíst mapu" }));
         expect(screen.getByTitle(mapTitle)).toBeTruthy();
         fireEvent.click(map);
         expect(screen.queryByTitle(mapTitle)).toBeNull();

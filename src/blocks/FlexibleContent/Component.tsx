@@ -16,6 +16,8 @@ import { getMediaUrl } from "@/utilities/getMediaUrl";
 import { applyTypography } from "@/utilities/typography";
 import { cn } from "@/utilities/ui";
 
+import { gateEmbeds } from "./gateEmbeds";
+import { GatedHTML } from "./GatedHTML";
 import { sanitizeFlexibleHTML } from "./sanitizeHTML";
 
 const horizontalClasses = {
@@ -275,15 +277,14 @@ export const FlexibleContentBlock = ({
                                                 );
                                             case "flexHtml":
                                                 return (
-                                                    <div
+                                                    <GatedHTML
                                                         key={key}
-                                                        data-reveal="embed"
-                                                        className="w-full overflow-x-auto [&_iframe]:max-w-full [&_img]:max-w-full"
-                                                        dangerouslySetInnerHTML={{
-                                                            __html: sanitizeFlexibleHTML(
+                                                        html={gateEmbeds(
+                                                            sanitizeFlexibleHTML(
                                                                 element.html,
                                                             ),
-                                                        }}
+                                                            locale,
+                                                        )}
                                                     />
                                                 );
                                             default:

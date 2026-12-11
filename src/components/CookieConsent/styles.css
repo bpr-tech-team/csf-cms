@@ -1,0 +1,103 @@
+@import "vanilla-cookieconsent/dist/cookieconsent.css";
+
+/* The library renders its own DOM; theme it through its variables.
+   The dialogs are dark on every page, also over light sections. */
+#cc-main {
+    color-scheme: dark;
+
+    --cc-font-family: var(--font-poppins), Arial, sans-serif;
+    --cc-bg: var(--color-olive-900);
+    --cc-primary-color: var(--color-paper-0);
+    --cc-secondary-color: #c9cbc2;
+    --cc-link-color: var(--color-brand-400);
+    --cc-btn-primary-bg: var(--button-default-background);
+    --cc-btn-primary-color: var(--color-ink-950);
+    --cc-btn-primary-border-color: var(--button-default-background);
+    --cc-btn-primary-hover-bg: var(--color-paper-0);
+    --cc-btn-primary-hover-color: var(--color-ink-950);
+    --cc-btn-primary-hover-border-color: var(--color-paper-0);
+    --cc-btn-secondary-bg: transparent;
+    --cc-btn-secondary-color: var(--color-paper-0);
+    --cc-btn-secondary-border-color: var(--button-outline-border);
+    --cc-btn-secondary-hover-bg: var(--color-paper-0);
+    --cc-btn-secondary-hover-color: var(--color-ink-950);
+    --cc-btn-secondary-hover-border-color: var(--color-paper-0);
+    --cc-separator-border-color: var(--color-border-dark);
+    --cc-toggle-on-bg: var(--button-default-background);
+    --cc-toggle-on-knob-bg: var(--color-ink-950);
+    --cc-toggle-off-bg: #8f9186;
+    --cc-toggle-off-knob-bg: var(--color-ink-950);
+    --cc-toggle-readonly-bg: var(--color-border-dark);
+    --cc-toggle-readonly-knob-bg: #8f9186;
+    --cc-toggle-readonly-knob-icon-color: var(--color-ink-950);
+    --cc-cookie-category-block-bg: var(--color-olive-850);
+    --cc-cookie-category-block-border: var(--color-border-dark);
+    --cc-cookie-category-block-hover-bg: #2b2c1a;
+    --cc-cookie-category-block-hover-border: var(--color-border-dark);
+    --cc-cookie-category-expanded-block-hover-bg: var(--color-border-dark);
+    --cc-section-category-border: var(--color-border-dark);
+    --cc-footer-bg: var(--color-olive-950);
+    --cc-footer-color: var(--color-paper-0);
+    --cc-footer-border-color: var(--color-border-dark);
+    --cc-modal-border-radius: var(--radius-lg);
+    /* Also used for the sections of the settings dialog. */
+    --cc-btn-border-radius: var(--radius-md);
+    /* Above the header (50) and the gallery lightbox (70). */
+    --cc-z-index: 80;
+}
+
+/* Dark dialogs need an edge on the dark pages of the site. */
+#cc-main .cm,
+#cc-main .pm {
+    border: 1px solid var(--button-outline-border);
+}
+
+#cc-main .cm__btn,
+#cc-main .pm__btn {
+    min-height: 2.75rem;
+    border-radius: var(--radius-pill);
+}
+
+#cc-main .pm__close-btn {
+    border-radius: var(--radius-pill);
+}
+
+#cc-main .pm__policy-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    margin-top: 0.5rem;
+}
+
+#cc-main .pm__policy-links a {
+    color: var(--cc-link-color);
+    text-decoration: underline;
+}
+
+/* Keep the full column names in the stacked mobile table. */
+#cc-main .pm__table-td::before {
+    min-width: 7.5rem;
+    padding-right: 1rem;
+}
+
+/* Touch screens keep :hover on the last tapped spot, which would make one of
+   the equal choices look different. */
+@media (hover: none) {
+    #cc-main {
+        --cc-btn-primary-hover-bg: var(--cc-btn-primary-bg);
+        --cc-btn-primary-hover-color: var(--cc-btn-primary-color);
+        --cc-btn-primary-hover-border-color: var(--cc-btn-primary-border-color);
+        --cc-btn-secondary-hover-bg: var(--cc-btn-secondary-bg);
+        --cc-btn-secondary-hover-color: var(--cc-btn-secondary-color);
+        --cc-btn-secondary-hover-border-color: var(
+            --cc-btn-secondary-border-color
+        );
+    }
+}
+
+#cc-main button:focus-visible,
+#cc-main a:focus-visible,
+#cc-main .section__toggle:focus-visible ~ .toggle__icon {
+    outline: 2px solid var(--color-paper-0);
+    outline-offset: 2px;
+}
