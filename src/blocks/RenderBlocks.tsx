@@ -30,7 +30,7 @@ import { ClientServiceBlock } from "@/blocks/ClientService/Component";
 import { LogoMarqueeBlock } from "@/blocks/LogoMarquee/Component";
 import { MediaFeatureGridBlock } from "@/blocks/MediaFeatureGrid/Component";
 import { MetricsStripBlock } from "@/blocks/MetricsStrip/Component";
-import { PdfDownloadsBlock } from "@/blocks/PdfDownloads/Component";
+import { DocumentsBlock } from "@/blocks/Documents/Component";
 import { ProcessStepsBlock } from "@/blocks/ProcessSteps/Component";
 import { ProcessStepsAutoBlock } from "@/blocks/ProcessStepsAuto/Component";
 import { ProductsGridBlock } from "@/blocks/ProductsGrid/Component";
@@ -272,9 +272,9 @@ export const RenderBlocks: React.FC<{
                                 />
                             );
 
-                        case "pdfDownloads":
+                        case "documents":
                             return (
-                                <PdfDownloadsBlock
+                                <DocumentsBlock
                                     {...block}
                                     sectionSpacing={sectionSpacing}
                                     key={block.id ?? index}
