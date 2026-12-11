@@ -177,7 +177,7 @@ export interface Page {
     | SplitContentBlock
     | FlexibleContentBlock
     | GalleryBlock
-    | PdfDownloadsBlock
+    | DocumentsBlock
     | ComputerAudienceBlock
     | ComputerCatalogBlock
     | ComputerProductCatalogBlock
@@ -1425,9 +1425,9 @@ export interface GalleryBlock {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "PdfDownloadsBlock".
+ * via the `definition` "DocumentsBlock".
  */
-export interface PdfDownloadsBlock {
+export interface DocumentsBlock {
   /**
    * Auto takes adjacent blocks into account. A manual choice changes only this side of the block.
    */
@@ -1439,12 +1439,19 @@ export interface PdfDownloadsBlock {
   heading: string;
   documents: {
     label: string;
+    /**
+     * PDF, image or Office document.
+     */
     file: number | Media;
+    /**
+     * Only PDFs and images can open in a new tab. Other formats (DOCX, XLSX…) are always downloaded.
+     */
+    behavior: 'open' | 'download';
     id?: string | null;
   }[];
   id?: string | null;
   blockName?: string | null;
-  blockType: 'pdfDownloads';
+  blockType: 'documents';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2053,7 +2060,7 @@ export interface PagesSelect<T extends boolean = true> {
         splitContent?: T | SplitContentBlockSelect<T>;
         flexibleContent?: T | FlexibleContentBlockSelect<T>;
         gallery?: T | GalleryBlockSelect<T>;
-        pdfDownloads?: T | PdfDownloadsBlockSelect<T>;
+        documents?: T | DocumentsBlockSelect<T>;
         computerAudience?: T | ComputerAudienceBlockSelect<T>;
         computerCatalog?: T | ComputerCatalogBlockSelect<T>;
         computerProductCatalog?: T | ComputerProductCatalogBlockSelect<T>;
@@ -2695,9 +2702,9 @@ export interface GalleryBlockSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "PdfDownloadsBlock_select".
+ * via the `definition` "DocumentsBlock_select".
  */
-export interface PdfDownloadsBlockSelect<T extends boolean = true> {
+export interface DocumentsBlockSelect<T extends boolean = true> {
   spacingTop?: T;
   spacingBottom?: T;
   heading?: T;
@@ -2706,6 +2713,7 @@ export interface PdfDownloadsBlockSelect<T extends boolean = true> {
     | {
         label?: T;
         file?: T;
+        behavior?: T;
         id?: T;
       };
   id?: T;

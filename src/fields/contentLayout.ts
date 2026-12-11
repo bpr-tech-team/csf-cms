@@ -13,7 +13,7 @@ import { ClientService } from "@/blocks/ClientService/config";
 import { LogoMarquee } from "@/blocks/LogoMarquee/config";
 import { MediaFeatureGrid } from "@/blocks/MediaFeatureGrid/config";
 import { MetricsStrip } from "@/blocks/MetricsStrip/config";
-import { PdfDownloads } from "@/blocks/PdfDownloads/config";
+import { Documents } from "@/blocks/Documents/config";
 import { ProcessSteps } from "@/blocks/ProcessSteps/config";
 import { ProcessStepsAuto } from "@/blocks/ProcessStepsAuto/config";
 import { ProductsGrid } from "@/blocks/ProductsGrid/config";
@@ -49,7 +49,7 @@ const contentBlocks: Block[] = [
     SplitContent,
     FlexibleContent,
     Gallery,
-    PdfDownloads,
+    Documents,
     ComputerAudience,
     ComputerCatalog,
     ComputerProductCatalog,

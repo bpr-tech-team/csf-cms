@@ -42,6 +42,7 @@ export const frontendMessages: Record<
         menuClose: string;
         menuOpen: string;
         noImage: string;
+        opensInNewTab: string;
         page: string;
         pageRangeEmpty: string;
         pageRangeOf: string;
@@ -132,6 +133,7 @@ export const frontendMessages: Record<
         menuClose: "Zavřít menu",
         menuOpen: "Otevřít menu",
         noImage: "Bez obrázku",
+        opensInNewTab: "(otevře se v nové záložce)",
         page: "strana",
         pageRangeEmpty: "Vyhledávání nevrátilo žádné výsledky.",
         pageRangeOf: "z",
@@ -224,6 +226,7 @@ export const frontendMessages: Record<
         menuClose: "Close menu",
         menuOpen: "Open menu",
         noImage: "No image",
+        opensInNewTab: "(opens in a new tab)",
         page: "page",
         pageRangeEmpty: "Search produced no results.",
         pageRangeOf: "of",
