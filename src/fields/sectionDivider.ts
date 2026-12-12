@@ -1,4 +1,5 @@
 import type { RadioField } from "payload";
+import { adminText } from "@/i18n/admin";
 
 export const sectionDividerField = (
     defaultValue: "none" | "line",
@@ -6,19 +7,19 @@ export const sectionDividerField = (
     name: "divider",
     type: "radio",
     defaultValue,
-    label: { cs: "Oddělovač", en: "Divider" },
+    label: adminText("csf:fields:sectionDivider:divider:label"),
     admin: {
         layout: "horizontal",
-        description: {
-            cs: "Zelená linka za nadpisem a úvodem, od levého okraje obsahu až k pravému okraji obrazovky.",
-            en: "A green line after the heading and introduction, from the content's left edge to the screen's right edge.",
-        },
+        description: adminText("csf:fields:sectionDivider:divider:description"),
     },
     options: [
         {
-            label: { cs: "Bez oddělovače", en: "Without divider" },
+            label: adminText("csf:fields:sectionDivider:divider:options:none"),
             value: "none",
         },
-        { label: { cs: "S oddělovačem", en: "With divider" }, value: "line" },
+        {
+            label: adminText("csf:fields:sectionDivider:divider:options:line"),
+            value: "line",
+        },
     ],
 });

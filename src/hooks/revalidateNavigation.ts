@@ -4,6 +4,9 @@ import type {
 } from "payload";
 import { revalidateTag } from "next/cache";
 
+import { footerPart } from "@/collections/Footers/part";
+import { headerPart } from "@/collections/Headers/part";
+import { cookieConsentGlobal } from "@/globals/CookieConsent/cache";
 import type { Page } from "@/payload-types";
 
 type NavigationDocument = Pick<Page, "id" | "slug" | "_status"> & {
@@ -13,9 +16,9 @@ type NavigationDocument = Pick<Page, "id" | "slug" | "_status"> & {
 const expireNavigation = () => {
     // These tags cover both locales, including English links using Czech fallback.
     // Expire immediately so the next request cannot reuse a broken URL.
-    revalidateTag("global_header", { expire: 0 });
-    revalidateTag("global_footer", { expire: 0 });
-    revalidateTag("global_cookie-consent", { expire: 0 });
+    revalidateTag(headerPart.collectionTag, { expire: 0 });
+    revalidateTag(footerPart.collectionTag, { expire: 0 });
+    revalidateTag(cookieConsentGlobal.tag, { expire: 0 });
 };
 
 export const revalidateNavigation: CollectionAfterChangeHook<

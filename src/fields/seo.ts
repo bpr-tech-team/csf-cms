@@ -6,18 +6,16 @@ import {
     OverviewField,
     PreviewField,
 } from "@payloadcms/plugin-seo/fields";
+import { adminStaticText, adminText } from "@/i18n/admin";
 
 export const seoFields = (): Field[] => {
     const image = MetaImageField({
         relationTo: "media",
-        overrides: { label: { cs: "Obrázek pro sdílení", en: "Meta image" } },
+        overrides: { label: adminText("csf:fields:seo:metaImage:label") },
     });
     image.admin = {
         ...image.admin,
-        description: {
-            cs: "Doporučená velikost obrázku je méně než 500 kB.",
-            en: "Recommended image file size is less than 500 kB.",
-        },
+        description: adminText("csf:fields:seo:metaImage:description"),
     };
 
     return [
@@ -25,21 +23,27 @@ export const seoFields = (): Field[] => {
             titlePath: "meta.title",
             descriptionPath: "meta.description",
             imagePath: "meta.image",
-            overrides: { label: { cs: "Přehled", en: "Overview" } },
+            overrides: {
+                label: adminStaticText("csf:fields:seo:overview:label"),
+            },
         }),
         MetaTitleField({
             hasGenerateFn: true,
-            overrides: { label: { cs: "Název", en: "Title" } },
+            overrides: { label: adminText("csf:fields:seo:metaTitle:label") },
         }),
         image,
         MetaDescriptionField({
-            overrides: { label: { cs: "Popis", en: "Description" } },
+            overrides: {
+                label: adminText("csf:fields:seo:metaDescription:label"),
+            },
         }),
         PreviewField({
             hasGenerateFn: true,
             titlePath: "meta.title",
             descriptionPath: "meta.description",
-            overrides: { label: { cs: "Náhled", en: "Preview" } },
+            overrides: {
+                label: adminStaticText("csf:fields:seo:preview:label"),
+            },
         }),
     ];
 };

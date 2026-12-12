@@ -6,14 +6,8 @@ import { SiteCursor } from "@/components/SiteCursor";
 import { AdminBar } from "@/components/AdminBar";
 import { InitHeroReveal } from "@/components/HeroSection/InitHeroReveal";
 import { getConsentContent } from "@/cookie-consent/getConsentContent";
-import { Footer } from "@/globals/Footer/Component";
-import { Header } from "@/globals/Header/Component";
 import type { AppLocale } from "@/i18n/config";
-import {
-    defaultLocale,
-    localeLanguages,
-    withLocalePrefix,
-} from "@/i18n/config";
+import { localeLanguages, withLocalePrefix } from "@/i18n/config";
 import { frontendMessages } from "@/i18n/frontend";
 import { Providers } from "@/providers";
 import { InitTheme } from "@/providers/Theme/InitTheme";
@@ -27,7 +21,7 @@ import {
 } from "@/seo/structuredData";
 import { cn } from "@/utilities/ui";
 import { mergeOpenGraph } from "@/utilities/mergeOpenGraph";
-import { getCachedGlobal } from "@/utilities/getGlobals";
+import { contactDetailsGlobal } from "@/globals/ContactDetails/cache";
 import { getBranchDirectory } from "@/utilities/getBranches";
 import { draftMode } from "next/headers";
 import React from "react";
@@ -60,24 +54,13 @@ export async function FrontendShell({
     children: React.ReactNode;
     locale: AppLocale;
 }) {
-    const [
-        { isEnabled },
-        footerData,
-        contactDetails,
-        branches,
-        consentContent,
-    ] = await Promise.all([
-        draftMode(),
-        getCachedGlobal("footer", 1, locale, "layout-v4")(),
-        getCachedGlobal(
-            "contact-details",
-            1,
-            defaultLocale,
-            "head-office-v1",
-        )(),
-        getBranchDirectory(locale),
-        getConsentContent(locale),
-    ]);
+    const [{ isEnabled }, contactDetails, branches, consentContent] =
+        await Promise.all([
+            draftMode(),
+            contactDetailsGlobal.getCached(),
+            getBranchDirectory(locale),
+            getConsentContent(locale),
+        ]);
     const headOfficeId =
         typeof contactDetails.headOffice === "object"
             ? contactDetails.headOffice?.id
@@ -114,13 +97,8 @@ export async function FrontendShell({
                         }}
                         locale={locale}
                     />
-                    <Header locale={locale} />
+                    {/* Routes render their own header and footer: they depend on the page. */}
                     {children}
-                    <Footer
-                        contacts={contactDetails}
-                        data={footerData}
-                        locale={locale}
-                    />
                 </Providers>
                 <CookieConsentBanner content={consentContent} locale={locale} />
                 <SiteMeasurement

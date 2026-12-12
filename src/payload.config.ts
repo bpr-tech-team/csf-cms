@@ -2,16 +2,17 @@ import sharp from "sharp";
 import path from "path";
 import { buildConfig, PayloadRequest } from "payload";
 import { cs } from "payload/i18n/cs";
-import { adminTranslations } from "@/i18n/admin";
+import { adminFallbackText, adminTranslations } from "@/i18n/admin";
 import { fileURLToPath } from "url";
 
 import { Media } from "./collections/Media";
 import { Pages } from "./collections/Pages";
 import { Users } from "./collections/Users";
-import { Footer } from "./globals/Footer/config";
-import { Header } from "./globals/Header/config";
+import { Footers } from "./collections/Footers";
+import { Headers } from "./collections/Headers";
 import { ContactDetails } from "./globals/ContactDetails/config";
 import { CookieConsent } from "./globals/CookieConsent/config";
+import { SiteSettings } from "./globals/SiteSettings/config";
 import { plugins } from "./plugins";
 import { defaultLexical } from "@/fields/defaultLexical";
 import { getServerSideURL } from "./utilities/getURL";
@@ -59,19 +60,19 @@ export default buildConfig({
         livePreview: {
             breakpoints: [
                 {
-                    label: "Mobil",
+                    label: adminFallbackText("csf:livePreview:mobile"),
                     name: "mobile",
                     width: 375,
                     height: 667,
                 },
                 {
-                    label: "Tablet",
+                    label: adminFallbackText("csf:livePreview:tablet"),
                     name: "tablet",
                     width: 768,
                     height: 1024,
                 },
                 {
-                    label: "Počítač",
+                    label: adminFallbackText("csf:livePreview:desktop"),
                     name: "desktop",
                     width: 1440,
                     height: 900,
@@ -110,12 +111,12 @@ export default buildConfig({
         push: false,
     }),
     ...(email ? { email } : {}),
-    collections: [Pages, Media, Users],
+    collections: [Pages, Headers, Footers, Media, Users],
     cors: [getServerSideURL()].filter(Boolean),
     folders: {
         browseByFolder: false,
     },
-    globals: [Header, Footer, ContactDetails, CookieConsent],
+    globals: [ContactDetails, CookieConsent, SiteSettings],
     plugins,
     secret: process.env.PAYLOAD_SECRET,
     sharp,

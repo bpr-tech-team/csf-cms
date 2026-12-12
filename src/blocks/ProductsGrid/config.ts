@@ -4,6 +4,7 @@ import type { Block } from "payload";
 
 import { homepageSectionIntro } from "@/fields/homepageSection";
 import { link } from "@/fields/link";
+import { adminFallbackText, adminText } from "@/i18n/admin";
 
 export const ProductsGrid: Block = {
     slug: "productsGrid",
@@ -11,7 +12,7 @@ export const ProductsGrid: Block = {
         images: {
             thumbnail: {
                 url: "/block-previews/homepage.products.webp",
-                alt: "Mřížka produktů",
+                alt: adminFallbackText("csf:blocks:productsGrid:thumbnailAlt"),
             },
         },
     },
@@ -23,8 +24,8 @@ export const ProductsGrid: Block = {
             name: "items",
             type: "array",
             labels: {
-                singular: { cs: "Produkt", en: "Product" },
-                plural: { cs: "Produkty", en: "Products" },
+                singular: adminText("csf:blocks:productsGrid:items:singular"),
+                plural: adminText("csf:blocks:productsGrid:items:plural"),
             },
             admin: {
                 initCollapsed: true,
@@ -33,50 +34,38 @@ export const ProductsGrid: Block = {
                 {
                     name: "image",
                     type: "upload",
-                    label: {
-                        cs: "Obrázek",
-                        en: "Image",
-                    },
+                    label: adminText(
+                        "csf:blocks:productsGrid:items:image:label",
+                    ),
                     relationTo: "media",
                 },
                 contentIcon({ required: true }),
                 {
                     name: "title",
                     type: "text",
-                    label: {
-                        cs: "Název",
-                        en: "Title",
-                    },
+                    label: adminText(
+                        "csf:blocks:productsGrid:items:title:label",
+                    ),
                     required: true,
                 },
                 {
                     name: "description",
                     type: "textarea",
-                    label: {
-                        cs: "Popis",
-                        en: "Description",
-                    },
+                    label: adminText(
+                        "csf:blocks:productsGrid:items:descriptionField:label",
+                    ),
                     required: true,
                 },
                 link({ appearances: false, disableLabel: true }),
             ],
-            label: {
-                cs: "Produkty",
-                en: "Products",
-            },
+            label: adminText("csf:blocks:productsGrid:items:label"),
             maxRows: 6,
             minRows: 1,
             required: true,
         },
     ],
     labels: {
-        plural: {
-            cs: "Mřížky produktů",
-            en: "Product grids",
-        },
-        singular: {
-            cs: "Mřížka produktů",
-            en: "Products grid",
-        },
+        plural: adminText("csf:blocks:productsGrid:plural"),
+        singular: adminText("csf:blocks:productsGrid:singular"),
     },
 };

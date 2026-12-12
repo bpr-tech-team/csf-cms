@@ -1,18 +1,16 @@
-import type { GlobalConfig } from "payload";
+import type { GlobalConfig, PayloadRequest } from "payload";
 
 import { authenticated } from "@/access/authenticated";
-import { revalidateContactDetails } from "./hooks/revalidateContactDetails";
+import { adminStaticText, adminText, translateCsf } from "@/i18n/admin";
+import { contactDetailsGlobal } from "./cache";
 
 export const ContactDetails: GlobalConfig = {
     slug: "contact-details",
     typescript: { interface: "ContactDetails" },
-    label: { cs: "Kontaktní údaje", en: "Contact details" },
+    label: adminText("csf:globals:contactDetails:label"),
     access: { read: () => true, update: authenticated },
     admin: {
-        description: {
-            cs: "Společné kontakty pro celý web a všechny jazyky. Patička je přebírá automaticky prostřednictvím bloku Kontakty. Prázdné údaje se nezobrazují.",
-            en: "Shared contacts for the website and all languages. Footer contact blocks use these values automatically. Empty values are hidden.",
-        },
+        description: adminStaticText("csf:globals:contactDetails:description"),
     },
     fields: [
         {
@@ -21,71 +19,95 @@ export const ContactDetails: GlobalConfig = {
             relationTo: "pages",
             maxDepth: 0,
             filterOptions: { pageType: { equals: "branch" } },
-            label: { cs: "Hlavní pobočka", en: "Head office" },
+            label: adminText("csf:globals:contactDetails:headOffice:label"),
             admin: {
-                description: {
-                    cs: "Adresa této pobočky se používá ve strukturovaných datech organizace (SEO).",
-                    en: "This branch supplies the address for the organization's structured data (SEO).",
-                },
+                description: adminText(
+                    "csf:globals:contactDetails:headOffice:description",
+                ),
             },
         },
-        { name: "phone", type: "text", label: { cs: "Telefon", en: "Phone" } },
-        { name: "email", type: "email", label: "Email" },
+        {
+            name: "phone",
+            type: "text",
+            label: adminText("csf:globals:contactDetails:phone:label"),
+        },
+        {
+            name: "email",
+            type: "email",
+            label: adminText("csf:globals:contactDetails:email:label"),
+        },
         {
             name: "dataBoxId",
             type: "text",
-            label: { cs: "ID datové schránky", en: "Data box ID" },
+            label: adminText("csf:globals:contactDetails:dataBoxId:label"),
         },
         {
             name: "socialLinks",
             type: "array",
-            label: {
-                cs: "Sociální sítě a další odkazy",
-                en: "Social networks and other links",
-            },
+            label: adminText("csf:globals:contactDetails:socialLinks:label"),
             labels: {
-                singular: { cs: "Odkaz", en: "Link" },
-                plural: { cs: "Odkazy", en: "Links" },
+                singular: adminText(
+                    "csf:globals:contactDetails:socialLinks:singular",
+                ),
+                plural: adminText(
+                    "csf:globals:contactDetails:socialLinks:plural",
+                ),
             },
             admin: {
                 initCollapsed: true,
                 components: {
                     RowLabel: "@/globals/ContactDetails/RowLabel#RowLabel",
                 },
-                description: {
-                    cs: "Volitelný seznam. Můžete přidat libovolnou síť nebo další kontakt a změnit jejich pořadí.",
-                    en: "Optional list. Add any network or contact link and change their order.",
-                },
+                description: adminText(
+                    "csf:globals:contactDetails:socialLinks:description",
+                ),
             },
             fields: [
                 {
                     name: "label",
                     type: "text",
                     required: true,
-                    label: { cs: "Název", en: "Name" },
+                    label: adminText(
+                        "csf:globals:contactDetails:socialLinks:labelField:label",
+                    ),
                 },
                 {
                     name: "url",
                     type: "text",
                     required: true,
-                    label: "URL",
-                    validate: (value: unknown) => {
-                        if (!value) return "Zadejte URL odkazu.";
+                    label: adminText(
+                        "csf:globals:contactDetails:socialLinks:url:label",
+                    ),
+                    validate: (
+                        value: unknown,
+                        { req }: { req: PayloadRequest },
+                    ) => {
+                        if (!value)
+                            return translateCsf(
+                                req.t,
+                                "csf:globals:contactDetails:socialLinks:url:required",
+                            );
                         try {
                             const url = new URL(String(value));
                             return (
                                 (["https:", "http:"].includes(url.protocol) &&
                                     !url.username &&
                                     !url.password) ||
-                                "Zadejte platnou HTTP nebo HTTPS adresu."
+                                translateCsf(
+                                    req.t,
+                                    "csf:globals:contactDetails:socialLinks:url:invalid",
+                                )
                             );
                         } catch {
-                            return "Zadejte platnou HTTP nebo HTTPS adresu.";
+                            return translateCsf(
+                                req.t,
+                                "csf:globals:contactDetails:socialLinks:url:invalid",
+                            );
                         }
                     },
                 },
             ],
         },
     ],
-    hooks: { afterChange: [revalidateContactDetails] },
+    hooks: { afterChange: [contactDetailsGlobal.revalidateAfterChange] },
 };

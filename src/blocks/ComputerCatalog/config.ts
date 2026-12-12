@@ -4,6 +4,7 @@ import type { ArrayField, Block } from "payload";
 import { ComputerAudience } from "@/blocks/ComputerAudience/config";
 import { computerCategoriesField } from "@/fields/computerCatalog";
 import { highlightedTextsField } from "@/fields/highlightedTexts";
+import { adminFallbackText, adminText } from "@/i18n/admin";
 
 const audienceFields = (
     ComputerAudience.fields.find(
@@ -15,20 +16,16 @@ export const ComputerCatalog: Block = {
     slug: "computerCatalog",
     interfaceName: "ComputerCatalogBlock",
     labels: {
-        singular: {
-            cs: "Pracovní stanice podle zaměření",
-            en: "Workstation catalog",
-        },
-        plural: {
-            cs: "Katalogy pracovních stanic",
-            en: "Workstation catalogs",
-        },
+        singular: adminText("csf:blocks:computerCatalog:singular"),
+        plural: adminText("csf:blocks:computerCatalog:plural"),
     },
     admin: {
         images: {
             thumbnail: {
                 url: "/block-previews/computer-product-catalog.webp",
-                alt: "Pracovní stanice podle zaměření",
+                alt: adminFallbackText(
+                    "csf:blocks:computerCatalog:thumbnailAlt",
+                ),
             },
         },
     },
@@ -37,17 +34,16 @@ export const ComputerCatalog: Block = {
         {
             name: "anchorId",
             type: "text",
-            label: { cs: "ID kotvy", en: "Anchor ID" },
+            label: adminText("csf:blocks:computerCatalog:anchorId:label"),
         },
         {
             name: "navigationHeading",
             type: "textarea",
             required: true,
             defaultValue: "Čemu se věnujete?",
-            label: {
-                cs: "Nadpis výběru kategorií",
-                en: "Category selector heading",
-            },
+            label: adminText(
+                "csf:blocks:computerCatalog:navigationHeading:label",
+            ),
         },
         highlightedTextsField({ dbName: "pc_heading_highlights" }),
         {
@@ -59,15 +55,18 @@ export const ComputerCatalog: Block = {
             maxRows: 8,
             admin: {
                 initCollapsed: true,
-                description: {
-                    cs: "První skupina se otevře automaticky. Každá skupina má vlastní kategorie a produkty.",
-                    en: "The first audience opens automatically. Each audience has its own categories and products.",
-                },
+                description: adminText(
+                    "csf:blocks:computerCatalog:audiences:description",
+                ),
             },
-            label: { cs: "Cílové skupiny", en: "Audiences" },
+            label: adminText("csf:blocks:computerCatalog:audiences:label"),
             labels: {
-                singular: { cs: "Cílová skupina", en: "Audience" },
-                plural: { cs: "Cílové skupiny", en: "Audiences" },
+                singular: adminText(
+                    "csf:blocks:computerCatalog:audiences:singular",
+                ),
+                plural: adminText(
+                    "csf:blocks:computerCatalog:audiences:plural",
+                ),
             },
             fields: [
                 ...audienceFields.map((field) =>

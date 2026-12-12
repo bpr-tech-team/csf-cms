@@ -7,6 +7,7 @@ import { anyone } from "../access/anyone";
 import { authenticated } from "../access/authenticated";
 import { prepareMediaUpload } from "../hooks/prepareMediaUpload";
 import { revalidateMedia } from "../hooks/revalidateMedia";
+import { adminText } from "@/i18n/admin";
 
 const filename = fileURLToPath(import.meta.url);
 const dirname = path.dirname(filename);
@@ -28,32 +29,20 @@ export const Media: CollectionConfig = {
         {
             name: "alt",
             type: "text",
-            label: {
-                cs: "Alternativní text",
-                en: "Alt text",
-            },
+            label: adminText("csf:collections:media:alt:label"),
             localized: true,
             //required: true,
         },
         {
             name: "caption",
             type: "richText",
-            label: {
-                cs: "Popisek",
-                en: "Caption",
-            },
+            label: adminText("csf:collections:media:caption:label"),
             localized: true,
         },
     ],
     labels: {
-        plural: {
-            cs: "Média",
-            en: "Media",
-        },
-        singular: {
-            cs: "Médium",
-            en: "Media",
-        },
+        plural: adminText("csf:collections:media:plural"),
+        singular: adminText("csf:collections:media:singular"),
     },
     upload: {
         // Containers can mount uploads separately from bundled public/media/block assets.

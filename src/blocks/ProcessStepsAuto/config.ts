@@ -1,6 +1,7 @@
 import type { Block } from "payload";
 
 import { processStepsFields } from "@/blocks/ProcessSteps/fields";
+import { adminFallbackText, adminText } from "@/i18n/admin";
 
 export const ProcessStepsAuto: Block = {
     slug: "processStepsAuto",
@@ -10,19 +11,15 @@ export const ProcessStepsAuto: Block = {
         images: {
             thumbnail: {
                 url: "/block-previews/process-steps.webp",
-                alt: "Procesní kroky s automatickou animací",
+                alt: adminFallbackText(
+                    "csf:blocks:processStepsAuto:thumbnailAlt",
+                ),
             },
         },
     },
     fields: processStepsFields(),
     labels: {
-        singular: {
-            cs: "Procesní kroky (automaticky)",
-            en: "Process steps (automatic)",
-        },
-        plural: {
-            cs: "Procesní kroky (automaticky)",
-            en: "Process steps (automatic)",
-        },
+        singular: adminText("csf:blocks:processStepsAuto:singular"),
+        plural: adminText("csf:blocks:processStepsAuto:plural"),
     },
 };

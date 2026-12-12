@@ -20,7 +20,7 @@ const run = async (
     upload?: File,
     previousKey?: string,
 ) => {
-    const req = { file: upload };
+    const req = { file: upload, t: (key: string) => key };
     await prepareMediaUpload({
         data,
         req,
@@ -93,6 +93,9 @@ describe("upload source identity", () => {
                 { data: Buffer.alloc(0), size: 0 },
                 "old-key",
             ),
-        ).rejects.toMatchObject({ status: 400 });
+        ).rejects.toMatchObject({
+            message: "csf:collections:media:emptyUpload",
+            status: 400,
+        });
     });
 });

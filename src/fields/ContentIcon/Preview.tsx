@@ -4,6 +4,7 @@ import { useFormFields, useTranslation } from "@payloadcms/ui";
 import type { UIFieldClientComponent } from "payload";
 import { useEffect, useState } from "react";
 import { ContentIcon } from "@/components/ContentIcon";
+import type { CsfTranslationKey } from "@/i18n/admin";
 import type { Media } from "@/payload-types";
 import type { ContentIconValue } from "@/utilities/contentIcon";
 import "./styles.css";
@@ -26,8 +27,7 @@ export const IconPreview: UIFieldClientComponent = ({ path }) => {
         ([fields]) => fields[`${base}.scale`]?.value,
     ) as number;
     const [loaded, setLoaded] = useState<Media | null>(null);
-    const { i18n } = useTranslation();
-    const cs = i18n.language === "cs";
+    const { t } = useTranslation<object, CsfTranslationKey>();
 
     useEffect(() => {
         if (source !== "image" || typeof image !== "number") return;
@@ -52,7 +52,7 @@ export const IconPreview: UIFieldClientComponent = ({ path }) => {
     const icon = { source, image: media, fontAwesome, imageColor, scale };
     return (
         <div className="content-icon-preview">
-            <span>{cs ? "Náhled" : "Preview"}</span>
+            <span>{t("csf:components:iconPreview:title")}</span>
             <div className="content-icon-preview__samples">
                 <div>
                     <div className="content-icon-preview__card">
@@ -61,7 +61,7 @@ export const IconPreview: UIFieldClientComponent = ({ path }) => {
                             style={{ width: 32, height: 32 }}
                         />
                     </div>
-                    <small>{cs ? "Karta · 32 px" : "Card · 32 px"}</small>
+                    <small>{t("csf:components:iconPreview:card")}</small>
                 </div>
                 <div>
                     <div className="content-icon-preview__hero">
@@ -70,7 +70,7 @@ export const IconPreview: UIFieldClientComponent = ({ path }) => {
                             style={{ width: 44, height: 44 }}
                         />
                     </div>
-                    <small>{cs ? "Úvodní blok · 44 px" : "Hero · 44 px"}</small>
+                    <small>{t("csf:components:iconPreview:hero")}</small>
                 </div>
             </div>
         </div>

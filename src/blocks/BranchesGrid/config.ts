@@ -1,6 +1,7 @@
 import { blockSpacingFields } from "@/fields/blockSpacing";
 import type { Block } from "payload";
 import { highlightedTextsField } from "@/fields/highlightedTexts";
+import { adminFallbackText, adminText } from "@/i18n/admin";
 
 export const BranchesGrid: Block = {
     slug: "branchesGrid",
@@ -8,39 +9,39 @@ export const BranchesGrid: Block = {
         images: {
             thumbnail: {
                 url: "/block-previews/branches-grid.webp",
-                alt: "Přehled poboček",
+                alt: adminFallbackText("csf:blocks:branchesGrid:thumbnailAlt"),
             },
         },
     },
     interfaceName: "BranchesGridBlock",
     labels: {
-        singular: { cs: "Přehled poboček", en: "Branches grid" },
-        plural: { cs: "Přehledy poboček", en: "Branch grids" },
+        singular: adminText("csf:blocks:branchesGrid:singular"),
+        plural: adminText("csf:blocks:branchesGrid:plural"),
     },
     fields: [
         blockSpacingFields(),
         {
             name: "anchorId",
             type: "text",
-            label: { cs: "ID kotvy", en: "Anchor ID" },
+            label: adminText("csf:blocks:branchesGrid:anchorId:label"),
         },
         {
             name: "heading",
             type: "textarea",
             required: true,
-            label: { cs: "Nadpis", en: "Heading" },
+            label: adminText("csf:blocks:branchesGrid:heading:label"),
         },
         highlightedTextsField(),
         {
             name: "items",
             type: "array",
             labels: {
-                singular: { cs: "Pobočka", en: "Branch" },
-                plural: { cs: "Pobočky", en: "Branches" },
+                singular: adminText("csf:blocks:branchesGrid:items:singular"),
+                plural: adminText("csf:blocks:branchesGrid:items:plural"),
             },
             required: true,
             minRows: 1,
-            label: { cs: "Pobočky", en: "Branches" },
+            label: adminText("csf:blocks:branchesGrid:items:label"),
             admin: { initCollapsed: true },
             fields: [
                 {
@@ -50,22 +51,30 @@ export const BranchesGrid: Block = {
                     required: true,
                     maxDepth: 0,
                     filterOptions: { pageType: { equals: "branch" } },
-                    label: { cs: "Pobočka", en: "Branch" },
+                    label: adminText(
+                        "csf:blocks:branchesGrid:items:branch:label",
+                    ),
                 },
                 {
                     name: "width",
                     type: "select",
                     defaultValue: "standard",
                     required: true,
-                    label: { cs: "Šířka karty", en: "Card width" },
+                    label: adminText(
+                        "csf:blocks:branchesGrid:items:width:label",
+                    ),
                     options: [
                         {
                             value: "standard",
-                            label: { cs: "Běžná (1/3)", en: "Standard (1/3)" },
+                            label: adminText(
+                                "csf:blocks:branchesGrid:items:width:options:standard",
+                            ),
                         },
                         {
                             value: "wide",
-                            label: { cs: "Široká (1/2)", en: "Wide (1/2)" },
+                            label: adminText(
+                                "csf:blocks:branchesGrid:items:width:options:wide",
+                            ),
                         },
                     ],
                 },
@@ -73,10 +82,9 @@ export const BranchesGrid: Block = {
                     name: "showOpeningHours",
                     type: "checkbox",
                     defaultValue: true,
-                    label: {
-                        cs: "Zobrazit provozní dobu",
-                        en: "Show opening hours",
-                    },
+                    label: adminText(
+                        "csf:blocks:branchesGrid:items:showOpeningHours:label",
+                    ),
                 },
             ],
         },

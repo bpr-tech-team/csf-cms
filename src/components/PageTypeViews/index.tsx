@@ -10,10 +10,13 @@ import {
     useListQuery,
     useLocale,
     useNav,
+    useTranslation,
 } from "@payloadcms/ui";
 import type { ListViewClientProps } from "payload";
 import { usePathname, useSearchParams } from "next/navigation";
 import { formatAdminURL } from "payload/shared";
+
+import type { CsfTranslationKey } from "@/i18n/admin";
 
 import {
     activePageType,
@@ -42,6 +45,7 @@ export function PageTypeNav() {
     const { permissions } = useAuth();
     const { config } = useConfig();
     const { navOpen } = useNav();
+    const { t } = useTranslation<object, CsfTranslationKey>();
     const locale = useLocale();
     const pathname = usePathname();
     const searchParams = useSearchParams();
@@ -58,8 +62,8 @@ export function PageTypeNav() {
     if (!canReadPages) return null;
 
     return (
-        <NavGroup label="Stránky podle typu">
-            {pageTypeViews.map(({ value, label }) => {
+        <NavGroup label={t("csf:components:pageTypeViews:navGroup")}>
+            {pageTypeViews.map(({ value, labelKey }) => {
                 const query = new URLSearchParams({
                     "where[and][0][pageType][equals]": value,
                     page: "1",
@@ -78,7 +82,7 @@ export function PageTypeNav() {
                         tabIndex={navOpen ? undefined : -1}
                     >
                         {isActive && <div className="nav__link-indicator" />}
-                        <span className="nav__link-label">{label}</span>
+                        <span className="nav__link-label">{t(labelKey)}</span>
                     </Link>
                 );
             })}
@@ -88,15 +92,20 @@ export function PageTypeNav() {
 
 export function PageTypeTabs() {
     const { query, refineListData } = useListQuery();
+    const { t } = useTranslation<object, CsfTranslationKey>();
     const activeType = activePageType(query.where);
     const views = [
-        { value: undefined, label: "Všechny stránky" },
+        { value: undefined, labelKey: "csf:components:pageTypeViews:all" },
         ...pageTypeViews,
-    ];
+    ] as const;
 
     return (
-        <div aria-label="Typ stránky" className="page-type-views" role="group">
-            {views.map(({ value, label }) => (
+        <div
+            aria-label={t("csf:components:pageTypeViews:groupLabel")}
+            className="page-type-views"
+            role="group"
+        >
+            {views.map(({ value, labelKey }) => (
                 <button
                     aria-pressed={value === activeType}
                     className="page-type-views__button"
@@ -111,7 +120,7 @@ export function PageTypeTabs() {
                     }}
                     type="button"
                 >
-                    {label}
+                    {t(labelKey)}
                 </button>
             ))}
         </div>

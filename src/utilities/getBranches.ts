@@ -1,10 +1,10 @@
 import { getPayload } from "payload";
-import { unstable_cache } from "next/cache";
 import config from "@payload-config";
 import type { AppLocale } from "@/i18n/config";
 import { defaultLocale } from "@/i18n/config";
 import type { Page } from "@/payload-types";
 import { BRANCHES_CACHE_TAG } from "./branchData";
+import { cacheData } from "./dataCache";
 
 const branchSelect = {
     title: true,
@@ -40,9 +40,9 @@ const queryBranches = async (
     return result.docs;
 };
 
-const getPublishedBranches = unstable_cache(
+const getPublishedBranches = cacheData(
     (ids: number[], locale: AppLocale) => queryBranches(ids, locale, false),
-    ["branch-data-v2"],
+    ["branch-data"],
     { tags: [BRANCHES_CACHE_TAG] },
 );
 
@@ -57,7 +57,7 @@ export const getBranches = (
         : getPublishedBranches(ids, locale);
 };
 
-export const getBranchDirectory = unstable_cache(
+export const getBranchDirectory = cacheData(
     async (locale: AppLocale): Promise<BranchDirectoryEntry[]> => {
         const payload = await getPayload({ config });
         const result = await payload.find({

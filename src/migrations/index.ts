@@ -43,6 +43,8 @@ import * as migration_20261209_111124_form_checkbox_rich_label from "./20261209_
 import * as migration_20261211_021506_documents_block from "./20261211_021506_documents_block";
 import * as migration_20261211_035151_cookie_consent from "./20261211_035151_cookie_consent";
 import * as migration_20261211_042908_cookie_consent_maps_videos from "./20261211_042908_cookie_consent_maps_videos";
+import * as migration_20261212_100404_separate_footers from "./20261212_100404_separate_footers";
+import * as migration_20261212_105818_separate_headers from "./20261212_105818_separate_headers";
 
 export const migrations = [
     {
@@ -269,5 +271,15 @@ export const migrations = [
         up: migration_20261211_042908_cookie_consent_maps_videos.up,
         down: migration_20261211_042908_cookie_consent_maps_videos.down,
         name: "20261211_042908_cookie_consent_maps_videos",
+    },
+    {
+        up: migration_20261212_100404_separate_footers.up,
+        down: migration_20261212_100404_separate_footers.down,
+        name: "20261212_100404_separate_footers",
+    },
+    {
+        up: migration_20261212_105818_separate_headers.up,
+        down: migration_20261212_105818_separate_headers.down,
+        name: "20261212_105818_separate_headers",
     },
 ];

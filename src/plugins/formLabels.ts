@@ -4,12 +4,14 @@ import type {
     TextareaFieldValidation,
 } from "payload";
 
+import { adminStaticText, adminText, translateCsf } from "@/i18n/admin";
+
 type FieldsOverride = (args: { defaultFields: Field[] }) => Field[];
 
-const placeholders: Record<string, string> = {
-    emailTo: '"Příjemce" <prijemce@example.com>',
-    replyTo: '"Adresa pro odpověď" <odpoved@example.com>',
-    emailFrom: '"Odesílatel" <odesilatel@example.com>',
+const placeholders: Record<string, Record<string, string>> = {
+    emailTo: adminStaticText("csf:plugins:forms:placeholders:emailTo"),
+    replyTo: adminStaticText("csf:plugins:forms:placeholders:replyTo"),
+    emailFrom: adminStaticText("csf:plugins:forms:placeholders:emailFrom"),
 };
 
 // Keep the plugin's fields, components and validation; only supply missing UI text.
@@ -31,12 +33,18 @@ const localizeFormField = (field: Field): Field => {
     if (field.type === "array" && field.name === "emails") {
         return {
             ...field,
-            label: "E-maily",
-            labels: { singular: "E-mail", plural: "E-maily" },
+            label: adminText("csf:plugins:forms:emails:label"),
+            labels: {
+                singular: adminText("csf:plugins:forms:emails:singular"),
+                plural: adminText("csf:plugins:forms:emails:plural"),
+            },
         };
     }
     if (field.type === "richText" && field.name === "message") {
-        return { ...field, label: "Zpráva" };
+        return {
+            ...field,
+            label: adminText("csf:plugins:forms:message:label"),
+        };
     }
     if (field.type === "text" && placeholders[field.name]) {
         return {
@@ -48,9 +56,9 @@ const localizeFormField = (field: Field): Field => {
         return {
             ...field,
             defaultValue: ({ locale }) =>
-                locale === "en"
-                    ? "You've received a new message."
-                    : "Obdrželi jste novou zprávu.",
+                adminStaticText("csf:plugins:forms:subject:defaultValue")[
+                    locale === "en" ? "en" : "cs"
+                ],
         };
     }
     return field;
@@ -69,12 +77,15 @@ export const formSubmissionLabels: FieldsOverride = ({ defaultFields }) =>
             const validate = field.validate;
             return {
                 ...field,
-                label: "Formulář",
+                label: adminText("csf:plugins:formSubmissions:form:label"),
                 validate: validate
                     ? ((async (value, options) => {
                           const result = await validate(value, options);
                           return typeof result === "string"
-                              ? "Odeslání nelze vytvořit, protože formulář neexistuje."
+                              ? translateCsf(
+                                    options.req.t,
+                                    "csf:plugins:formSubmissions:form:missing",
+                                )
                               : result;
                       }) satisfies RelationshipFieldSingleValidation)
                     : undefined,
@@ -83,16 +94,32 @@ export const formSubmissionLabels: FieldsOverride = ({ defaultFields }) =>
         if (field.type === "array" && field.name === "submissionData") {
             return {
                 ...field,
-                label: "Odeslané údaje",
-                labels: { singular: "Údaj", plural: "Údaje" },
+                label: adminText(
+                    "csf:plugins:formSubmissions:submissionData:label",
+                ),
+                labels: {
+                    singular: adminText(
+                        "csf:plugins:formSubmissions:submissionData:singular",
+                    ),
+                    plural: adminText(
+                        "csf:plugins:formSubmissions:submissionData:plural",
+                    ),
+                },
                 fields: field.fields.map((child): Field => {
                     if (child.type === "text" && child.name === "field") {
-                        return { ...child, label: "Pole" };
+                        return {
+                            ...child,
+                            label: adminText(
+                                "csf:plugins:formSubmissions:submissionData:field:label",
+                            ),
+                        };
                     }
                     if (child.type === "textarea" && child.name === "value") {
                         return {
                             ...child,
-                            label: "Hodnota",
+                            label: adminText(
+                                "csf:plugins:formSubmissions:submissionData:value:label",
+                            ),
                             validate: ((value, { req }) =>
                                 value !== undefined ||
                                 req.t(

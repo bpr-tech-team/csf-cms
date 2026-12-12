@@ -14,7 +14,7 @@ import {
     type LinkFields,
 } from "@payloadcms/richtext-lexical";
 import { TextColorFeature } from "@/fields/TextColorFeature/server";
-import { withCzechLabels } from "@/i18n/lexical";
+import { withFeatureLabel } from "@/i18n/lexical";
 
 /** Links to pages of the site or to external URLs, shared by all rich text editors. */
 export const pageLinkFeature = LinkFeature({
@@ -57,8 +57,8 @@ export const defaultLexical = lexicalEditor({
         UnderlineFeature(),
         BoldFeature(),
         ItalicFeature(),
-        withCzechLabels(OrderedListFeature(), { label: "Číslovaný seznam" }),
-        withCzechLabels(UnorderedListFeature(), { label: "Odrážkový seznam" }),
+        withFeatureLabel(OrderedListFeature(), "csf:lexical:orderedList"),
+        withFeatureLabel(UnorderedListFeature(), "csf:lexical:unorderedList"),
         TextColorFeature(),
         FixedToolbarFeature(),
         InlineToolbarFeature(),

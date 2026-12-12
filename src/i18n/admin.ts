@@ -1,3 +1,79 @@
+import type { LabelFunction } from "payload";
+
+import { csfAdminCs, type CsfAdminTexts } from "./adminTexts/cs";
+import { defaultLocale } from "./config";
+import { csfAdminEn } from "./adminTexts/en";
+
+type NestedTranslationKey<T> = {
+    [K in keyof T & string]: T[K] extends string
+        ? K
+        : `${K}:${NestedTranslationKey<T[K]>}`;
+}[keyof T & string];
+
+export type CsfTranslationKey = NestedTranslationKey<{ csf: CsfAdminTexts }>;
+
+type CsfTFunction = (
+    key: CsfTranslationKey,
+    vars?: Record<string, unknown>,
+) => string;
+
+/**
+ * Translates a `csf` key with Payload's `t` (`req.t`, `i18n.t`), whose type
+ * lists only Payload's own keys; the custom ones are merged in at runtime.
+ */
+export const translateCsf = (
+    t: (key: never, vars?: Record<string, unknown>) => string,
+    key: CsfTranslationKey,
+    vars?: Record<string, unknown>,
+): string => (t as CsfTFunction)(key, vars);
+
+/**
+ * A config label or description resolved in the admin's language. It reads
+ * only `t`, so it fits field, collection and global labels and descriptions.
+ */
+export const adminText =
+    (key: CsfTranslationKey, vars?: Record<string, unknown>) =>
+    ({ t }: Pick<Parameters<LabelFunction>[0], "t">): string =>
+        translateCsf(t, key, vars);
+
+const csfTextsByLanguage = { cs: csfAdminCs, en: csfAdminEn };
+
+const lookupCsfText = (texts: CsfAdminTexts, key: CsfTranslationKey) =>
+    key
+        .split(":")
+        .slice(1)
+        .reduce<unknown>(
+            (node, segment) => (node as Record<string, unknown>)[segment],
+            texts,
+        ) as string;
+
+/**
+ * The same text as `adminText`, as a `{ cs, en }` record for the few config
+ * slots that take no translation function, such as `admin.group` or a UI
+ * field's label.
+ */
+export const adminStaticText = (
+    key: CsfTranslationKey,
+): Record<keyof typeof csfTextsByLanguage, string> => ({
+    cs: lookupCsfText(csfTextsByLanguage.cs, key),
+    en: lookupCsfText(csfTextsByLanguage.en, key),
+});
+
+/**
+ * The text in the admin's fallback language, for config slots that take only
+ * a plain string, such as a block thumbnail's alt text or a live preview
+ * breakpoint label.
+ */
+export const adminFallbackText = (key: CsfTranslationKey): string =>
+    adminStaticText(key)[defaultLocale];
+
+/**
+ * Nav group shared by globals and the header/footer collections. Payload's
+ * `admin.group` takes no translation function, so the collections reuse the
+ * value that `general:globals` renders for the globals' own section.
+ */
+export const globalsNavGroup = adminStaticText("csf:navigation:globals");
+
 export const adminTranslations = {
     cs: {
         // Payload inserts collection and field labels in their base form.
@@ -149,7 +225,7 @@ export const adminTranslations = {
             fallbackToDefaultLocale:
                 "Použít obsah výchozí jazykové verze, pokud překlad chybí",
             filterWhere: "Podmínky filtru: {{label}}",
-            globals: "Globální obsah",
+            globals: globalsNavGroup.cs,
             groupByLabel: "Seskupit podle pole: {{label}}",
             light: "Světlý",
             locale: "Jazyková verze",
@@ -334,5 +410,14 @@ export const adminTranslations = {
             lengthTipTitle:
                 "Doporučený počet znaků: {{minLength}}–{{maxLength}}. Pro tvorbu kvalitního SEO názvu si přečtěte ",
         },
+        csf: csfAdminCs,
+    },
+    en: {
+        general: {
+            // Payload's default is also "Globals"; set it explicitly so the
+            // header/footer collections stay in the globals' section.
+            globals: globalsNavGroup.en,
+        },
+        csf: csfAdminEn,
     },
 };

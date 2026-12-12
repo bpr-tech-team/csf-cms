@@ -9,6 +9,7 @@ import {
 import type { TextFieldClientComponent } from "payload";
 import { useId, useRef, useState } from "react";
 import { ContentIcon } from "@/components/ContentIcon";
+import type { CsfTranslationKey } from "@/i18n/admin";
 import type { IconCatalogEntry } from "@/utilities/contentIcon";
 import "./styles.css";
 
@@ -21,12 +22,11 @@ export const FontAwesomePicker: TextFieldClientComponent = ({
 }) => {
     const { value, setValue, showError, errorMessage, disabled } =
         useField<string>({ path });
-    const { i18n } = useTranslation();
-    const cs = i18n.language === "cs";
+    const { t } = useTranslation<object, CsfTranslationKey>();
     const styleLabels = {
-        solid: cs ? "Plné" : "solid",
-        regular: cs ? "Obrysové" : "regular",
-        brands: cs ? "Značky" : "brands",
+        solid: t("csf:components:fontAwesomePicker:styles:solid"),
+        regular: t("csf:components:fontAwesomePicker:styles:regular"),
+        brands: t("csf:components:fontAwesomePicker:styles:brands"),
     };
     const id = useId();
     const dialog = useRef<HTMLDialogElement>(null);
@@ -83,7 +83,7 @@ export const FontAwesomePicker: TextFieldClientComponent = ({
                     />
                 )}
                 <span>
-                    {value || (cs ? "Žádná ikona" : "No icon selected")}
+                    {value || t("csf:components:fontAwesomePicker:noIcon")}
                 </span>
                 <button
                     id={id}
@@ -92,7 +92,7 @@ export const FontAwesomePicker: TextFieldClientComponent = ({
                     aria-haspopup="dialog"
                     onClick={open}
                 >
-                    {cs ? "Vybrat ikonu" : "Choose icon"}
+                    {t("csf:components:fontAwesomePicker:choose")}
                 </button>
                 {value && (
                     <button
@@ -100,7 +100,7 @@ export const FontAwesomePicker: TextFieldClientComponent = ({
                         disabled={locked}
                         onClick={() => setValue(null)}
                     >
-                        {cs ? "Odebrat" : "Remove"}
+                        {t("csf:components:fontAwesomePicker:remove")}
                     </button>
                 )}
             </div>
@@ -110,19 +110,19 @@ export const FontAwesomePicker: TextFieldClientComponent = ({
                 aria-labelledby={`${id}-title`}
             >
                 <div className="content-icon-picker__toolbar">
-                    <h2 id={`${id}-title`}>Font Awesome Free</h2>
+                    <h2 id={`${id}-title`}>
+                        {t("csf:components:fontAwesomePicker:title")}
+                    </h2>
                     <button
                         type="button"
                         onClick={() => dialog.current?.close()}
                     >
-                        {cs ? "Zavřít" : "Close"}
+                        {t("csf:components:fontAwesomePicker:close")}
                     </button>
                 </div>
                 <div className="content-icon-picker__filters">
                     <label>
-                        {cs
-                            ? "Hledat podle anglického názvu"
-                            : "Search by English name"}
+                        {t("csf:components:fontAwesomePicker:search")}
                         <input
                             type="search"
                             value={query}
@@ -133,7 +133,7 @@ export const FontAwesomePicker: TextFieldClientComponent = ({
                         />
                     </label>
                     <label>
-                        {cs ? "Styl" : "Style"}
+                        {t("csf:components:fontAwesomePicker:style")}
                         <select
                             value={style}
                             onChange={(event) => {
@@ -142,34 +142,30 @@ export const FontAwesomePicker: TextFieldClientComponent = ({
                             }}
                         >
                             <option value="all">
-                                {cs ? "Všechny styly" : "All styles"}
+                                {t(
+                                    "csf:components:fontAwesomePicker:styles:all",
+                                )}
                             </option>
-                            <option value="solid">
-                                {cs ? "Plné" : "Solid"}
-                            </option>
+                            <option value="solid">{styleLabels.solid}</option>
                             <option value="regular">
-                                {cs ? "Obrysové" : "Regular"}
+                                {styleLabels.regular}
                             </option>
-                            <option value="brands">
-                                {cs ? "Značky" : "Brands"}
-                            </option>
+                            <option value="brands">{styleLabels.brands}</option>
                         </select>
                     </label>
                 </div>
                 <p role="status">
                     {loading
-                        ? cs
-                            ? "Načítání ikon…"
-                            : "Loading icons…"
+                        ? t("csf:components:fontAwesomePicker:loading")
                         : error
-                          ? cs
-                              ? "Ikony se nepodařilo načíst."
-                              : "Could not load icons."
-                          : `${matches.length} ${cs ? "ikon" : "icons"}`}
+                          ? t("csf:components:fontAwesomePicker:loadError")
+                          : t("csf:components:fontAwesomePicker:count", {
+                                count: matches.length,
+                            })}
                 </p>
                 {error && (
                     <button type="button" onClick={open}>
-                        {cs ? "Zkusit znovu" : "Retry"}
+                        {t("csf:components:fontAwesomePicker:retry")}
                     </button>
                 )}
                 <div className="content-icon-picker__grid">
@@ -208,7 +204,7 @@ export const FontAwesomePicker: TextFieldClientComponent = ({
                         disabled={currentPage === 0}
                         onClick={() => setPage(currentPage - 1)}
                     >
-                        {cs ? "Předchozí" : "Previous"}
+                        {t("csf:components:fontAwesomePicker:previous")}
                     </button>
                     <span>
                         {currentPage + 1} / {pageCount}
@@ -218,7 +214,7 @@ export const FontAwesomePicker: TextFieldClientComponent = ({
                         disabled={currentPage + 1 >= pageCount}
                         onClick={() => setPage(currentPage + 1)}
                     >
-                        {cs ? "Další" : "Next"}
+                        {t("csf:components:fontAwesomePicker:next")}
                     </button>
                 </div>
                 <small>
@@ -227,7 +223,7 @@ export const FontAwesomePicker: TextFieldClientComponent = ({
                         target="_blank"
                         rel="noreferrer"
                     >
-                        Font Awesome Free · Fonticons, Inc. · CC BY 4.0
+                        {t("csf:components:fontAwesomePicker:license")}
                     </a>
                 </small>
             </dialog>

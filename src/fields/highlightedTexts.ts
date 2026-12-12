@@ -1,4 +1,5 @@
 import type { ArrayField, Condition } from "payload";
+import { adminText } from "@/i18n/admin";
 
 type HighlightedTextsFieldOptions = {
     condition?: Condition;
@@ -14,36 +15,21 @@ export const highlightedTextsField = ({
     dbName,
     admin: {
         condition,
-        description: {
-            cs: "Každý řádek obsahuje přesnou část nadpisu zvýrazněnou zeleně. Zvýrazní se všechna nalezená opakování.",
-            en: "Each row contains an exact heading fragment highlighted in green. Every matching occurrence is highlighted.",
-        },
+        description: adminText("csf:fields:highlightedTexts:description"),
         initCollapsed: true,
     },
     fields: [
         {
             name: "text",
             type: "text",
-            label: {
-                cs: "Text",
-                en: "Text",
-            },
+            label: adminText("csf:fields:highlightedTexts:text:label"),
             required: true,
         },
     ],
-    label: {
-        cs: "Zvýrazněné části",
-        en: "Highlighted fragments",
-    },
+    label: adminText("csf:fields:highlightedTexts:label"),
     labels: {
-        plural: {
-            cs: "Zvýrazněné části",
-            en: "Highlighted fragments",
-        },
-        singular: {
-            cs: "Zvýrazněná část",
-            en: "Highlighted fragment",
-        },
+        plural: adminText("csf:fields:highlightedTexts:plural"),
+        singular: adminText("csf:fields:highlightedTexts:singular"),
     },
     maxRows: 8,
 });

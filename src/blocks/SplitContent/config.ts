@@ -5,6 +5,7 @@ import { highlightedTextsField } from "@/fields/highlightedTexts";
 import { sectionDividerField } from "@/fields/sectionDivider";
 import { contentIcon } from "@/fields/contentIcon";
 import { defaultContentHeadingIcon } from "@/utilities/contentIcon";
+import { adminFallbackText, adminText } from "@/i18n/admin";
 
 export const SplitContent: Block = {
     slug: "splitContent",
@@ -12,7 +13,7 @@ export const SplitContent: Block = {
         images: {
             thumbnail: {
                 url: "/block-previews/split-content.webp",
-                alt: "Dvousloupcový obsahový blok",
+                alt: adminFallbackText("csf:blocks:splitContent:thumbnailAlt"),
             },
         },
     },
@@ -23,37 +24,28 @@ export const SplitContent: Block = {
             name: "anchorId",
             type: "text",
             admin: {
-                description: {
-                    cs: "Volitelné ID pro odkaz na blok.",
-                    en: "Optional link target for the block.",
-                },
+                description: adminText(
+                    "csf:blocks:splitContent:anchorId:description",
+                ),
             },
-            label: {
-                cs: "ID kotvy",
-                en: "Anchor ID",
-            },
+            label: adminText("csf:blocks:splitContent:anchorId:label"),
         },
         {
             name: "theme",
             type: "select",
             defaultValue: "light",
-            label: {
-                cs: "Barevné téma",
-                en: "Color theme",
-            },
+            label: adminText("csf:blocks:splitContent:theme:label"),
             options: [
                 {
-                    label: {
-                        cs: "Světlé",
-                        en: "Light",
-                    },
+                    label: adminText(
+                        "csf:blocks:splitContent:theme:options:light",
+                    ),
                     value: "light",
                 },
                 {
-                    label: {
-                        cs: "Tmavé",
-                        en: "Dark",
-                    },
+                    label: adminText(
+                        "csf:blocks:splitContent:theme:options:dark",
+                    ),
                     value: "dark",
                 },
             ],
@@ -62,10 +54,7 @@ export const SplitContent: Block = {
         {
             name: "sectionHeading",
             type: "textarea",
-            label: {
-                cs: "Nadpis celého bloku",
-                en: "Section heading",
-            },
+            label: adminText("csf:blocks:splitContent:sectionHeading:label"),
         },
         highlightedTextsField({
             condition: (_, { sectionHeading } = {}) => Boolean(sectionHeading),
@@ -74,10 +63,7 @@ export const SplitContent: Block = {
         {
             name: "heading",
             type: "textarea",
-            label: {
-                cs: "Nadpis obsahu",
-                en: "Content heading",
-            },
+            label: adminText("csf:blocks:splitContent:heading:label"),
             required: true,
         },
         contentIcon({
@@ -87,25 +73,18 @@ export const SplitContent: Block = {
         {
             name: "richText",
             type: "richText",
-            label: {
-                cs: "Obsah",
-                en: "Content",
-            },
+            label: adminText("csf:blocks:splitContent:richText:label"),
             required: true,
         },
         {
             name: "media",
             type: "upload",
             admin: {
-                description: {
-                    cs: "Médium vyplní plochu s ořezem a vystředěním.",
-                    en: "The media fills its area with centered cropping.",
-                },
+                description: adminText(
+                    "csf:blocks:splitContent:media:description",
+                ),
             },
-            label: {
-                cs: "Médium",
-                en: "Media",
-            },
+            label: adminText("csf:blocks:splitContent:media:label"),
             relationTo: "media",
             required: true,
         },
@@ -113,23 +92,18 @@ export const SplitContent: Block = {
             name: "mediaPosition",
             type: "select",
             defaultValue: "right",
-            label: {
-                cs: "Pozice média",
-                en: "Media position",
-            },
+            label: adminText("csf:blocks:splitContent:mediaPosition:label"),
             options: [
                 {
-                    label: {
-                        cs: "Vlevo",
-                        en: "Left",
-                    },
+                    label: adminText(
+                        "csf:blocks:splitContent:mediaPosition:options:left",
+                    ),
                     value: "left",
                 },
                 {
-                    label: {
-                        cs: "Vpravo",
-                        en: "Right",
-                    },
+                    label: adminText(
+                        "csf:blocks:splitContent:mediaPosition:options:right",
+                    ),
                     value: "right",
                 },
             ],
@@ -137,13 +111,7 @@ export const SplitContent: Block = {
         },
     ],
     labels: {
-        plural: {
-            cs: "Dvousloupcové obsahové bloky",
-            en: "Split content blocks",
-        },
-        singular: {
-            cs: "Dvousloupcový obsahový blok",
-            en: "Split content block",
-        },
+        plural: adminText("csf:blocks:splitContent:plural"),
+        singular: adminText("csf:blocks:splitContent:singular"),
     },
 };

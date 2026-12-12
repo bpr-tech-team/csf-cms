@@ -1,6 +1,7 @@
 import type { Field } from "payload";
 
 import { highlightedTextsField } from "@/fields/highlightedTexts";
+import { adminText } from "@/i18n/admin";
 
 type HomepageSectionIntroOptions = {
     includeDescription?: boolean;
@@ -13,18 +14,12 @@ export const homepageSectionIntro = ({
         {
             name: "eyebrow",
             type: "text",
-            label: {
-                cs: "Nadpis sekce",
-                en: "Eyebrow",
-            },
+            label: adminText("csf:fields:homepageSection:eyebrow:label"),
         },
         {
             name: "heading",
             type: "textarea",
-            label: {
-                cs: "Hlavní nadpis",
-                en: "Heading",
-            },
+            label: adminText("csf:fields:homepageSection:heading:label"),
             required: true,
         },
         highlightedTextsField(),
@@ -34,10 +29,9 @@ export const homepageSectionIntro = ({
         fields.push({
             name: "description",
             type: "textarea",
-            label: {
-                cs: "Popis",
-                en: "Description",
-            },
+            label: adminText(
+                "csf:fields:homepageSection:descriptionField:label",
+            ),
         });
     }
 

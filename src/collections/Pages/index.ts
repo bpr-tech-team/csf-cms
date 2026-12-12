@@ -24,6 +24,10 @@ import { postTabs } from "@/fields/postTabs";
 import { postCardSelect } from "@/utilities/postCards";
 
 import { seoFields } from "@/fields/seo";
+import { layoutPartField } from "@/layoutParts/layoutPartField";
+import { footerPart } from "@/collections/Footers/part";
+import { headerPart } from "@/collections/Headers/part";
+import { adminText } from "@/i18n/admin";
 
 export const Pages: CollectionConfig<"pages"> = {
     slug: "pages",
@@ -69,10 +73,7 @@ export const Pages: CollectionConfig<"pages"> = {
         {
             name: "title",
             type: "text",
-            label: {
-                cs: "Název",
-                en: "Title",
-            },
+            label: adminText("csf:collections:pages:title:label"),
             localized: true,
             required: true,
         },
@@ -82,20 +83,17 @@ export const Pages: CollectionConfig<"pages"> = {
             tabs: [
                 {
                     fields: [contentLayout()],
-                    label: {
-                        cs: "Obsah",
-                        en: "Content",
-                    },
+                    label: adminText("csf:collections:pages:sections:content"),
                 },
                 {
-                    label: { cs: "Pobočka", en: "Branch" },
+                    label: adminText("csf:collections:pages:sections:branch"),
                     admin: { condition: (data) => data?.pageType === "branch" },
                     fields: [branchInfo],
                 },
                 ...postTabs,
                 {
                     name: "meta",
-                    label: "SEO",
+                    label: adminText("csf:collections:pages:sections:seo"),
                     fields: seoFields(),
                 },
             ],
@@ -106,12 +104,21 @@ export const Pages: CollectionConfig<"pages"> = {
             admin: {
                 position: "sidebar",
             },
-            label: {
-                cs: "Publikováno",
-                en: "Published at",
-            },
+            label: adminText("csf:collections:pages:publishedAt:label"),
         },
         slugField({ localized: true }),
+        ...layoutPartField(headerPart, {
+            placement: "page",
+            label: "csf:pages:header",
+            description: "csf:pages:headerDescription",
+            missingMessage: "csf:pages:headerMissing",
+        }),
+        ...layoutPartField(footerPart, {
+            placement: "page",
+            label: "csf:pages:footer",
+            description: "csf:pages:footerDescription",
+            missingMessage: "csf:pages:footerMissing",
+        }),
     ],
     hooks: {
         afterChange: [revalidatePage, revalidateNavigation],
@@ -130,13 +137,7 @@ export const Pages: CollectionConfig<"pages"> = {
         maxPerDoc: 50,
     },
     labels: {
-        plural: {
-            cs: "Stránky",
-            en: "Pages",
-        },
-        singular: {
-            cs: "Stránka",
-            en: "Page",
-        },
+        plural: adminText("csf:collections:pages:plural"),
+        singular: adminText("csf:collections:pages:singular"),
     },
 };

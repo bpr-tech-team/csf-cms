@@ -1,15 +1,20 @@
 import type { BlocksFieldValidation } from "payload";
 
+import { translateCsf } from "@/i18n/admin";
+
 export const HERO_BLOCK_TYPES = ["hero", "homepageHero"] as const;
 
 const pageHeroBlockTypes = new Set<string>(HERO_BLOCK_TYPES);
 
 export const validateContentLayout: BlocksFieldValidation = (
     value,
-    { data },
+    { data, req },
 ) => {
     if (!Array.isArray(value) || value.length === 0) {
-        return "Přidejte alespoň jeden obsahový blok.";
+        return translateCsf(
+            req.t,
+            "csf:fields:contentLayout:validation:required",
+        );
     }
 
     const heroIndexes = value.flatMap((block, index) => {
@@ -26,11 +31,17 @@ export const validateContentLayout: BlocksFieldValidation = (
     });
 
     if (heroIndexes.length > 1) {
-        return "Stránka může obsahovat pouze jeden úvodní blok.";
+        return translateCsf(
+            req.t,
+            "csf:fields:contentLayout:validation:singleHero",
+        );
     }
 
     if (heroIndexes.length === 1 && heroIndexes[0] !== 0) {
-        return "Úvodní blok musí být na prvním místě.";
+        return translateCsf(
+            req.t,
+            "csf:fields:contentLayout:validation:heroFirst",
+        );
     }
 
     const branchDetailsBlocks = value.filter(
@@ -44,10 +55,16 @@ export const validateContentLayout: BlocksFieldValidation = (
         branchDetailsBlocks.length &&
         (!data || !("pageType" in data) || data.pageType !== "branch")
     ) {
-        return "Bloky pobočky lze použít pouze na stránce typu Pobočka.";
+        return translateCsf(
+            req.t,
+            "csf:fields:contentLayout:validation:branchDetailsPageType",
+        );
     }
     if (branchDetailsBlocks.length > 1) {
-        return "Kontakty a mapu pobočky lze na stránku přidat pouze jednou.";
+        return translateCsf(
+            req.t,
+            "csf:fields:contentLayout:validation:branchDetailsOnce",
+        );
     }
 
     const relatedPostsBlocks = value.filter(
@@ -61,10 +78,16 @@ export const validateContentLayout: BlocksFieldValidation = (
         relatedPostsBlocks.length &&
         (!data || !("pageType" in data) || data.pageType !== "post")
     ) {
-        return "Související články lze použít pouze na stránce typu Článek.";
+        return translateCsf(
+            req.t,
+            "csf:fields:contentLayout:validation:relatedPostsPageType",
+        );
     }
     if (relatedPostsBlocks.length > 1) {
-        return "Související články lze na stránku přidat pouze jednou.";
+        return translateCsf(
+            req.t,
+            "csf:fields:contentLayout:validation:relatedPostsOnce",
+        );
     }
 
     return true;

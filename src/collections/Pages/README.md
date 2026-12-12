@@ -140,3 +140,86 @@ current filters, preserving the locale and configured admin route. The create
 form resolves that validated type as its initial default; this applies to every
 page type. Unfiltered and mixed-type lists use the standard create form. The
 existing rule that a saved page cannot change type remains in force.
+
+# Headers
+
+Headers are records of the `headers` collection (Hlavičky), not a global. Each
+page selects at most one in its sidebar field `header`, next to `footer`; the
+choice is shared by all languages, while the header content (navigation,
+submenus, customer zone, contact button) is localized. A page without a header
+renders without one, and the admin shows a warning. Routes not backed by a page
+(post list and its pagination, 404, the service customer zone) use
+`site-settings.systemHeader` (Nastavení webu). Headers have no drafts.
+
+Each header lists the pages using it (`usedBy` join). Deleting a header is
+allowed: the database clears the reference and those pages render without it.
+The join cannot list system routes, so when Site settings select the header
+for them, its sidebar shows a notice with a link to Site settings that also
+states what deleting it does (`SystemPagesNotice`); Payload's delete dialog
+offers no per-collection text.
+
+The layout no longer renders the header. `PageTemplate` wraps the page in
+`PageFrame` (`src/components/PageFrame`), which renders the header before the
+article and the footer after it; system routes use `<PageFrame system>`, which
+takes both from Site settings. Without a header the frame sets
+`--site-header-height: 0px`, so a hero no longer pulls up under a missing
+header and form anchors scroll to the top. The header is read by ID through
+`headerPart.getCached`, tagged `header_{id}` and `headers`. Editing or deleting a header expires its tag,
+which refreshes every page and system route that rendered it. Changing a
+page's header revalidates that page only; changing Site settings expires
+`global_site-settings`. URL changes of linked pages and media edits expire the
+shared `headers` tag.
+
+System routes read Site settings through `siteSettingsGlobal.getCached`
+(`src/globals/SiteSettings/cache.ts`, built by `defineCachedGlobal`), which
+shares its tag with the global's revalidation hook. Every data cache key goes
+through `cacheData` (`src/utilities/dataCache.ts`) and is scoped to the Vercel
+deployment, so a release never reads entries of an older shape and no cache
+versions need bumping; ESLint rejects direct `unstable_cache` imports.
+
+The `20261212_105818_separate_headers` migration moved the former Header global
+into the record "Hlavní" with its content, relationship paths and IDs, and
+assigned it to all pages, their versions and Site settings. Its `down` restores
+the global from the system pages header (or the first one), deleting edit
+locks on headers first. The shared SQL helpers for such moves live in
+`src/migrations/lib/` (`copyTableFamily.ts`, `documentLocks.ts`).
+
+# Footers
+
+Footers are records of the `footers` collection (Patičky), not a global. Each
+page selects at most one in its sidebar field `footer`; the choice is shared by
+all languages, while the footer content itself is localized. A page without a
+footer renders without one, and the admin shows a warning. Routes not backed by
+a page (post list and its pagination, 404, the service customer zone) use
+`site-settings.systemFooter` (Nastavení webu). Footers have no drafts.
+
+Each footer lists the pages using it (`usedBy` join). Deleting a footer is
+allowed: the database clears the reference and those pages render without it.
+The join cannot list system routes, so when Site settings select the footer
+for them, its sidebar shows a notice with a link to Site settings that also
+states what deleting it does (`SystemPagesNotice`); Payload's delete dialog
+offers no per-collection text.
+
+The layout no longer renders the footer; `PageFrame` renders it after the
+content (see Headers). It reads the footer by ID through `footerPart.getCached`,
+tagged `footer_{id}` and `footers`. Editing or
+deleting a footer expires its tag, which refreshes every page and system route
+that rendered it. Changing a page's footer revalidates that page only; changing
+Site settings expires `global_site-settings`. URL changes of linked pages and
+media edits expire the shared `footers` tag.
+
+The `20261212_100404_separate_footers` migration moved the former Footer global
+into the record "Hlavní", assigned it to all pages, their versions and Site
+settings, and dropped the hidden legacy fields (`tagline`, `columns`, `navItems`).
+
+# Layout parts
+
+Headers and footers share one implementation in `src/layoutParts`.
+`defineLayoutPart` (in `collections/{Headers,Footers}/part.ts`) names the
+collection, the page field and the Site settings field, and provides the cache
+tags, `relationId`, `getCached` and the revalidation hooks.
+`layoutPartCollection` adds the shared collection config (access, `title`, the
+`usedBy` join, `SystemPagesNotice`, hooks, admin texts under `csf:{slug}`), so
+`Headers` and `Footers` declare only their content fields. `layoutPartField`
+builds the selection field for pages (with the missing-selection warning) and
+for Site settings. Site settings depend on the parts, never the reverse.

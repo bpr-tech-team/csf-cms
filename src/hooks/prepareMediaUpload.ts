@@ -2,6 +2,8 @@ import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { APIError, type CollectionBeforeChangeHook } from "payload";
 
+import { translateCsf } from "@/i18n/admin";
+
 export const prepareMediaUpload: CollectionBeforeChangeHook = async ({
     data,
     originalDoc,
@@ -21,7 +23,7 @@ export const prepareMediaUpload: CollectionBeforeChangeHook = async ({
 
     if (file.data.length === 0) {
         throw new APIError(
-            "The uploaded file is empty. Please upload it again.",
+            translateCsf(req.t, "csf:collections:media:emptyUpload"),
             400,
         );
     }

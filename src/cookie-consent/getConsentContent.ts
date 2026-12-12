@@ -1,13 +1,12 @@
 import configPromise from "@payload-config";
-import { unstable_cache } from "next/cache";
 import { getPayload } from "payload";
 
 import type { AppLocale } from "@/i18n/config";
 import type { CookieConsent } from "@/payload-types";
 import { getLinkHref } from "@/utilities/getLinkHref";
+import { cookieConsentGlobal } from "@/globals/CookieConsent/cache";
+import { cacheData } from "@/utilities/dataCache";
 import { resolveConsentContent } from "./content";
-
-const COOKIE_CONSENT_CACHE_TAG = "global_cookie-consent";
 
 const pageHref = (page: CookieConsent["privacyPage"], locale: AppLocale) =>
     page && typeof page === "object"
@@ -21,7 +20,7 @@ const pageHref = (page: CookieConsent["privacyPage"], locale: AppLocale) =>
         : null;
 
 export const getConsentContent = (locale: AppLocale) =>
-    unstable_cache(
+    cacheData(
         async () => {
             const payload = await getPayload({ config: configPromise });
             const query = {
@@ -46,5 +45,5 @@ export const getConsentContent = (locale: AppLocale) =>
             });
         },
         ["cookie-consent", locale],
-        { tags: [COOKIE_CONSENT_CACHE_TAG] },
+        { tags: [cookieConsentGlobal.tag] },
     )();

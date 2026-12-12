@@ -24,6 +24,25 @@ const eslintConfig = [
             ],
         },
     },
+    {
+        files: ["src/**/*.{ts,tsx}"],
+        ignores: ["src/utilities/dataCache.ts", "src/**/*.spec.{ts,tsx}"],
+        rules: {
+            "no-restricted-imports": [
+                "error",
+                {
+                    paths: [
+                        {
+                            name: "next/cache",
+                            importNames: ["unstable_cache"],
+                            message:
+                                "Use cacheData from @/utilities/dataCache: it scopes keys to the deployment.",
+                        },
+                    ],
+                },
+            ],
+        },
+    },
     prettierConfig,
     {
         ignores: [

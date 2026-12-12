@@ -5,6 +5,7 @@ import { highlightedTextsField } from "@/fields/highlightedTexts";
 import { heroBackgroundField } from "@/fields/heroBackground";
 import { heroContentFields } from "@/fields/heroContent";
 import { linkGroup } from "@/fields/linkGroup";
+import { adminFallbackText, adminText } from "@/i18n/admin";
 
 export const HomepageHero: Block = {
     slug: "homepageHero",
@@ -12,14 +13,14 @@ export const HomepageHero: Block = {
         images: {
             thumbnail: {
                 url: "/block-previews/homepage.hero.webp",
-                alt: "Úvodní blok domovské stránky",
+                alt: adminFallbackText("csf:blocks:homepageHero:thumbnailAlt"),
             },
         },
     },
     interfaceName: "HomepageHeroBlock",
     labels: {
-        singular: { cs: "Úvodní blok domovské stránky", en: "Homepage hero" },
-        plural: { cs: "Úvodní bloky domovské stránky", en: "Homepage heroes" },
+        singular: adminText("csf:blocks:homepageHero:singular"),
+        plural: adminText("csf:blocks:homepageHero:plural"),
     },
     fields: [
         blockSpacingFields(),
@@ -28,17 +29,14 @@ export const HomepageHero: Block = {
             name: "slides",
             type: "array",
             labels: {
-                singular: { cs: "Snímek", en: "Slide" },
-                plural: { cs: "Snímky", en: "Slides" },
+                singular: adminText("csf:blocks:homepageHero:slides:singular"),
+                plural: adminText("csf:blocks:homepageHero:slides:plural"),
             },
             admin: {
                 initCollapsed: true,
             },
             fields: heroContentFields(),
-            label: {
-                cs: "Snímky úvodní sekce",
-                en: "Hero slides",
-            },
+            label: adminText("csf:blocks:homepageHero:slides:label"),
             maxRows: 5,
             minRows: 1,
         },
@@ -46,26 +44,19 @@ export const HomepageHero: Block = {
             name: "autoplay",
             type: "checkbox",
             defaultValue: true,
-            label: {
-                cs: "Automaticky přepínat snímky",
-                en: "Autoplay slides",
-            },
+            label: adminText("csf:blocks:homepageHero:autoplay:label"),
         },
         {
             name: "autoplayInterval",
             type: "number",
             admin: {
                 condition: (_, { autoplay } = {}) => Boolean(autoplay),
-                description: {
-                    cs: "Čas mezi snímky v milisekundách.",
-                    en: "Time between slides in milliseconds.",
-                },
+                description: adminText(
+                    "csf:blocks:homepageHero:autoplayInterval:description",
+                ),
             },
             defaultValue: 7000,
-            label: {
-                cs: "Interval automatického přepínání",
-                en: "Autoplay interval",
-            },
+            label: adminText("csf:blocks:homepageHero:autoplayInterval:label"),
             max: 20000,
             min: 3000,
         },
@@ -76,42 +67,38 @@ export const HomepageHero: Block = {
                 {
                     name: "eyebrow",
                     type: "text",
-                    label: {
-                        cs: "Nadpis sekce",
-                        en: "Eyebrow",
-                    },
+                    label: adminText(
+                        "csf:blocks:homepageHero:intro:eyebrow:label",
+                    ),
                 },
                 {
                     name: "heading",
                     type: "textarea",
-                    label: {
-                        cs: "Hlavní nadpis",
-                        en: "Heading",
-                    },
+                    label: adminText(
+                        "csf:blocks:homepageHero:intro:heading:label",
+                    ),
                     required: true,
                 },
                 highlightedTextsField(),
                 {
                     name: "description",
                     type: "textarea",
-                    label: {
-                        cs: "Popis",
-                        en: "Description",
-                    },
+                    label: adminText(
+                        "csf:blocks:homepageHero:intro:descriptionField:label",
+                    ),
                     required: true,
                 },
             ],
-            label: {
-                cs: "Úvod rychlých odkazů",
-                en: "Quick links intro",
-            },
+            label: adminText("csf:blocks:homepageHero:intro:label"),
         },
         {
             name: "quickLinks",
             type: "array",
             labels: {
-                singular: { cs: "Rychlý odkaz", en: "Quick link" },
-                plural: { cs: "Rychlé odkazy", en: "Quick links" },
+                singular: adminText(
+                    "csf:blocks:homepageHero:quickLinks:singular",
+                ),
+                plural: adminText("csf:blocks:homepageHero:quickLinks:plural"),
             },
             admin: {
                 initCollapsed: true,
@@ -120,10 +107,9 @@ export const HomepageHero: Block = {
                 {
                     name: "image",
                     type: "upload",
-                    label: {
-                        cs: "Obrázek",
-                        en: "Image",
-                    },
+                    label: adminText(
+                        "csf:blocks:homepageHero:quickLinks:image:label",
+                    ),
                     relationTo: "media",
                     required: true,
                 },
@@ -131,10 +117,9 @@ export const HomepageHero: Block = {
                 {
                     name: "title",
                     type: "text",
-                    label: {
-                        cs: "Název",
-                        en: "Title",
-                    },
+                    label: adminText(
+                        "csf:blocks:homepageHero:quickLinks:title:label",
+                    ),
                     required: true,
                 },
                 linkGroup({
@@ -144,10 +129,7 @@ export const HomepageHero: Block = {
                     },
                 }),
             ],
-            label: {
-                cs: "Rychlé odkazy",
-                en: "Quick links",
-            },
+            label: adminText("csf:blocks:homepageHero:quickLinks:label"),
             maxRows: 3,
             minRows: 3,
         },

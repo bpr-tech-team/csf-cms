@@ -22,6 +22,7 @@ import {
 } from "@/email/fallback";
 import { checkboxWithRichLabel } from "./formCheckbox";
 import { formLabels, formSubmissionLabels } from "./formLabels";
+import { adminText } from "@/i18n/admin";
 
 const generateTitle: GenerateTitle<Page> = ({ doc, locale }) =>
     getSeoTitle(doc?.title, isLocale(locale) ? locale : defaultLocale);
@@ -57,14 +58,8 @@ export const plugins: Plugin[] = [
         redirectTypeFieldOverride: { defaultValue: "307" },
         overrides: {
             labels: {
-                plural: {
-                    cs: "Přesměrování",
-                    en: "Redirects",
-                },
-                singular: {
-                    cs: "Přesměrování",
-                    en: "Redirect",
-                },
+                plural: adminText("csf:plugins:redirects:plural"),
+                singular: adminText("csf:plugins:redirects:singular"),
             },
             admin: {
                 defaultColumns: ["from", "type", "to.type", "createdAt"],
@@ -93,14 +88,8 @@ export const plugins: Plugin[] = [
                 afterChange: [revalidateForms],
             },
             labels: {
-                plural: {
-                    cs: "Formuláře",
-                    en: "Forms",
-                },
-                singular: {
-                    cs: "Formulář",
-                    en: "Form",
-                },
+                plural: adminText("csf:plugins:forms:plural"),
+                singular: adminText("csf:plugins:forms:singular"),
             },
         },
         formSubmissionOverrides: {
@@ -110,14 +99,8 @@ export const plugins: Plugin[] = [
                 beforeValidate: [verifyFormRecaptcha, validateFormSubmission],
             },
             labels: {
-                plural: {
-                    cs: "Odeslání formulářů",
-                    en: "Form Submissions",
-                },
-                singular: {
-                    cs: "Odeslání formuláře",
-                    en: "Form Submission",
-                },
+                plural: adminText("csf:plugins:formSubmissions:plural"),
+                singular: adminText("csf:plugins:formSubmissions:singular"),
             },
         },
     }),

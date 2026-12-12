@@ -1,13 +1,14 @@
+import type { CsfTranslationKey } from "@/i18n/admin";
 import type { Page } from "@/payload-types";
 import type { Where } from "payload";
 
 export const pageTypeViews = [
-    { value: "standard", label: "Standardní stránky" },
-    { value: "service", label: "Služby" },
-    { value: "computer", label: "Produkty" },
-    { value: "branch", label: "Pobočky" },
-    { value: "post", label: "Články" },
-] as const satisfies { value: Page["pageType"]; label: string }[];
+    { value: "standard", labelKey: "csf:components:pageTypeViews:standard" },
+    { value: "service", labelKey: "csf:components:pageTypeViews:service" },
+    { value: "computer", labelKey: "csf:components:pageTypeViews:computer" },
+    { value: "branch", labelKey: "csf:components:pageTypeViews:branch" },
+    { value: "post", labelKey: "csf:components:pageTypeViews:post" },
+] as const satisfies { value: Page["pageType"]; labelKey: CsfTranslationKey }[];
 
 export function pageTypeWhere(pageType: Page["pageType"]): Where {
     return { and: [{ pageType: { equals: pageType } }] };

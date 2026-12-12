@@ -2,6 +2,7 @@ import type { Block } from "payload";
 
 import { blockSpacingFields } from "@/fields/blockSpacing";
 import { galleryFields } from "@/fields/gallery";
+import { adminFallbackText, adminText } from "@/i18n/admin";
 
 export const Gallery: Block = {
     slug: "gallery",
@@ -9,15 +10,15 @@ export const Gallery: Block = {
         images: {
             thumbnail: {
                 url: "/block-previews/gallery.webp",
-                alt: "Galerie obrázků",
+                alt: adminFallbackText("csf:blocks:gallery:thumbnailAlt"),
             },
         },
     },
     dbName: "gallery",
     interfaceName: "GalleryBlock",
     labels: {
-        singular: { cs: "Galerie", en: "Gallery" },
-        plural: { cs: "Galerie", en: "Galleries" },
+        singular: adminText("csf:blocks:gallery:singular"),
+        plural: adminText("csf:blocks:gallery:plural"),
     },
     fields: [blockSpacingFields(), ...galleryFields()],
 };

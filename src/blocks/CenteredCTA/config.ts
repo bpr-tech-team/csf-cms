@@ -2,6 +2,7 @@ import { blockSpacingFields } from "@/fields/blockSpacing";
 import type { Block } from "payload";
 
 import { link } from "@/fields/link";
+import { adminFallbackText, adminText } from "@/i18n/admin";
 
 export const CenteredCTA: Block = {
     slug: "centeredCta",
@@ -9,7 +10,7 @@ export const CenteredCTA: Block = {
         images: {
             thumbnail: {
                 url: "/block-previews/cta.webp",
-                alt: "Výzva k akci",
+                alt: adminFallbackText("csf:blocks:centeredCta:thumbnailAlt"),
             },
         },
     },
@@ -21,19 +22,26 @@ export const CenteredCTA: Block = {
             type: "radio",
             defaultValue: "dark",
             admin: { layout: "horizontal" },
-            label: { cs: "Barevné téma", en: "Color theme" },
+            label: adminText("csf:blocks:centeredCta:theme:label"),
             options: [
-                { label: { cs: "Světlé", en: "Light" }, value: "light" },
-                { label: { cs: "Tmavé", en: "Dark" }, value: "dark" },
+                {
+                    label: adminText(
+                        "csf:blocks:centeredCta:theme:options:light",
+                    ),
+                    value: "light",
+                },
+                {
+                    label: adminText(
+                        "csf:blocks:centeredCta:theme:options:dark",
+                    ),
+                    value: "dark",
+                },
             ],
         },
         {
             name: "heading",
             type: "textarea",
-            label: {
-                cs: "Nadpis",
-                en: "Heading",
-            },
+            label: adminText("csf:blocks:centeredCta:heading:label"),
             required: true,
         },
         link({ appearances: ["default"] }),
@@ -41,26 +49,16 @@ export const CenteredCTA: Block = {
             name: "backgroundMedia",
             type: "upload",
             admin: {
-                description: {
-                    cs: "Volitelná dekorativní vrstva za obsahem.",
-                    en: "Optional decorative layer behind the content.",
-                },
+                description: adminText(
+                    "csf:blocks:centeredCta:backgroundMedia:description",
+                ),
             },
-            label: {
-                cs: "Dekorativní pozadí",
-                en: "Decorative background",
-            },
+            label: adminText("csf:blocks:centeredCta:backgroundMedia:label"),
             relationTo: "media",
         },
     ],
     labels: {
-        plural: {
-            cs: "Výzvy k akci",
-            en: "Calls to Action",
-        },
-        singular: {
-            cs: "Výzva k akci",
-            en: "Call to Action",
-        },
+        plural: adminText("csf:blocks:centeredCta:plural"),
+        singular: adminText("csf:blocks:centeredCta:singular"),
     },
 };

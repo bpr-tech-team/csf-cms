@@ -68,6 +68,8 @@ export interface Config {
   blocks: {};
   collections: {
     pages: Page;
+    headers: Header;
+    footers: Footer;
     media: Media;
     users: User;
     redirects: Redirect;
@@ -81,12 +83,20 @@ export interface Config {
     'payload-migrations': PayloadMigration;
   };
   collectionsJoins: {
+    headers: {
+      usedBy: 'pages';
+    };
+    footers: {
+      usedBy: 'pages';
+    };
     'payload-folders': {
       documentsAndFolders: 'payload-folders' | 'media';
     };
   };
   collectionsSelect: {
     pages: PagesSelect<false> | PagesSelect<true>;
+    headers: HeadersSelect<false> | HeadersSelect<true>;
+    footers: FootersSelect<false> | FootersSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
@@ -104,16 +114,14 @@ export interface Config {
   };
   fallbackLocale: ('false' | 'none' | 'null') | false | null | ('cs' | 'en') | ('cs' | 'en')[];
   globals: {
-    header: Header;
-    footer: Footer;
     'contact-details': ContactDetails;
     'cookie-consent': CookieConsent;
+    'site-settings': SiteSettings;
   };
   globalsSelect: {
-    header: HeaderSelect<false> | HeaderSelect<true>;
-    footer: FooterSelect<false> | FooterSelect<true>;
     'contact-details': ContactDetailsSelect<false> | ContactDetailsSelect<true>;
     'cookie-consent': CookieConsentSelect<false> | CookieConsentSelect<true>;
+    'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
   };
   locale: 'cs' | 'en';
   widgets: {
@@ -156,9 +164,6 @@ export interface UserAuthOperations {
 export interface Page {
   id: number;
   title: string;
-  /**
-   * The page type cannot be changed after the first save, including a draft.
-   */
   pageType: 'post' | 'branch' | 'standard' | 'service' | 'computer';
   layout: (
     | HeroBlock
@@ -189,13 +194,7 @@ export interface Page {
     | RelatedPostsBlock
     | PostsGridBlock
   )[];
-  /**
-   * These details are shared by the branch page and branch grids.
-   */
   branchInfo?: {
-    /**
-     * Point highlighted in the branch hero, shared across all languages. Leave empty to display the map without a highlighted point.
-     */
     mapPosition?: ('praha' | 'hradec-kralove' | 'ostrava' | 'zlin' | 'brno') | null;
     address: string;
     phones: {
@@ -206,9 +205,6 @@ export interface Page {
     companyName?: string | null;
     companyId?: string | null;
     vatId?: string | null;
-    /**
-     * Optional. Each row can describe one day or a group of days.
-     */
     openingHours?:
       | {
           days: string;
@@ -216,28 +212,16 @@ export interface Page {
           id?: string | null;
         }[]
       | null;
-    /**
-     * Optional branch photos, shared across all languages. Drag to reorder. Each image uses the media's alt text in the current language.
-     */
     images?:
       | {
           image: number | Media;
           id?: string | null;
         }[]
       | null;
-    /**
-     * In Google Maps choose Share → Embed a map. Paste only the src URL, not the full HTML code.
-     */
     mapEmbedUrl?: string | null;
     icon: ContentIcon;
   };
-  /**
-   * Image for post cards. Build the page content with blocks.
-   */
   heroImage: number | Media;
-  /**
-   * Short text for post cards. Set the page heading in its content blocks.
-   */
   excerpt: string;
   relatedPosts?: (number | Page)[] | null;
   authors?: (number | User)[] | null;
@@ -249,9 +233,6 @@ export interface Page {
     | null;
   meta?: {
     title?: string | null;
-    /**
-     * Recommended image file size is less than 500 kB.
-     */
     image?: (number | null) | Media;
     description?: string | null;
   };
@@ -261,6 +242,8 @@ export interface Page {
    */
   generateSlug?: boolean | null;
   slug: string;
+  header?: (number | null) | Header;
+  footer?: (number | null) | Footer;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -270,13 +253,7 @@ export interface Page {
  * via the `definition` "HeroBlock".
  */
 export interface HeroBlock {
-  /**
-   * Auto takes adjacent blocks into account. A manual choice changes only this side of the block.
-   */
   spacingTop?: ('auto' | 'none' | 'compact' | 'normal' | 'large') | null;
-  /**
-   * Auto takes adjacent blocks into account. A manual choice changes only this side of the block.
-   */
   spacingBottom?: ('auto' | 'none' | 'compact' | 'normal' | 'large') | null;
   eyebrow?: string | null;
   heading: string;
@@ -292,17 +269,11 @@ export interface HeroBlock {
           } | null;
           url?: string | null;
           label: string;
-          /**
-           * Choose how the link should be rendered.
-           */
           appearance?: ('default' | 'outline') | null;
         };
         id?: string | null;
       }[]
     | null;
-  /**
-   * Upload an image without a gradient. It fills the hero and is cropped from the center; the gradient and shading are added automatically.
-   */
   backgroundMedia?: (number | null) | Media;
   id?: string | null;
   blockName?: string | null;
@@ -434,17 +405,8 @@ export interface FolderInterface {
  * via the `definition` "HomepageHeroBlock".
  */
 export interface HomepageHeroBlock {
-  /**
-   * Auto takes adjacent blocks into account. A manual choice changes only this side of the block.
-   */
   spacingTop?: ('auto' | 'none' | 'compact' | 'normal' | 'large') | null;
-  /**
-   * Auto takes adjacent blocks into account. A manual choice changes only this side of the block.
-   */
   spacingBottom?: ('auto' | 'none' | 'compact' | 'normal' | 'large') | null;
-  /**
-   * Upload an image without a gradient. It fills the hero and is cropped from the center; the gradient and shading are added automatically.
-   */
   backgroundMedia?: (number | null) | Media;
   slides?:
     | {
@@ -462,9 +424,6 @@ export interface HomepageHeroBlock {
                 } | null;
                 url?: string | null;
                 label: string;
-                /**
-                 * Choose how the link should be rendered.
-                 */
                 appearance?: ('default' | 'outline') | null;
               };
               id?: string | null;
@@ -474,16 +433,10 @@ export interface HomepageHeroBlock {
       }[]
     | null;
   autoplay?: boolean | null;
-  /**
-   * Time between slides in milliseconds.
-   */
   autoplayInterval?: number | null;
   intro: {
     eyebrow?: string | null;
     heading: string;
-    /**
-     * Each row contains an exact heading fragment highlighted in green. Every matching occurrence is highlighted.
-     */
     highlightedTexts?:
       | {
           text: string;
@@ -525,15 +478,9 @@ export interface HomepageHeroBlock {
  */
 export interface ContentIcon {
   source: 'image' | 'fontawesome';
-  /**
-   * SVG or PNG without a background or excess transparent padding. The block controls the size and background.
-   */
   image?: (number | null) | Media;
   fontAwesome?: string | null;
   imageColor?: ('original' | 'monochrome') | null;
-  /**
-   * Optical correction only. The icon slot stays the same size.
-   */
   scale?: number | null;
 }
 /**
@@ -541,19 +488,10 @@ export interface ContentIcon {
  * via the `definition` "BranchesGridBlock".
  */
 export interface BranchesGridBlock {
-  /**
-   * Auto takes adjacent blocks into account. A manual choice changes only this side of the block.
-   */
   spacingTop?: ('auto' | 'none' | 'compact' | 'normal' | 'large') | null;
-  /**
-   * Auto takes adjacent blocks into account. A manual choice changes only this side of the block.
-   */
   spacingBottom?: ('auto' | 'none' | 'compact' | 'normal' | 'large') | null;
   anchorId?: string | null;
   heading: string;
-  /**
-   * Each row contains an exact heading fragment highlighted in green. Every matching occurrence is highlighted.
-   */
   highlightedTexts?:
     | {
         text: string;
@@ -575,26 +513,11 @@ export interface BranchesGridBlock {
  * via the `definition` "BranchDetailsBlock".
  */
 export interface BranchDetailsBlock {
-  /**
-   * Auto takes adjacent blocks into account. A manual choice changes only this side of the block.
-   */
   spacingTop?: ('auto' | 'none' | 'compact' | 'normal' | 'large') | null;
-  /**
-   * Auto takes adjacent blocks into account. A manual choice changes only this side of the block.
-   */
   spacingBottom?: ('auto' | 'none' | 'compact' | 'normal' | 'large') | null;
   anchorId?: string | null;
-  /**
-   * Default: Contact details
-   */
   contactHeading?: string | null;
-  /**
-   * Default: Opening hours
-   */
   hoursHeading?: string | null;
-  /**
-   * Show arrows, indicators and the zoom button in the gallery preview. When hidden, clicking photos and swiping remain available, and enlarged-view controls stay visible.
-   */
   showControls?: boolean | null;
   id?: string | null;
   blockName?: string | null;
@@ -605,25 +528,13 @@ export interface BranchDetailsBlock {
  * via the `definition` "FormBlock".
  */
 export interface FormBlock {
-  /**
-   * Auto takes adjacent blocks into account. A manual choice changes only this side of the block.
-   */
   spacingTop?: ('auto' | 'none' | 'compact' | 'normal' | 'large') | null;
-  /**
-   * Auto takes adjacent blocks into account. A manual choice changes only this side of the block.
-   */
   spacingBottom?: ('auto' | 'none' | 'compact' | 'normal' | 'large') | null;
   appearance?: ('default' | 'homepageDark') | null;
   eyebrow?: string | null;
-  /**
-   * Enlarges the heading and text-field labels in this block.
-   */
   largeText?: boolean | null;
   form: number | Form;
   enableEmployee?: boolean | null;
-  /**
-   * Complete all employee details. The email is for display only; submission recipients are configured in the form.
-   */
   employee?: {
     photo: number | Media;
     name: string;
@@ -667,9 +578,6 @@ export interface Form {
             width?: number | null;
             required?: boolean | null;
             defaultValue?: boolean | null;
-            /**
-             * Optional. Shown on the site instead of the label; emails use the label.
-             */
             richLabel?: {
               root: {
                 type: string;
@@ -840,13 +748,7 @@ export interface Form {
  * via the `definition` "ClientServiceBlock".
  */
 export interface ClientServiceBlock {
-  /**
-   * Auto takes adjacent blocks into account. A manual choice changes only this side of the block.
-   */
   spacingTop?: ('auto' | 'none' | 'compact' | 'normal' | 'large') | null;
-  /**
-   * Auto takes adjacent blocks into account. A manual choice changes only this side of the block.
-   */
   spacingBottom?: ('auto' | 'none' | 'compact' | 'normal' | 'large') | null;
   eyebrow?: string | null;
   heading: string;
@@ -865,19 +767,10 @@ export interface ClientServiceBlock {
  * via the `definition` "ServicesGridBlock".
  */
 export interface ServicesGridBlock {
-  /**
-   * Auto takes adjacent blocks into account. A manual choice changes only this side of the block.
-   */
   spacingTop?: ('auto' | 'none' | 'compact' | 'normal' | 'large') | null;
-  /**
-   * Auto takes adjacent blocks into account. A manual choice changes only this side of the block.
-   */
   spacingBottom?: ('auto' | 'none' | 'compact' | 'normal' | 'large') | null;
   eyebrow?: string | null;
   heading: string;
-  /**
-   * Each row contains an exact heading fragment highlighted in green. Every matching occurrence is highlighted.
-   */
   highlightedTexts?:
     | {
         text: string;
@@ -908,21 +801,12 @@ export interface ServicesGridBlock {
  * via the `definition` "MetricsStripBlock".
  */
 export interface MetricsStripBlock {
-  /**
-   * Auto takes adjacent blocks into account. A manual choice changes only this side of the block.
-   */
   spacingTop?: ('auto' | 'none' | 'compact' | 'normal' | 'large') | null;
-  /**
-   * Auto takes adjacent blocks into account. A manual choice changes only this side of the block.
-   */
   spacingBottom?: ('auto' | 'none' | 'compact' | 'normal' | 'large') | null;
   heading: string;
   items: {
     prefix?: string | null;
     value: number;
-    /**
-     * Show one decimal place during animation. The original value is always displayed at the end.
-     */
     showDecimals?: boolean | null;
     suffix?: string | null;
     label: string;
@@ -937,19 +821,10 @@ export interface MetricsStripBlock {
  * via the `definition` "ProductsGridBlock".
  */
 export interface ProductsGridBlock {
-  /**
-   * Auto takes adjacent blocks into account. A manual choice changes only this side of the block.
-   */
   spacingTop?: ('auto' | 'none' | 'compact' | 'normal' | 'large') | null;
-  /**
-   * Auto takes adjacent blocks into account. A manual choice changes only this side of the block.
-   */
   spacingBottom?: ('auto' | 'none' | 'compact' | 'normal' | 'large') | null;
   eyebrow?: string | null;
   heading: string;
-  /**
-   * Each row contains an exact heading fragment highlighted in green. Every matching occurrence is highlighted.
-   */
   highlightedTexts?:
     | {
         text: string;
@@ -981,13 +856,7 @@ export interface ProductsGridBlock {
  * via the `definition` "LogoMarqueeBlock".
  */
 export interface LogoMarqueeBlock {
-  /**
-   * Auto takes adjacent blocks into account. A manual choice changes only this side of the block.
-   */
   spacingTop?: ('auto' | 'none' | 'compact' | 'normal' | 'large') | null;
-  /**
-   * Auto takes adjacent blocks into account. A manual choice changes only this side of the block.
-   */
   spacingBottom?: ('auto' | 'none' | 'compact' | 'normal' | 'large') | null;
   eyebrow: string;
   items: {
@@ -996,9 +865,6 @@ export interface LogoMarqueeBlock {
     url?: string | null;
     id?: string | null;
   }[];
-  /**
-   * Duration of one complete pass in seconds.
-   */
   duration: number;
   pauseOnHover?: boolean | null;
   id?: string | null;
@@ -1010,13 +876,7 @@ export interface LogoMarqueeBlock {
  * via the `definition` "CenteredCtaBlock".
  */
 export interface CenteredCtaBlock {
-  /**
-   * Auto takes adjacent blocks into account. A manual choice changes only this side of the block.
-   */
   spacingTop?: ('auto' | 'none' | 'compact' | 'normal' | 'large') | null;
-  /**
-   * Auto takes adjacent blocks into account. A manual choice changes only this side of the block.
-   */
   spacingBottom?: ('auto' | 'none' | 'compact' | 'normal' | 'large') | null;
   theme?: ('light' | 'dark') | null;
   heading: string;
@@ -1029,14 +889,8 @@ export interface CenteredCtaBlock {
     } | null;
     url?: string | null;
     label: string;
-    /**
-     * Choose how the link should be rendered.
-     */
     appearance?: 'default' | null;
   };
-  /**
-   * Optional decorative layer behind the content.
-   */
   backgroundMedia?: (number | null) | Media;
   id?: string | null;
   blockName?: string | null;
@@ -1047,19 +901,10 @@ export interface CenteredCtaBlock {
  * via the `definition` "ProcessStepsBlock".
  */
 export interface ProcessStepsBlock {
-  /**
-   * Auto takes adjacent blocks into account. A manual choice changes only this side of the block.
-   */
   spacingTop?: ('auto' | 'none' | 'compact' | 'normal' | 'large') | null;
-  /**
-   * Auto takes adjacent blocks into account. A manual choice changes only this side of the block.
-   */
   spacingBottom?: ('auto' | 'none' | 'compact' | 'normal' | 'large') | null;
   eyebrow?: string | null;
   heading: string;
-  /**
-   * Each row contains an exact heading fragment highlighted in green. Every matching occurrence is highlighted.
-   */
   highlightedTexts?:
     | {
         text: string;
@@ -1081,19 +926,10 @@ export interface ProcessStepsBlock {
  * via the `definition` "ProcessStepsAutoBlock".
  */
 export interface ProcessStepsAutoBlock {
-  /**
-   * Auto takes adjacent blocks into account. A manual choice changes only this side of the block.
-   */
   spacingTop?: ('auto' | 'none' | 'compact' | 'normal' | 'large') | null;
-  /**
-   * Auto takes adjacent blocks into account. A manual choice changes only this side of the block.
-   */
   spacingBottom?: ('auto' | 'none' | 'compact' | 'normal' | 'large') | null;
   eyebrow?: string | null;
   heading: string;
-  /**
-   * Each row contains an exact heading fragment highlighted in green. Every matching occurrence is highlighted.
-   */
   highlightedTexts?:
     | {
         text: string;
@@ -1115,19 +951,10 @@ export interface ProcessStepsAutoBlock {
  * via the `definition` "CompanyTimelineBlock".
  */
 export interface CompanyTimelineBlock {
-  /**
-   * Auto takes adjacent blocks into account. A manual choice changes only this side of the block.
-   */
   spacingTop?: ('auto' | 'none' | 'compact' | 'normal' | 'large') | null;
-  /**
-   * Auto takes adjacent blocks into account. A manual choice changes only this side of the block.
-   */
   spacingBottom?: ('auto' | 'none' | 'compact' | 'normal' | 'large') | null;
   eyebrow?: string | null;
   heading: string;
-  /**
-   * Each row contains an exact heading fragment highlighted in green. Every matching occurrence is highlighted.
-   */
   highlightedTexts?:
     | {
         text: string;
@@ -1149,21 +976,9 @@ export interface CompanyTimelineBlock {
  * via the `definition` "ServiceSectionIntroBlock".
  */
 export interface ServiceSectionIntroBlock {
-  /**
-   * Auto takes adjacent blocks into account. A manual choice changes only this side of the block.
-   */
   spacingTop?: ('auto' | 'none' | 'compact' | 'normal' | 'large') | null;
-  /**
-   * Auto takes adjacent blocks into account. A manual choice changes only this side of the block.
-   */
   spacingBottom?: ('auto' | 'none' | 'compact' | 'normal' | 'large') | null;
-  /**
-   * A green line after the heading and introduction, from the content's left edge to the screen's right edge.
-   */
   divider?: ('none' | 'line') | null;
-  /**
-   * Optional link target, for example it-outsourcing.
-   */
   anchorId?: string | null;
   heading: string;
   description: string;
@@ -1176,32 +991,17 @@ export interface ServiceSectionIntroBlock {
  * via the `definition` "SplitContentBlock".
  */
 export interface SplitContentBlock {
-  /**
-   * Auto takes adjacent blocks into account. A manual choice changes only this side of the block.
-   */
   spacingTop?: ('auto' | 'none' | 'compact' | 'normal' | 'large') | null;
-  /**
-   * Auto takes adjacent blocks into account. A manual choice changes only this side of the block.
-   */
   spacingBottom?: ('auto' | 'none' | 'compact' | 'normal' | 'large') | null;
-  /**
-   * Optional link target for the block.
-   */
   anchorId?: string | null;
   theme: 'light' | 'dark';
   sectionHeading?: string | null;
-  /**
-   * Each row contains an exact heading fragment highlighted in green. Every matching occurrence is highlighted.
-   */
   highlightedTexts?:
     | {
         text: string;
         id?: string | null;
       }[]
     | null;
-  /**
-   * A green line after the heading and introduction, from the content's left edge to the screen's right edge.
-   */
   divider?: ('none' | 'line') | null;
   heading: string;
   icon: ContentIcon;
@@ -1220,9 +1020,6 @@ export interface SplitContentBlock {
     };
     [k: string]: unknown;
   };
-  /**
-   * The media fills its area with centered cropping.
-   */
   media: number | Media;
   mediaPosition: 'left' | 'right';
   id?: string | null;
@@ -1234,13 +1031,7 @@ export interface SplitContentBlock {
  * via the `definition` "FlexibleContentBlock".
  */
 export interface FlexibleContentBlock {
-  /**
-   * Auto takes adjacent blocks into account. A manual choice changes only this side of the block.
-   */
   spacingTop?: ('auto' | 'none' | 'compact' | 'normal' | 'large') | null;
-  /**
-   * Auto takes adjacent blocks into account. A manual choice changes only this side of the block.
-   */
   spacingBottom?: ('auto' | 'none' | 'compact' | 'normal' | 'large') | null;
   anchorId?: string | null;
   theme: 'light' | 'dark';
@@ -1260,24 +1051,12 @@ export interface FlexibleContentBlock {
     };
     [k: string]: unknown;
   } | null;
-  /**
-   * A green line after the heading and introduction, from the content's left edge to the screen's right edge.
-   */
   divider?: ('none' | 'line') | null;
-  /**
-   * Applies below 1024 px. Moves entire columns and preserves the order of elements within each column.
-   */
   mobileColumnOrder?: ('default' | 'reverse') | null;
-  /**
-   * One full-width column or two equal columns. Columns stack on mobile.
-   */
   columns?:
     | {
         horizontalAlign: 'left' | 'center' | 'right';
         verticalAlign: 'top' | 'center' | 'bottom';
-        /**
-         * Applies to the entire column below 1024 px.
-         */
         mobileHorizontalAlign?: ('inherit' | 'left' | 'center' | 'right') | null;
         elements: (
           | FlexibleHeadingElement
@@ -1343,9 +1122,6 @@ export interface FlexibleButtonElement {
     } | null;
     url?: string | null;
     label: string;
-    /**
-     * Choose how the link should be rendered.
-     */
     appearance?: ('default' | 'outline') | null;
   };
   id?: string | null;
@@ -1375,9 +1151,6 @@ export interface FlexibleGalleryElement {
     image: number | Media;
     id?: string | null;
   }[];
-  /**
-   * Show arrows, indicators and the zoom button in the gallery preview. When hidden, clicking photos and swiping remain available, and enlarged-view controls stay visible.
-   */
   showControls?: boolean | null;
   autoplay?: boolean | null;
   autoplayInterval?: number | null;
@@ -1390,9 +1163,6 @@ export interface FlexibleGalleryElement {
  * via the `definition` "FlexibleHtmlElement".
  */
 export interface FlexibleHtmlElement {
-  /**
-   * HTML and embedded iframes. Scripts and event handler attributes are removed.
-   */
   html: string;
   id?: string | null;
   blockName?: string | null;
@@ -1403,21 +1173,12 @@ export interface FlexibleHtmlElement {
  * via the `definition` "GalleryBlock".
  */
 export interface GalleryBlock {
-  /**
-   * Auto takes adjacent blocks into account. A manual choice changes only this side of the block.
-   */
   spacingTop?: ('auto' | 'none' | 'compact' | 'normal' | 'large') | null;
-  /**
-   * Auto takes adjacent blocks into account. A manual choice changes only this side of the block.
-   */
   spacingBottom?: ('auto' | 'none' | 'compact' | 'normal' | 'large') | null;
   images: {
     image: number | Media;
     id?: string | null;
   }[];
-  /**
-   * Show arrows, indicators and the zoom button in the gallery preview. When hidden, clicking photos and swiping remain available, and enlarged-view controls stay visible.
-   */
   showControls?: boolean | null;
   autoplay?: boolean | null;
   autoplayInterval?: number | null;
@@ -1430,24 +1191,12 @@ export interface GalleryBlock {
  * via the `definition` "DocumentsBlock".
  */
 export interface DocumentsBlock {
-  /**
-   * Auto takes adjacent blocks into account. A manual choice changes only this side of the block.
-   */
   spacingTop?: ('auto' | 'none' | 'compact' | 'normal' | 'large') | null;
-  /**
-   * Auto takes adjacent blocks into account. A manual choice changes only this side of the block.
-   */
   spacingBottom?: ('auto' | 'none' | 'compact' | 'normal' | 'large') | null;
   heading: string;
   documents: {
     label: string;
-    /**
-     * PDF, image or Office document.
-     */
     file: number | Media;
-    /**
-     * Only PDFs and images can open in a new tab. Other formats (DOCX, XLSX…) are always downloaded.
-     */
     behavior: 'open' | 'download';
     id?: string | null;
   }[];
@@ -1460,25 +1209,13 @@ export interface DocumentsBlock {
  * via the `definition` "ComputerAudienceBlock".
  */
 export interface ComputerAudienceBlock {
-  /**
-   * Auto takes adjacent blocks into account. A manual choice changes only this side of the block.
-   */
   spacingTop?: ('auto' | 'none' | 'compact' | 'normal' | 'large') | null;
-  /**
-   * Auto takes adjacent blocks into account. A manual choice changes only this side of the block.
-   */
   spacingBottom?: ('auto' | 'none' | 'compact' | 'normal' | 'large') | null;
-  /**
-   * Optional link target for the block.
-   */
   anchorId?: string | null;
   items: {
     title: string;
     summary: string;
     heading: string;
-    /**
-     * Each row contains an exact heading fragment highlighted in green. Every matching occurrence is highlighted.
-     */
     highlightedTexts?:
       | {
           text: string;
@@ -1497,35 +1234,20 @@ export interface ComputerAudienceBlock {
  * via the `definition` "ComputerCatalogBlock".
  */
 export interface ComputerCatalogBlock {
-  /**
-   * Auto takes adjacent blocks into account. A manual choice changes only this side of the block.
-   */
   spacingTop?: ('auto' | 'none' | 'compact' | 'normal' | 'large') | null;
-  /**
-   * Auto takes adjacent blocks into account. A manual choice changes only this side of the block.
-   */
   spacingBottom?: ('auto' | 'none' | 'compact' | 'normal' | 'large') | null;
   anchorId?: string | null;
   navigationHeading: string;
-  /**
-   * Each row contains an exact heading fragment highlighted in green. Every matching occurrence is highlighted.
-   */
   highlightedTexts?:
     | {
         text: string;
         id?: string | null;
       }[]
     | null;
-  /**
-   * The first audience opens automatically. Each audience has its own categories and products.
-   */
   audiences: {
     title: string;
     summary: string;
     heading: string;
-    /**
-     * Each row contains an exact heading fragment highlighted in green. Every matching occurrence is highlighted.
-     */
     highlightedTexts?:
       | {
           text: string;
@@ -1536,9 +1258,6 @@ export interface ComputerCatalogBlock {
     categories: {
       label: string;
       heading: string;
-      /**
-       * Each row contains an exact heading fragment highlighted in green. Every matching occurrence is highlighted.
-       */
       highlightedTexts?:
         | {
             text: string;
@@ -1571,22 +1290,10 @@ export interface ComputerCatalogBlock {
  * via the `definition` "ComputerProductCatalogBlock".
  */
 export interface ComputerProductCatalogBlock {
-  /**
-   * Auto takes adjacent blocks into account. A manual choice changes only this side of the block.
-   */
   spacingTop?: ('auto' | 'none' | 'compact' | 'normal' | 'large') | null;
-  /**
-   * Auto takes adjacent blocks into account. A manual choice changes only this side of the block.
-   */
   spacingBottom?: ('auto' | 'none' | 'compact' | 'normal' | 'large') | null;
-  /**
-   * Optional link target for the catalog.
-   */
   anchorId?: string | null;
   navigationHeading: string;
-  /**
-   * Each row contains an exact heading fragment highlighted in green. Every matching occurrence is highlighted.
-   */
   highlightedTexts?:
     | {
         text: string;
@@ -1596,9 +1303,6 @@ export interface ComputerProductCatalogBlock {
   categories: {
     label: string;
     heading: string;
-    /**
-     * Each row contains an exact heading fragment highlighted in green. Every matching occurrence is highlighted.
-     */
     highlightedTexts?:
       | {
           text: string;
@@ -1629,19 +1333,10 @@ export interface ComputerProductCatalogBlock {
  * via the `definition` "MediaFeatureGridBlock".
  */
 export interface MediaFeatureGridBlock {
-  /**
-   * Auto takes adjacent blocks into account. A manual choice changes only this side of the block.
-   */
   spacingTop?: ('auto' | 'none' | 'compact' | 'normal' | 'large') | null;
-  /**
-   * Auto takes adjacent blocks into account. A manual choice changes only this side of the block.
-   */
   spacingBottom?: ('auto' | 'none' | 'compact' | 'normal' | 'large') | null;
   anchorId?: string | null;
   heading: string;
-  /**
-   * Each row contains an exact heading fragment highlighted in green. Every matching occurrence is highlighted.
-   */
   highlightedTexts?:
     | {
         text: string;
@@ -1650,9 +1345,6 @@ export interface MediaFeatureGridBlock {
     | null;
   description?: string | null;
   items: {
-    /**
-     * An image or video cropped from the center.
-     */
     media: number | Media;
     title: string;
     description: string;
@@ -1667,19 +1359,10 @@ export interface MediaFeatureGridBlock {
  * via the `definition` "TechnologySpotlightBlock".
  */
 export interface TechnologySpotlightBlock {
-  /**
-   * Auto takes adjacent blocks into account. A manual choice changes only this side of the block.
-   */
   spacingTop?: ('auto' | 'none' | 'compact' | 'normal' | 'large') | null;
-  /**
-   * Auto takes adjacent blocks into account. A manual choice changes only this side of the block.
-   */
   spacingBottom?: ('auto' | 'none' | 'compact' | 'normal' | 'large') | null;
   anchorId?: string | null;
   heading: string;
-  /**
-   * Each row contains an exact heading fragment highlighted in green. Every matching occurrence is highlighted.
-   */
   highlightedTexts?:
     | {
         text: string;
@@ -1702,19 +1385,10 @@ export interface TechnologySpotlightBlock {
  * via the `definition` "EditorialColumnsBlock".
  */
 export interface EditorialColumnsBlock {
-  /**
-   * Auto takes adjacent blocks into account. A manual choice changes only this side of the block.
-   */
   spacingTop?: ('auto' | 'none' | 'compact' | 'normal' | 'large') | null;
-  /**
-   * Auto takes adjacent blocks into account. A manual choice changes only this side of the block.
-   */
   spacingBottom?: ('auto' | 'none' | 'compact' | 'normal' | 'large') | null;
   anchorId?: string | null;
   heading: string;
-  /**
-   * Each row contains an exact heading fragment highlighted in green. Every matching occurrence is highlighted.
-   */
   highlightedTexts?:
     | {
         text: string;
@@ -1748,17 +1422,8 @@ export interface EditorialColumnsBlock {
  * via the `definition` "RelatedPostsBlock".
  */
 export interface RelatedPostsBlock {
-  /**
-   * Auto takes adjacent blocks into account. A manual choice changes only this side of the block.
-   */
   spacingTop?: ('auto' | 'none' | 'compact' | 'normal' | 'large') | null;
-  /**
-   * Auto takes adjacent blocks into account. A manual choice changes only this side of the block.
-   */
   spacingBottom?: ('auto' | 'none' | 'compact' | 'normal' | 'large') | null;
-  /**
-   * Choose posts in Related posts on the Meta tab. The block is hidden if no published posts are selected.
-   */
   heading?: string | null;
   id?: string | null;
   blockName?: string | null;
@@ -1769,13 +1434,7 @@ export interface RelatedPostsBlock {
  * via the `definition` "PostsGridBlock".
  */
 export interface PostsGridBlock {
-  /**
-   * Auto takes adjacent blocks into account. A manual choice changes only this side of the block.
-   */
   spacingTop?: ('auto' | 'none' | 'compact' | 'normal' | 'large') | null;
-  /**
-   * Auto takes adjacent blocks into account. A manual choice changes only this side of the block.
-   */
   spacingBottom?: ('auto' | 'none' | 'compact' | 'normal' | 'large') | null;
   anchorId?: string | null;
   theme: 'light' | 'dark';
@@ -1811,6 +1470,230 @@ export interface User {
     | null;
   password?: string | null;
   collection: 'users';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "headers".
+ */
+export interface Header {
+  id: number;
+  title: string;
+  navItems?:
+    | {
+        itemType: 'link' | 'dropdown';
+        link?: {
+          type?: ('reference' | 'custom') | null;
+          newTab?: boolean | null;
+          reference?: {
+            relationTo: 'pages';
+            value: number | Page;
+          } | null;
+          url?: string | null;
+          label: string;
+        };
+        label?: string | null;
+        children?:
+          | {
+              link: {
+                type?: ('reference' | 'custom') | null;
+                newTab?: boolean | null;
+                reference?: {
+                  relationTo: 'pages';
+                  value: number | Page;
+                } | null;
+                url?: string | null;
+                label: string;
+              };
+              icon: ContentIcon;
+              id?: string | null;
+            }[]
+          | null;
+        showOverviewLink?: boolean | null;
+        overviewLink?: {
+          type?: ('reference' | 'custom') | null;
+          newTab?: boolean | null;
+          reference?: {
+            relationTo: 'pages';
+            value: number | Page;
+          } | null;
+          url?: string | null;
+          label: string;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  customerZoneType: 'link' | 'dropdown';
+  customerZoneLink?: {
+    type?: ('reference' | 'custom') | null;
+    newTab?: boolean | null;
+    reference?: {
+      relationTo: 'pages';
+      value: number | Page;
+    } | null;
+    url?: string | null;
+    label: string;
+  };
+  customerZoneMenu?: {
+    label?: string | null;
+    children?:
+      | {
+          link: {
+            type?: ('reference' | 'custom') | null;
+            newTab?: boolean | null;
+            reference?: {
+              relationTo: 'pages';
+              value: number | Page;
+            } | null;
+            url?: string | null;
+            label: string;
+          };
+          icon: ContentIcon;
+          id?: string | null;
+        }[]
+      | null;
+    showOverviewLink?: boolean | null;
+    overviewLink?: {
+      type?: ('reference' | 'custom') | null;
+      newTab?: boolean | null;
+      reference?: {
+        relationTo: 'pages';
+        value: number | Page;
+      } | null;
+      url?: string | null;
+      label: string;
+    };
+  };
+  contactLink: {
+    type?: ('reference' | 'custom') | null;
+    newTab?: boolean | null;
+    reference?: {
+      relationTo: 'pages';
+      value: number | Page;
+    } | null;
+    url?: string | null;
+    label: string;
+  };
+  usedBy?: {
+    docs?: (number | Page)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "footers".
+ */
+export interface Footer {
+  id: number;
+  title: string;
+  layout?:
+    | {
+        heading?: string | null;
+        content?:
+          | (FooterBranchesMapBlock | FooterBrandBlock | FooterContactsBlock | FooterTextBlock | FooterLinksBlock)[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  usedBy?: {
+    docs?: (number | Page)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FooterBranchesMapBlock".
+ */
+export interface FooterBranchesMapBlock {
+  points: {
+    branch?: (number | null) | Page;
+    id?: string | null;
+  }[];
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'footerBranchesMap';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FooterBrandBlock".
+ */
+export interface FooterBrandBlock {
+  logo?: (number | null) | Media;
+  description?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'footerBrand';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FooterContactsBlock".
+ */
+export interface FooterContactsBlock {
+  items?:
+    | {
+        kind: 'phone' | 'email' | 'socialLink' | 'dataBox';
+        socialLinkId?: string | null;
+        label?: string | null;
+        icon: ContentIcon;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'footerContacts';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FooterTextBlock".
+ */
+export interface FooterTextBlock {
+  text: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'footerText';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FooterLinksBlock".
+ */
+export interface FooterLinksBlock {
+  links?:
+    | {
+        link: {
+          type?: ('reference' | 'custom') | null;
+          newTab?: boolean | null;
+          reference?: {
+            relationTo: 'pages';
+            value: number | Page;
+          } | null;
+          url?: string | null;
+          label: string;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'footerLinks';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1969,6 +1852,14 @@ export interface PayloadLockedDocument {
         value: number | Page;
       } | null)
     | ({
+        relationTo: 'headers';
+        value: number | Header;
+      } | null)
+    | ({
+        relationTo: 'footers';
+        value: number | Footer;
+      } | null)
+    | ({
         relationTo: 'media';
         value: number | Media;
       } | null)
@@ -2123,6 +2014,8 @@ export interface PagesSelect<T extends boolean = true> {
   publishedAt?: T;
   generateSlug?: T;
   slug?: T;
+  header?: T;
+  footer?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -2959,6 +2852,203 @@ export interface PostsGridBlockSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "headers_select".
+ */
+export interface HeadersSelect<T extends boolean = true> {
+  title?: T;
+  navItems?:
+    | T
+    | {
+        itemType?: T;
+        link?:
+          | T
+          | {
+              type?: T;
+              newTab?: T;
+              reference?: T;
+              url?: T;
+              label?: T;
+            };
+        label?: T;
+        children?:
+          | T
+          | {
+              link?:
+                | T
+                | {
+                    type?: T;
+                    newTab?: T;
+                    reference?: T;
+                    url?: T;
+                    label?: T;
+                  };
+              icon?: T | ContentIconSelect<T>;
+              id?: T;
+            };
+        showOverviewLink?: T;
+        overviewLink?:
+          | T
+          | {
+              type?: T;
+              newTab?: T;
+              reference?: T;
+              url?: T;
+              label?: T;
+            };
+        id?: T;
+      };
+  customerZoneType?: T;
+  customerZoneLink?:
+    | T
+    | {
+        type?: T;
+        newTab?: T;
+        reference?: T;
+        url?: T;
+        label?: T;
+      };
+  customerZoneMenu?:
+    | T
+    | {
+        label?: T;
+        children?:
+          | T
+          | {
+              link?:
+                | T
+                | {
+                    type?: T;
+                    newTab?: T;
+                    reference?: T;
+                    url?: T;
+                    label?: T;
+                  };
+              icon?: T | ContentIconSelect<T>;
+              id?: T;
+            };
+        showOverviewLink?: T;
+        overviewLink?:
+          | T
+          | {
+              type?: T;
+              newTab?: T;
+              reference?: T;
+              url?: T;
+              label?: T;
+            };
+      };
+  contactLink?:
+    | T
+    | {
+        type?: T;
+        newTab?: T;
+        reference?: T;
+        url?: T;
+        label?: T;
+      };
+  usedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "footers_select".
+ */
+export interface FootersSelect<T extends boolean = true> {
+  title?: T;
+  layout?:
+    | T
+    | {
+        heading?: T;
+        content?:
+          | T
+          | {
+              footerBranchesMap?: T | FooterBranchesMapBlockSelect<T>;
+              footerBrand?: T | FooterBrandBlockSelect<T>;
+              footerContacts?: T | FooterContactsBlockSelect<T>;
+              footerText?: T | FooterTextBlockSelect<T>;
+              footerLinks?: T | FooterLinksBlockSelect<T>;
+            };
+        id?: T;
+      };
+  usedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FooterBranchesMapBlock_select".
+ */
+export interface FooterBranchesMapBlockSelect<T extends boolean = true> {
+  points?:
+    | T
+    | {
+        branch?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FooterBrandBlock_select".
+ */
+export interface FooterBrandBlockSelect<T extends boolean = true> {
+  logo?: T;
+  description?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FooterContactsBlock_select".
+ */
+export interface FooterContactsBlockSelect<T extends boolean = true> {
+  items?:
+    | T
+    | {
+        kind?: T;
+        socialLinkId?: T;
+        label?: T;
+        icon?: T | ContentIconSelect<T>;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FooterTextBlock_select".
+ */
+export interface FooterTextBlockSelect<T extends boolean = true> {
+  text?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FooterLinksBlock_select".
+ */
+export interface FooterLinksBlockSelect<T extends boolean = true> {
+  links?:
+    | T
+    | {
+        link?:
+          | T
+          | {
+              type?: T;
+              newTab?: T;
+              reference?: T;
+              url?: T;
+              label?: T;
+            };
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media_select".
  */
 export interface MediaSelect<T extends boolean = true> {
@@ -3328,273 +3418,6 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   createdAt?: T;
 }
 /**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "header".
- */
-export interface Header {
-  id: number;
-  navItems?:
-    | {
-        itemType: 'link' | 'dropdown';
-        link?: {
-          type?: ('reference' | 'custom') | null;
-          newTab?: boolean | null;
-          reference?: {
-            relationTo: 'pages';
-            value: number | Page;
-          } | null;
-          url?: string | null;
-          label: string;
-        };
-        label?: string | null;
-        children?:
-          | {
-              link: {
-                type?: ('reference' | 'custom') | null;
-                newTab?: boolean | null;
-                reference?: {
-                  relationTo: 'pages';
-                  value: number | Page;
-                } | null;
-                url?: string | null;
-                label: string;
-              };
-              icon: ContentIcon;
-              id?: string | null;
-            }[]
-          | null;
-        showOverviewLink?: boolean | null;
-        overviewLink?: {
-          type?: ('reference' | 'custom') | null;
-          newTab?: boolean | null;
-          reference?: {
-            relationTo: 'pages';
-            value: number | Page;
-          } | null;
-          url?: string | null;
-          label: string;
-        };
-        id?: string | null;
-      }[]
-    | null;
-  customerZoneType: 'link' | 'dropdown';
-  customerZoneLink?: {
-    type?: ('reference' | 'custom') | null;
-    newTab?: boolean | null;
-    reference?: {
-      relationTo: 'pages';
-      value: number | Page;
-    } | null;
-    url?: string | null;
-    label: string;
-  };
-  customerZoneMenu?: {
-    label?: string | null;
-    children?:
-      | {
-          link: {
-            type?: ('reference' | 'custom') | null;
-            newTab?: boolean | null;
-            reference?: {
-              relationTo: 'pages';
-              value: number | Page;
-            } | null;
-            url?: string | null;
-            label: string;
-          };
-          icon: ContentIcon;
-          id?: string | null;
-        }[]
-      | null;
-    showOverviewLink?: boolean | null;
-    overviewLink?: {
-      type?: ('reference' | 'custom') | null;
-      newTab?: boolean | null;
-      reference?: {
-        relationTo: 'pages';
-        value: number | Page;
-      } | null;
-      url?: string | null;
-      label: string;
-    };
-  };
-  contactLink: {
-    type?: ('reference' | 'custom') | null;
-    newTab?: boolean | null;
-    reference?: {
-      relationTo: 'pages';
-      value: number | Page;
-    } | null;
-    url?: string | null;
-    label: string;
-  };
-  updatedAt?: string | null;
-  createdAt?: string | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "footer".
- */
-export interface Footer {
-  id: number;
-  /**
-   * Drag to reorder columns and their blocks. Columns stack in reverse order on mobile. An empty column reserves space only on wide screens.
-   */
-  layout?:
-    | {
-        heading?: string | null;
-        content?:
-          | (FooterBranchesMapBlock | FooterBrandBlock | FooterContactsBlock | FooterTextBlock | FooterLinksBlock)[]
-          | null;
-        id?: string | null;
-      }[]
-    | null;
-  tagline?: string | null;
-  columns?:
-    | {
-        title: string;
-        links?:
-          | {
-              link: {
-                type?: ('reference' | 'custom') | null;
-                newTab?: boolean | null;
-                reference?: {
-                  relationTo: 'pages';
-                  value: number | Page;
-                } | null;
-                url?: string | null;
-                label: string;
-              };
-              id?: string | null;
-            }[]
-          | null;
-        id?: string | null;
-      }[]
-    | null;
-  navItems?:
-    | {
-        link: {
-          type?: ('reference' | 'custom') | null;
-          newTab?: boolean | null;
-          reference?: {
-            relationTo: 'pages';
-            value: number | Page;
-          } | null;
-          url?: string | null;
-          label: string;
-        };
-        id?: string | null;
-      }[]
-    | null;
-  updatedAt?: string | null;
-  createdAt?: string | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "FooterBranchesMapBlock".
- */
-export interface FooterBranchesMapBlock {
-  /**
-   * Choose branches and their order. Map positions, names and links come from each branch page. Unpublished branches and branches without a map position are hidden.
-   */
-  points: {
-    branch?: (number | null) | Page;
-    id?: string | null;
-  }[];
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'footerBranchesMap';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "FooterBrandBlock".
- */
-export interface FooterBrandBlock {
-  /**
-   * Uses the default CSF logo when no image is selected.
-   */
-  logo?: (number | null) | Media;
-  description?: string | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'footerBrand';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "FooterContactsBlock".
- */
-export interface FooterContactsBlock {
-  /**
-   * Uses the Contact details section. Choose which contacts and social links appear here, their order and their icons.
-   */
-  items?:
-    | {
-        kind: 'phone' | 'email' | 'socialLink' | 'dataBox';
-        /**
-         * Manage the available links in the separate Contact details section.
-         */
-        socialLinkId?: string | null;
-        /**
-         * Optional text before the contact value. Overrides the link name for a social network.
-         */
-        label?: string | null;
-        icon: ContentIcon;
-        id?: string | null;
-      }[]
-    | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'footerContacts';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "FooterTextBlock".
- */
-export interface FooterTextBlock {
-  text: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  };
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'footerText';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "FooterLinksBlock".
- */
-export interface FooterLinksBlock {
-  links?:
-    | {
-        link: {
-          type?: ('reference' | 'custom') | null;
-          newTab?: boolean | null;
-          reference?: {
-            relationTo: 'pages';
-            value: number | Page;
-          } | null;
-          url?: string | null;
-          label: string;
-        };
-        id?: string | null;
-      }[]
-    | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'footerLinks';
-}
-/**
  * Shared contacts for the website and all languages. Footer contact blocks use these values automatically. Empty values are hidden.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -3602,16 +3425,10 @@ export interface FooterLinksBlock {
  */
 export interface ContactDetails {
   id: number;
-  /**
-   * This branch supplies the address for the organization's structured data (SEO).
-   */
   headOffice?: (number | null) | Page;
   phone?: string | null;
   email?: string | null;
   dataBoxId?: string | null;
-  /**
-   * Optional list. Add any network or contact link and change their order.
-   */
   socialLinks?:
     | {
         label: string;
@@ -3630,13 +3447,7 @@ export interface ContactDetails {
  */
 export interface CookieConsent {
   id: number;
-  /**
-   * Linked from the banner and the settings. No link is shown until a page is selected.
-   */
   privacyPage?: (number | null) | Page;
-  /**
-   * Add a link or button with the custom URL #nastaveni-cookies to the page: it opens the cookie settings. Without it, visitors cannot withdraw consent. The page must match the list of cookies below.
-   */
   cookiePolicyPage?: (number | null) | Page;
   bannerTitle?: string | null;
   bannerDescription?: string | null;
@@ -3644,9 +3455,6 @@ export interface CookieConsent {
   necessaryDescription?: string | null;
   analyticsDescription?: string | null;
   externalContentDescription?: string | null;
-  /**
-   * Each language has its own list.
-   */
   cookies?:
     | {
         category: 'necessary' | 'analytics' | 'external';
@@ -3662,233 +3470,14 @@ export interface CookieConsent {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "header_select".
+ * via the `definition` "site-settings".
  */
-export interface HeaderSelect<T extends boolean = true> {
-  navItems?:
-    | T
-    | {
-        itemType?: T;
-        link?:
-          | T
-          | {
-              type?: T;
-              newTab?: T;
-              reference?: T;
-              url?: T;
-              label?: T;
-            };
-        label?: T;
-        children?:
-          | T
-          | {
-              link?:
-                | T
-                | {
-                    type?: T;
-                    newTab?: T;
-                    reference?: T;
-                    url?: T;
-                    label?: T;
-                  };
-              icon?: T | ContentIconSelect<T>;
-              id?: T;
-            };
-        showOverviewLink?: T;
-        overviewLink?:
-          | T
-          | {
-              type?: T;
-              newTab?: T;
-              reference?: T;
-              url?: T;
-              label?: T;
-            };
-        id?: T;
-      };
-  customerZoneType?: T;
-  customerZoneLink?:
-    | T
-    | {
-        type?: T;
-        newTab?: T;
-        reference?: T;
-        url?: T;
-        label?: T;
-      };
-  customerZoneMenu?:
-    | T
-    | {
-        label?: T;
-        children?:
-          | T
-          | {
-              link?:
-                | T
-                | {
-                    type?: T;
-                    newTab?: T;
-                    reference?: T;
-                    url?: T;
-                    label?: T;
-                  };
-              icon?: T | ContentIconSelect<T>;
-              id?: T;
-            };
-        showOverviewLink?: T;
-        overviewLink?:
-          | T
-          | {
-              type?: T;
-              newTab?: T;
-              reference?: T;
-              url?: T;
-              label?: T;
-            };
-      };
-  contactLink?:
-    | T
-    | {
-        type?: T;
-        newTab?: T;
-        reference?: T;
-        url?: T;
-        label?: T;
-      };
-  updatedAt?: T;
-  createdAt?: T;
-  globalType?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "footer_select".
- */
-export interface FooterSelect<T extends boolean = true> {
-  layout?:
-    | T
-    | {
-        heading?: T;
-        content?:
-          | T
-          | {
-              footerBranchesMap?: T | FooterBranchesMapBlockSelect<T>;
-              footerBrand?: T | FooterBrandBlockSelect<T>;
-              footerContacts?: T | FooterContactsBlockSelect<T>;
-              footerText?: T | FooterTextBlockSelect<T>;
-              footerLinks?: T | FooterLinksBlockSelect<T>;
-            };
-        id?: T;
-      };
-  tagline?: T;
-  columns?:
-    | T
-    | {
-        title?: T;
-        links?:
-          | T
-          | {
-              link?:
-                | T
-                | {
-                    type?: T;
-                    newTab?: T;
-                    reference?: T;
-                    url?: T;
-                    label?: T;
-                  };
-              id?: T;
-            };
-        id?: T;
-      };
-  navItems?:
-    | T
-    | {
-        link?:
-          | T
-          | {
-              type?: T;
-              newTab?: T;
-              reference?: T;
-              url?: T;
-              label?: T;
-            };
-        id?: T;
-      };
-  updatedAt?: T;
-  createdAt?: T;
-  globalType?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "FooterBranchesMapBlock_select".
- */
-export interface FooterBranchesMapBlockSelect<T extends boolean = true> {
-  points?:
-    | T
-    | {
-        branch?: T;
-        id?: T;
-      };
-  id?: T;
-  blockName?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "FooterBrandBlock_select".
- */
-export interface FooterBrandBlockSelect<T extends boolean = true> {
-  logo?: T;
-  description?: T;
-  id?: T;
-  blockName?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "FooterContactsBlock_select".
- */
-export interface FooterContactsBlockSelect<T extends boolean = true> {
-  items?:
-    | T
-    | {
-        kind?: T;
-        socialLinkId?: T;
-        label?: T;
-        icon?: T | ContentIconSelect<T>;
-        id?: T;
-      };
-  id?: T;
-  blockName?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "FooterTextBlock_select".
- */
-export interface FooterTextBlockSelect<T extends boolean = true> {
-  text?: T;
-  id?: T;
-  blockName?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "FooterLinksBlock_select".
- */
-export interface FooterLinksBlockSelect<T extends boolean = true> {
-  links?:
-    | T
-    | {
-        link?:
-          | T
-          | {
-              type?: T;
-              newTab?: T;
-              reference?: T;
-              url?: T;
-              label?: T;
-            };
-        id?: T;
-      };
-  id?: T;
-  blockName?: T;
+export interface SiteSettings {
+  id: number;
+  systemHeader?: (number | null) | Header;
+  systemFooter?: (number | null) | Footer;
+  updatedAt?: string | null;
+  createdAt?: string | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -3933,6 +3522,17 @@ export interface CookieConsentSelect<T extends boolean = true> {
         duration?: T;
         id?: T;
       };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-settings_select".
+ */
+export interface SiteSettingsSelect<T extends boolean = true> {
+  systemHeader?: T;
+  systemFooter?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

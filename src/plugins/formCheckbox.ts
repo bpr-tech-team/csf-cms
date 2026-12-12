@@ -9,6 +9,7 @@ import {
 } from "@payloadcms/richtext-lexical";
 
 import { pageLinkFeature } from "@/fields/defaultLexical";
+import { adminText } from "@/i18n/admin";
 
 // The site shows this text instead of the plain label, so a checkbox label can link
 // to a page (e.g. the privacy statement). Emails and admin keep using the plain label.
@@ -16,12 +17,11 @@ const richLabel: Field = {
     name: "richLabel",
     type: "richText",
     localized: true,
-    label: { cs: "Popisek s odkazy", en: "Label with links" },
+    label: adminText("csf:plugins:formCheckbox:richLabel:label"),
     admin: {
-        description: {
-            cs: "Nepovinné. Na webu se zobrazí místo popisku; e-maily používají popisek.",
-            en: "Optional. Shown on the site instead of the label; emails use the label.",
-        },
+        description: adminText(
+            "csf:plugins:formCheckbox:richLabel:description",
+        ),
     },
     editor: lexicalEditor({
         features: [

@@ -1,8 +1,8 @@
 import { getPayload } from "payload";
-import { unstable_cache } from "next/cache";
 import config from "@payload-config";
 
 import { defaultLocale, type AppLocale } from "@/i18n/config";
+import { cacheData } from "./dataCache";
 import { postCardSelect, type PostCardData } from "./postCards";
 import {
     defaultPostsGridState,
@@ -88,7 +88,7 @@ export async function getPostCards(
 }
 
 // Follow the existing ISR cache model; only the bounded initial queries persist.
-export const getInitialPostCards = unstable_cache(
+export const getInitialPostCards = cacheData(
     (locale: AppLocale, limit: PostPageSize) =>
         getPostCards({ locale, limit, ...defaultPostsGridState }),
     ["posts-grid-initial"],

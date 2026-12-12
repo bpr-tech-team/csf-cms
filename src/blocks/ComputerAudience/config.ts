@@ -2,6 +2,7 @@ import { blockSpacingFields } from "@/fields/blockSpacing";
 import type { Block } from "payload";
 
 import { highlightedTextsField } from "@/fields/highlightedTexts";
+import { adminFallbackText, adminText } from "@/i18n/admin";
 
 export const ComputerAudience: Block = {
     slug: "computerAudience",
@@ -9,7 +10,9 @@ export const ComputerAudience: Block = {
         images: {
             thumbnail: {
                 url: "/block-previews/computer-audience.webp",
-                alt: "Přepínač cílových skupin",
+                alt: adminFallbackText(
+                    "csf:blocks:computerAudience:thumbnailAlt",
+                ),
             },
         },
     },
@@ -20,22 +23,20 @@ export const ComputerAudience: Block = {
             name: "anchorId",
             type: "text",
             admin: {
-                description: {
-                    cs: "Volitelné ID pro odkaz na blok.",
-                    en: "Optional link target for the block.",
-                },
+                description: adminText(
+                    "csf:blocks:computerAudience:anchorId:description",
+                ),
             },
-            label: {
-                cs: "ID kotvy",
-                en: "Anchor ID",
-            },
+            label: adminText("csf:blocks:computerAudience:anchorId:label"),
         },
         {
             name: "items",
             type: "array",
             labels: {
-                singular: { cs: "Cílová skupina", en: "Audience" },
-                plural: { cs: "Cílové skupiny", en: "Audiences" },
+                singular: adminText(
+                    "csf:blocks:computerAudience:items:singular",
+                ),
+                plural: adminText("csf:blocks:computerAudience:items:plural"),
             },
             admin: {
                 initCollapsed: true,
@@ -44,58 +45,45 @@ export const ComputerAudience: Block = {
                 {
                     name: "title",
                     type: "text",
-                    label: {
-                        cs: "Název cílové skupiny",
-                        en: "Audience title",
-                    },
+                    label: adminText(
+                        "csf:blocks:computerAudience:items:title:label",
+                    ),
                     required: true,
                 },
                 {
                     name: "summary",
                     type: "textarea",
-                    label: {
-                        cs: "Krátký popis v záložce",
-                        en: "Tab summary",
-                    },
+                    label: adminText(
+                        "csf:blocks:computerAudience:items:summary:label",
+                    ),
                     required: true,
                 },
                 {
                     name: "heading",
                     type: "textarea",
-                    label: {
-                        cs: "Nadpis obsahu",
-                        en: "Content heading",
-                    },
+                    label: adminText(
+                        "csf:blocks:computerAudience:items:heading:label",
+                    ),
                     required: true,
                 },
                 highlightedTextsField(),
                 {
                     name: "description",
                     type: "textarea",
-                    label: {
-                        cs: "Popis",
-                        en: "Description",
-                    },
+                    label: adminText(
+                        "csf:blocks:computerAudience:items:descriptionField:label",
+                    ),
                     required: true,
                 },
             ],
-            label: {
-                cs: "Cílové skupiny",
-                en: "Audiences",
-            },
+            label: adminText("csf:blocks:computerAudience:items:label"),
             maxRows: 8,
             minRows: 1,
             required: true,
         },
     ],
     labels: {
-        plural: {
-            cs: "Přepínače cílových skupin",
-            en: "Audience selectors",
-        },
-        singular: {
-            cs: "Přepínač cílových skupin",
-            en: "Audience selector",
-        },
+        plural: adminText("csf:blocks:computerAudience:plural"),
+        singular: adminText("csf:blocks:computerAudience:singular"),
     },
 };

@@ -2,6 +2,8 @@
 
 import { useEffect } from "react";
 
+import { keepAboveModalDialogs } from "@/utilities/modalDialogOverlay";
+
 /** Render the original Figma assets at the compact site cursor size. */
 export function SiteCursor() {
     useEffect(() => {
@@ -16,7 +18,7 @@ export function SiteCursor() {
         hover.src = "/cursors/glow-hover.svg";
         normal.alt = hover.alt = "";
         layer.append(normal, hover);
-        document.body.append(layer);
+        const stopFollowingDialogs = keepAboveModalDialogs(layer);
         let disposed = false;
         let ready = false;
         let x = 0;
@@ -66,6 +68,7 @@ export function SiteCursor() {
             disposed = true;
             cancelAnimationFrame(frame);
             hide();
+            stopFollowingDialogs();
             layer.remove();
             window.removeEventListener("pointermove", move);
             window.removeEventListener("scroll", schedule, true);

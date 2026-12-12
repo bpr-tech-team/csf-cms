@@ -1,16 +1,18 @@
+import type { CsfTranslationKey } from "@/i18n/admin";
+
 export const textColorPalette = [
-    { label: "Zelená CSF", value: "#afcb08" },
-    { label: "Černá", value: "#111111" },
-    { label: "Šedá", value: "#5f605b" },
-    { label: "Bílá", value: "#ffffff" },
-    { label: "Červená", value: "#dc2626" },
-    { label: "Oranžová", value: "#ea580c" },
-    { label: "Žlutá", value: "#ca8a04" },
-    { label: "Zelená", value: "#15803d" },
-    { label: "Modrá", value: "#2563eb" },
-    { label: "Fialová", value: "#9333ea" },
-    { label: "Růžová", value: "#db2777" },
-];
+    { labelKey: "csf:components:textColor:colors:csfGreen", value: "#afcb08" },
+    { labelKey: "csf:components:textColor:colors:black", value: "#111111" },
+    { labelKey: "csf:components:textColor:colors:gray", value: "#5f605b" },
+    { labelKey: "csf:components:textColor:colors:white", value: "#ffffff" },
+    { labelKey: "csf:components:textColor:colors:red", value: "#dc2626" },
+    { labelKey: "csf:components:textColor:colors:orange", value: "#ea580c" },
+    { labelKey: "csf:components:textColor:colors:yellow", value: "#ca8a04" },
+    { labelKey: "csf:components:textColor:colors:green", value: "#15803d" },
+    { labelKey: "csf:components:textColor:colors:blue", value: "#2563eb" },
+    { labelKey: "csf:components:textColor:colors:purple", value: "#9333ea" },
+    { labelKey: "csf:components:textColor:colors:pink", value: "#db2777" },
+] as const satisfies { labelKey: CsfTranslationKey; value: string }[];
 
 export function normalizeHexColor(value: string): string | null {
     const hex = value.trim().replace(/^#/, "");

@@ -1,6 +1,7 @@
 import type { UploadField } from "payload";
 import { upload } from "payload/shared";
 import type { Page } from "@/payload-types";
+import { adminText } from "@/i18n/admin";
 
 export const heroBackgroundField = (
     required = true,
@@ -23,17 +24,13 @@ export const heroBackgroundField = (
     filterOptions: {
         mimeType: { contains: "image/" },
     },
-    label: {
-        cs: "Obrázek na pozadí",
-        en: "Background image",
-    },
+    label: adminText("csf:fields:heroBackground:backgroundMedia:label"),
     admin: {
         ...(excludeBranches && {
             condition: (data) => data?.pageType !== "branch",
         }),
-        description: {
-            cs: "Obrázek bez barevného přechodu se zobrazí přes celou plochu s ořezem na střed. Přechod a ztmavení se přidají automaticky.",
-            en: "Upload an image without a gradient. It fills the hero and is cropped from the center; the gradient and shading are added automatically.",
-        },
+        description: adminText(
+            "csf:fields:heroBackground:backgroundMedia:description",
+        ),
     },
 });

@@ -2,6 +2,7 @@ import { blockSpacingFields } from "@/fields/blockSpacing";
 import type { Block } from "payload";
 
 import { highlightedTextsField } from "@/fields/highlightedTexts";
+import { adminFallbackText, adminText } from "@/i18n/admin";
 
 export const TechnologySpotlight: Block = {
     slug: "technologySpotlight",
@@ -9,7 +10,9 @@ export const TechnologySpotlight: Block = {
         images: {
             thumbnail: {
                 url: "/block-previews/technology-spotlight.webp",
-                alt: "Technologický akcent",
+                alt: adminFallbackText(
+                    "csf:blocks:technologySpotlight:thumbnailAlt",
+                ),
             },
         },
     },
@@ -19,35 +22,32 @@ export const TechnologySpotlight: Block = {
         {
             name: "anchorId",
             type: "text",
-            label: {
-                cs: "ID kotvy",
-                en: "Anchor ID",
-            },
+            label: adminText("csf:blocks:technologySpotlight:anchorId:label"),
         },
         {
             name: "heading",
             type: "textarea",
-            label: {
-                cs: "Nadpis",
-                en: "Heading",
-            },
+            label: adminText("csf:blocks:technologySpotlight:heading:label"),
             required: true,
         },
         highlightedTextsField(),
         {
             name: "description",
             type: "textarea",
-            label: {
-                cs: "Popis",
-                en: "Description",
-            },
+            label: adminText(
+                "csf:blocks:technologySpotlight:descriptionField:label",
+            ),
         },
         {
             name: "logos",
             type: "array",
             labels: {
-                singular: { cs: "Logo", en: "Logo" },
-                plural: { cs: "Loga", en: "Logos" },
+                singular: adminText(
+                    "csf:blocks:technologySpotlight:logos:singular",
+                ),
+                plural: adminText(
+                    "csf:blocks:technologySpotlight:logos:plural",
+                ),
             },
             admin: {
                 initCollapsed: true,
@@ -56,27 +56,22 @@ export const TechnologySpotlight: Block = {
                 {
                     name: "logo",
                     type: "upload",
-                    label: {
-                        cs: "Logo",
-                        en: "Logo",
-                    },
+                    label: adminText(
+                        "csf:blocks:technologySpotlight:logos:logo:label",
+                    ),
                     relationTo: "media",
                     required: true,
                 },
                 {
                     name: "name",
                     type: "text",
-                    label: {
-                        cs: "Název technologie",
-                        en: "Technology name",
-                    },
+                    label: adminText(
+                        "csf:blocks:technologySpotlight:logos:name:label",
+                    ),
                     required: true,
                 },
             ],
-            label: {
-                cs: "Technologie",
-                en: "Technologies",
-            },
+            label: adminText("csf:blocks:technologySpotlight:logos:label"),
             maxRows: 4,
             minRows: 1,
             required: true,
@@ -84,21 +79,14 @@ export const TechnologySpotlight: Block = {
         {
             name: "supportingMedia",
             type: "upload",
-            label: {
-                cs: "Doplňkové médium",
-                en: "Supporting media",
-            },
+            label: adminText(
+                "csf:blocks:technologySpotlight:supportingMedia:label",
+            ),
             relationTo: "media",
         },
     ],
     labels: {
-        plural: {
-            cs: "Technologické akcenty",
-            en: "Technology spotlights",
-        },
-        singular: {
-            cs: "Technologický akcent",
-            en: "Technology spotlight",
-        },
+        plural: adminText("csf:blocks:technologySpotlight:plural"),
+        singular: adminText("csf:blocks:technologySpotlight:singular"),
     },
 };

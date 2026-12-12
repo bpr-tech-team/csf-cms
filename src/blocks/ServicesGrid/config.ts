@@ -4,6 +4,7 @@ import type { Block } from "payload";
 
 import { homepageSectionIntro } from "@/fields/homepageSection";
 import { link } from "@/fields/link";
+import { adminFallbackText, adminText } from "@/i18n/admin";
 
 export const ServicesGrid: Block = {
     slug: "servicesGrid",
@@ -11,7 +12,7 @@ export const ServicesGrid: Block = {
         images: {
             thumbnail: {
                 url: "/block-previews/homepage.services.webp",
-                alt: "Mřížka služeb",
+                alt: adminFallbackText("csf:blocks:servicesGrid:thumbnailAlt"),
             },
         },
     },
@@ -23,8 +24,8 @@ export const ServicesGrid: Block = {
             name: "items",
             type: "array",
             labels: {
-                singular: { cs: "Služba", en: "Service" },
-                plural: { cs: "Služby", en: "Services" },
+                singular: adminText("csf:blocks:servicesGrid:items:singular"),
+                plural: adminText("csf:blocks:servicesGrid:items:plural"),
             },
             admin: {
                 initCollapsed: true,
@@ -34,40 +35,29 @@ export const ServicesGrid: Block = {
                 {
                     name: "title",
                     type: "text",
-                    label: {
-                        cs: "Název",
-                        en: "Title",
-                    },
+                    label: adminText(
+                        "csf:blocks:servicesGrid:items:title:label",
+                    ),
                     required: true,
                 },
                 {
                     name: "description",
                     type: "textarea",
-                    label: {
-                        cs: "Popis",
-                        en: "Description",
-                    },
+                    label: adminText(
+                        "csf:blocks:servicesGrid:items:descriptionField:label",
+                    ),
                     required: true,
                 },
                 link({ appearances: false, disableLabel: true }),
             ],
-            label: {
-                cs: "Služby",
-                en: "Services",
-            },
+            label: adminText("csf:blocks:servicesGrid:items:label"),
             maxRows: 6,
             minRows: 1,
             required: true,
         },
     ],
     labels: {
-        plural: {
-            cs: "Mřížky služeb",
-            en: "Service grids",
-        },
-        singular: {
-            cs: "Mřížka služeb",
-            en: "Services grid",
-        },
+        plural: adminText("csf:blocks:servicesGrid:plural"),
+        singular: adminText("csf:blocks:servicesGrid:singular"),
     },
 };

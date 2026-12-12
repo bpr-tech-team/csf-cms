@@ -7,6 +7,7 @@ import type { FlexibleContentBlock } from "@/payload-types";
 import { FlexibleGallery } from "@/blocks/Gallery/config";
 import { contentIcon } from "@/fields/contentIcon";
 import { defaultContentHeadingIcon } from "@/utilities/contentIcon";
+import { adminFallbackText, adminText, translateCsf } from "@/i18n/admin";
 
 const Heading: Block = {
     slug: "flexHeading",
@@ -14,21 +15,21 @@ const Heading: Block = {
         images: {
             thumbnail: {
                 url: "/block-previews/flex-heading.webp",
-                alt: "Nadpis H3",
+                alt: adminFallbackText("csf:blocks:flexHeading:thumbnailAlt"),
             },
         },
     },
     dbName: "flex_heading",
     interfaceName: "FlexibleHeadingElement",
     labels: {
-        singular: { cs: "Nadpis H3", en: "Heading H3" },
-        plural: { cs: "Nadpisy H3", en: "Headings H3" },
+        singular: adminText("csf:blocks:flexHeading:singular"),
+        plural: adminText("csf:blocks:flexHeading:plural"),
     },
     fields: [
         {
             name: "heading",
             type: "textarea",
-            label: { cs: "Nadpis", en: "Heading" },
+            label: adminText("csf:blocks:flexHeading:heading:label"),
             required: true,
         },
         contentIcon({
@@ -44,21 +45,21 @@ const Text: Block = {
         images: {
             thumbnail: {
                 url: "/block-previews/flex-text.webp",
-                alt: "Text",
+                alt: adminFallbackText("csf:blocks:flexText:thumbnailAlt"),
             },
         },
     },
     dbName: "flex_text",
     interfaceName: "FlexibleTextElement",
     labels: {
-        singular: { cs: "Text", en: "Text" },
-        plural: { cs: "Texty", en: "Texts" },
+        singular: adminText("csf:blocks:flexText:singular"),
+        plural: adminText("csf:blocks:flexText:plural"),
     },
     fields: [
         {
             name: "richText",
             type: "richText",
-            label: { cs: "Text", en: "Text" },
+            label: adminText("csf:blocks:flexText:richText:label"),
             required: true,
         },
     ],
@@ -70,15 +71,15 @@ const Button: Block = {
         images: {
             thumbnail: {
                 url: "/block-previews/flex-button.webp",
-                alt: "Tlačítko",
+                alt: adminFallbackText("csf:blocks:flexButton:thumbnailAlt"),
             },
         },
     },
     dbName: "flex_button",
     interfaceName: "FlexibleButtonElement",
     labels: {
-        singular: { cs: "Tlačítko", en: "Button" },
-        plural: { cs: "Tlačítka", en: "Buttons" },
+        singular: adminText("csf:blocks:flexButton:singular"),
+        plural: adminText("csf:blocks:flexButton:plural"),
     },
     fields: [link({ appearances: ["default", "outline"] })],
 };
@@ -89,15 +90,15 @@ const Media: Block = {
         images: {
             thumbnail: {
                 url: "/block-previews/flex-media.webp",
-                alt: "Obrázek nebo video",
+                alt: adminFallbackText("csf:blocks:flexMedia:thumbnailAlt"),
             },
         },
     },
     dbName: "flex_media",
     interfaceName: "FlexibleMediaElement",
     labels: {
-        singular: { cs: "Obrázek nebo video", en: "Image or video" },
-        plural: { cs: "Obrázky a videa", en: "Images and videos" },
+        singular: adminText("csf:blocks:flexMedia:singular"),
+        plural: adminText("csf:blocks:flexMedia:plural"),
     },
     fields: [
         {
@@ -110,19 +111,39 @@ const Media: Block = {
                     { mimeType: { contains: "video/" } },
                 ],
             },
-            label: { cs: "Médium", en: "Media" },
+            label: adminText("csf:blocks:flexMedia:media:label"),
             required: true,
         },
         {
             name: "aspectRatio",
             type: "select",
             defaultValue: "original",
-            label: { cs: "Poměr stran", en: "Aspect ratio" },
+            label: adminText("csf:blocks:flexMedia:aspectRatio:label"),
             options: [
-                { label: { cs: "Původní", en: "Original" }, value: "original" },
-                { label: "1:1", value: "square" },
-                { label: "4:3", value: "landscape" },
-                { label: "16:9", value: "wide" },
+                {
+                    label: adminText(
+                        "csf:blocks:flexMedia:aspectRatio:options:original",
+                    ),
+                    value: "original",
+                },
+                {
+                    label: adminText(
+                        "csf:blocks:flexMedia:aspectRatio:options:square",
+                    ),
+                    value: "square",
+                },
+                {
+                    label: adminText(
+                        "csf:blocks:flexMedia:aspectRatio:options:landscape",
+                    ),
+                    value: "landscape",
+                },
+                {
+                    label: adminText(
+                        "csf:blocks:flexMedia:aspectRatio:options:wide",
+                    ),
+                    value: "wide",
+                },
             ],
             required: true,
         },
@@ -130,24 +151,20 @@ const Media: Block = {
             name: "fit",
             type: "select",
             defaultValue: "cover",
-            label: { cs: "Zobrazení média", en: "Media fit" },
+            label: adminText("csf:blocks:flexMedia:fit:label"),
             admin: {
                 condition: (_, siblingData) =>
                     siblingData?.aspectRatio !== "original",
             },
             options: [
                 {
-                    label: {
-                        cs: "Vyplnit s ořezem (cover)",
-                        en: "Fill and crop (cover)",
-                    },
+                    label: adminText("csf:blocks:flexMedia:fit:options:cover"),
                     value: "cover",
                 },
                 {
-                    label: {
-                        cs: "Zobrazit celé (contain)",
-                        en: "Show entire media (contain)",
-                    },
+                    label: adminText(
+                        "csf:blocks:flexMedia:fit:options:contain",
+                    ),
                     value: "contain",
                 },
             ],
@@ -156,43 +173,64 @@ const Media: Block = {
             name: "position",
             type: "select",
             defaultValue: "center",
-            label: { cs: "Pozice média", en: "Media position" },
+            label: adminText("csf:blocks:flexMedia:position:label"),
             admin: {
                 condition: (_, siblingData) =>
                     siblingData?.aspectRatio !== "original",
             },
             options: [
                 {
-                    label: { cs: "Vlevo nahoře", en: "Top left" },
+                    label: adminText(
+                        "csf:blocks:flexMedia:position:options:topLeft",
+                    ),
                     value: "topLeft",
                 },
                 {
-                    label: { cs: "Nahoře uprostřed", en: "Top center" },
+                    label: adminText(
+                        "csf:blocks:flexMedia:position:options:top",
+                    ),
                     value: "top",
                 },
                 {
-                    label: { cs: "Vpravo nahoře", en: "Top right" },
+                    label: adminText(
+                        "csf:blocks:flexMedia:position:options:topRight",
+                    ),
                     value: "topRight",
                 },
                 {
-                    label: { cs: "Vlevo uprostřed", en: "Center left" },
+                    label: adminText(
+                        "csf:blocks:flexMedia:position:options:left",
+                    ),
                     value: "left",
                 },
-                { label: { cs: "Uprostřed", en: "Center" }, value: "center" },
                 {
-                    label: { cs: "Vpravo uprostřed", en: "Center right" },
+                    label: adminText(
+                        "csf:blocks:flexMedia:position:options:center",
+                    ),
+                    value: "center",
+                },
+                {
+                    label: adminText(
+                        "csf:blocks:flexMedia:position:options:right",
+                    ),
                     value: "right",
                 },
                 {
-                    label: { cs: "Vlevo dole", en: "Bottom left" },
+                    label: adminText(
+                        "csf:blocks:flexMedia:position:options:bottomLeft",
+                    ),
                     value: "bottomLeft",
                 },
                 {
-                    label: { cs: "Dole uprostřed", en: "Bottom center" },
+                    label: adminText(
+                        "csf:blocks:flexMedia:position:options:bottom",
+                    ),
                     value: "bottom",
                 },
                 {
-                    label: { cs: "Vpravo dole", en: "Bottom right" },
+                    label: adminText(
+                        "csf:blocks:flexMedia:position:options:bottomRight",
+                    ),
                     value: "bottomRight",
                 },
             ],
@@ -206,28 +244,25 @@ const HTML: Block = {
         images: {
             thumbnail: {
                 url: "/block-previews/flex-html.webp",
-                alt: "HTML / iframe",
+                alt: adminFallbackText("csf:blocks:flexHtml:thumbnailAlt"),
             },
         },
     },
     dbName: "flex_html",
     interfaceName: "FlexibleHtmlElement",
     labels: {
-        singular: { cs: "HTML / iframe", en: "HTML / iframe" },
-        plural: { cs: "HTML / iframe", en: "HTML / iframe" },
+        singular: adminText("csf:blocks:flexHtml:singular"),
+        plural: adminText("csf:blocks:flexHtml:plural"),
     },
     fields: [
         {
             name: "html",
             type: "code",
-            label: "HTML",
+            label: adminText("csf:blocks:flexHtml:html:label"),
             required: true,
             admin: {
                 language: "html",
-                description: {
-                    cs: "HTML a vložené iframe. Skripty a atributy událostí se nezobrazují.",
-                    en: "HTML and embedded iframes. Scripts and event handler attributes are removed.",
-                },
+                description: adminText("csf:blocks:flexHtml:html:description"),
             },
         },
     ],
@@ -239,25 +274,24 @@ export const FlexibleContent: Block = {
         images: {
             thumbnail: {
                 url: "/block-previews/flexible-content.webp",
-                alt: "Flexibilní obsah",
+                alt: adminFallbackText(
+                    "csf:blocks:flexibleContent:thumbnailAlt",
+                ),
             },
         },
     },
     dbName: "flex",
     interfaceName: "FlexibleContentBlock",
     labels: {
-        singular: { cs: "Flexibilní obsah", en: "Flexible content" },
-        plural: {
-            cs: "Flexibilní obsahové bloky",
-            en: "Flexible content blocks",
-        },
+        singular: adminText("csf:blocks:flexibleContent:singular"),
+        plural: adminText("csf:blocks:flexibleContent:plural"),
     },
     fields: [
         blockSpacingFields(),
         {
             name: "anchorId",
             type: "text",
-            label: { cs: "ID kotvy", en: "Anchor ID" },
+            label: adminText("csf:blocks:flexibleContent:anchorId:label"),
         },
         {
             name: "theme",
@@ -265,26 +299,38 @@ export const FlexibleContent: Block = {
             defaultValue: "light",
             required: true,
             admin: { layout: "horizontal" },
-            label: { cs: "Barevné téma", en: "Color theme" },
+            label: adminText("csf:blocks:flexibleContent:theme:label"),
             options: [
-                { label: { cs: "Světlé", en: "Light" }, value: "light" },
-                { label: { cs: "Tmavé", en: "Dark" }, value: "dark" },
+                {
+                    label: adminText(
+                        "csf:blocks:flexibleContent:theme:options:light",
+                    ),
+                    value: "light",
+                },
+                {
+                    label: adminText(
+                        "csf:blocks:flexibleContent:theme:options:dark",
+                    ),
+                    value: "dark",
+                },
             ],
         },
         {
             name: "heading",
             type: "textarea",
-            label: { cs: "Nadpis H2", en: "Heading H2" },
+            label: adminText("csf:blocks:flexibleContent:heading:label"),
         },
         {
             name: "intro",
             type: "richText",
-            label: { cs: "Úvodní text", en: "Introductory text" },
+            label: adminText("csf:blocks:flexibleContent:intro:label"),
         },
         sectionDividerField("none"),
         {
             type: "collapsible",
-            label: { cs: "Mobilní zobrazení", en: "Mobile layout" },
+            label: adminText(
+                "csf:blocks:flexibleContent:sections:mobileLayout",
+            ),
             admin: {
                 initCollapsed: true,
                 condition: (_, siblingData) =>
@@ -295,27 +341,26 @@ export const FlexibleContent: Block = {
                     name: "mobileColumnOrder",
                     type: "radio",
                     defaultValue: "default",
-                    label: {
-                        cs: "Pořadí sloupců na mobilu",
-                        en: "Mobile column order",
-                    },
+                    label: adminText(
+                        "csf:blocks:flexibleContent:mobileColumnOrder:label",
+                    ),
                     admin: {
                         layout: "horizontal",
-                        description: {
-                            cs: "Platí při šířce menší než 1024 px. Přesouvá celé sloupce, pořadí prvků uvnitř zůstává stejné.",
-                            en: "Applies below 1024 px. Moves entire columns and preserves the order of elements within each column.",
-                        },
+                        description: adminText(
+                            "csf:blocks:flexibleContent:mobileColumnOrder:description",
+                        ),
                     },
                     options: [
                         {
-                            label: {
-                                cs: "Stejné jako na desktopu",
-                                en: "Same as desktop",
-                            },
+                            label: adminText(
+                                "csf:blocks:flexibleContent:mobileColumnOrder:options:default",
+                            ),
                             value: "default",
                         },
                         {
-                            label: { cs: "Obrácené", en: "Reversed" },
+                            label: adminText(
+                                "csf:blocks:flexibleContent:mobileColumnOrder:options:reverse",
+                            ),
                             value: "reverse",
                         },
                     ],
@@ -328,7 +373,7 @@ export const FlexibleContent: Block = {
             type: "array",
             minRows: 0,
             maxRows: 2,
-            validate: (value, { siblingData }) => {
+            validate: (value, { req, siblingData }) => {
                 const content = siblingData as Partial<FlexibleContentBlock>;
                 return (
                     Boolean(
@@ -336,19 +381,23 @@ export const FlexibleContent: Block = {
                         content?.heading?.trim() ||
                         content?.intro,
                     ) ||
-                    "Vyplňte nadpis, úvodní text nebo alespoň jeden sloupec."
+                    translateCsf(
+                        req.t,
+                        "csf:blocks:flexibleContent:columns:required",
+                    )
                 );
             },
-            label: { cs: "Sloupce", en: "Columns" },
+            label: adminText("csf:blocks:flexibleContent:columns:label"),
             labels: {
-                singular: { cs: "Sloupec", en: "Column" },
-                plural: { cs: "Sloupce", en: "Columns" },
+                singular: adminText(
+                    "csf:blocks:flexibleContent:columns:singular",
+                ),
+                plural: adminText("csf:blocks:flexibleContent:columns:plural"),
             },
             admin: {
-                description: {
-                    cs: "Jeden sloupec na celou šířku, nebo dva stejně široké. Na mobilu se zobrazují pod sebou.",
-                    en: "One full-width column or two equal columns. Columns stack on mobile.",
-                },
+                description: adminText(
+                    "csf:blocks:flexibleContent:columns:description",
+                ),
             },
             fields: [
                 {
@@ -358,21 +407,26 @@ export const FlexibleContent: Block = {
                             name: "horizontalAlign",
                             type: "select",
                             defaultValue: "left",
-                            label: {
-                                cs: "Vodorovné zarovnání",
-                                en: "Horizontal alignment",
-                            },
+                            label: adminText(
+                                "csf:blocks:flexibleContent:columns:horizontalAlign:label",
+                            ),
                             options: [
                                 {
-                                    label: { cs: "Vlevo", en: "Left" },
+                                    label: adminText(
+                                        "csf:blocks:flexibleContent:columns:horizontalAlign:options:left",
+                                    ),
                                     value: "left",
                                 },
                                 {
-                                    label: { cs: "Na střed", en: "Center" },
+                                    label: adminText(
+                                        "csf:blocks:flexibleContent:columns:horizontalAlign:options:center",
+                                    ),
                                     value: "center",
                                 },
                                 {
-                                    label: { cs: "Vpravo", en: "Right" },
+                                    label: adminText(
+                                        "csf:blocks:flexibleContent:columns:horizontalAlign:options:right",
+                                    ),
                                     value: "right",
                                 },
                             ],
@@ -382,21 +436,26 @@ export const FlexibleContent: Block = {
                             name: "verticalAlign",
                             type: "select",
                             defaultValue: "top",
-                            label: {
-                                cs: "Svislé zarovnání",
-                                en: "Vertical alignment",
-                            },
+                            label: adminText(
+                                "csf:blocks:flexibleContent:columns:verticalAlign:label",
+                            ),
                             options: [
                                 {
-                                    label: { cs: "Nahoru", en: "Top" },
+                                    label: adminText(
+                                        "csf:blocks:flexibleContent:columns:verticalAlign:options:top",
+                                    ),
                                     value: "top",
                                 },
                                 {
-                                    label: { cs: "Na střed", en: "Center" },
+                                    label: adminText(
+                                        "csf:blocks:flexibleContent:columns:verticalAlign:options:center",
+                                    ),
                                     value: "center",
                                 },
                                 {
-                                    label: { cs: "Dolů", en: "Bottom" },
+                                    label: adminText(
+                                        "csf:blocks:flexibleContent:columns:verticalAlign:options:bottom",
+                                    ),
                                     value: "bottom",
                                 },
                             ],
@@ -408,31 +467,37 @@ export const FlexibleContent: Block = {
                     name: "mobileHorizontalAlign",
                     type: "select",
                     defaultValue: "inherit",
-                    label: {
-                        cs: "Vodorovné zarovnání na mobilu",
-                        en: "Mobile horizontal alignment",
-                    },
+                    label: adminText(
+                        "csf:blocks:flexibleContent:columns:mobileHorizontalAlign:label",
+                    ),
                     admin: {
-                        description: {
-                            cs: "Platí pro celý sloupec při šířce menší než 1024 px.",
-                            en: "Applies to the entire column below 1024 px.",
-                        },
+                        description: adminText(
+                            "csf:blocks:flexibleContent:columns:mobileHorizontalAlign:description",
+                        ),
                     },
                     options: [
                         {
-                            label: {
-                                cs: "Stejné jako na desktopu",
-                                en: "Same as desktop",
-                            },
+                            label: adminText(
+                                "csf:blocks:flexibleContent:columns:mobileHorizontalAlign:options:inherit",
+                            ),
                             value: "inherit",
                         },
-                        { label: { cs: "Vlevo", en: "Left" }, value: "left" },
                         {
-                            label: { cs: "Na střed", en: "Center" },
+                            label: adminText(
+                                "csf:blocks:flexibleContent:columns:mobileHorizontalAlign:options:left",
+                            ),
+                            value: "left",
+                        },
+                        {
+                            label: adminText(
+                                "csf:blocks:flexibleContent:columns:mobileHorizontalAlign:options:center",
+                            ),
                             value: "center",
                         },
                         {
-                            label: { cs: "Vpravo", en: "Right" },
+                            label: adminText(
+                                "csf:blocks:flexibleContent:columns:mobileHorizontalAlign:options:right",
+                            ),
                             value: "right",
                         },
                     ],
@@ -441,8 +506,12 @@ export const FlexibleContent: Block = {
                     name: "elements",
                     type: "blocks",
                     labels: {
-                        singular: { cs: "Prvek", en: "Element" },
-                        plural: { cs: "Prvky", en: "Elements" },
+                        singular: adminText(
+                            "csf:blocks:flexibleContent:columns:elements:singular",
+                        ),
+                        plural: adminText(
+                            "csf:blocks:flexibleContent:columns:elements:plural",
+                        ),
                     },
                     blocks: [
                         Heading,
@@ -454,7 +523,9 @@ export const FlexibleContent: Block = {
                     ],
                     minRows: 1,
                     required: true,
-                    label: { cs: "Prvky sloupce", en: "Column elements" },
+                    label: adminText(
+                        "csf:blocks:flexibleContent:columns:elements:label",
+                    ),
                     admin: { initCollapsed: true },
                 },
             ],
