@@ -22,13 +22,19 @@ vi.mock("next/cache", () => ({
 
 import { footerPart } from "@/collections/Footers/part";
 import { headerPart } from "@/collections/Headers/part";
-import { revalidateSiteSettings } from "@/globals/SiteSettings/hooks/revalidateSiteSettings";
+import { siteSettingsGlobal } from "@/globals/SiteSettings/cache";
 import { revalidateMedia } from "@/hooks/revalidateMedia";
 import {
     revalidateNavigation,
     revalidateNavigationAfterDelete,
 } from "@/hooks/revalidateNavigation";
-import { defineLayoutPart } from "./defineLayoutPart";
+import {
+    defineLayoutPart,
+    type PageField,
+    type SystemSettingField,
+} from "./defineLayoutPart";
+
+const revalidateSiteSettings = siteSettingsGlobal.revalidateAfterChange;
 
 type ChangeArgs = Parameters<typeof headerPart.revalidateAfterChange>[0];
 type DeleteArgs = Parameters<typeof headerPart.revalidateAfterDelete>[0];
@@ -93,13 +99,14 @@ describe("layout part definition", () => {
         });
     });
 
-    it("caches per record, locale and version under both tags", async () => {
+    it("caches per deployment, record and locale under both tags", async () => {
         mocks.findByID.mockResolvedValue(footer);
 
         await footerPart.getCached(5, "cs");
 
+        // Outside Vercel the deployment namespace is `local`.
         expect(mocks.unstableCache).toHaveBeenCalledWith(
-            ["public-footer", "5", "cs", "v1"],
+            ["local", "public-footer", "5", "cs"],
             { tags: ["footers", "footer_5"] },
         );
     });
@@ -110,19 +117,25 @@ describe("layout part definition", () => {
         await expect(headerPart.getCached(9, "cs")).resolves.toBeNull();
     });
 
-    it("puts the cache version into the cache key", async () => {
-        const part = defineLayoutPart({
-            slug: "headers",
-            pageField: "header",
-            systemSettingField: "systemHeader",
-            cacheVersion: "v7",
-        });
+    it("accepts only fields that select records of the part's collection", () => {
+        const fields: [PageField<"headers">, SystemSettingField<"footers">] = [
+            "header",
+            "systemFooter",
+        ];
+        // @ts-expect-error a footer field cannot select headers
+        const otherPart: PageField<"headers"> = "footer";
+        // @ts-expect-error a text field selects no record
+        const notRelationship: PageField<"headers"> = "title";
+        const mismatched = () =>
+            defineLayoutPart({
+                slug: "headers",
+                pageField: "header",
+                // @ts-expect-error the Site settings field selects footers
+                systemSettingField: "systemFooter",
+            });
 
-        await part.getCached(1, "cs");
-
-        expect(mocks.unstableCache).toHaveBeenCalledWith(
-            ["public-header", "1", "cs", "v7"],
-            { tags: ["headers", "header_1"] },
+        expect([fields, otherPart, notRelationship, mismatched]).toHaveLength(
+            4,
         );
     });
 });

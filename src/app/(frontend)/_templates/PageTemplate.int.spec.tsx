@@ -52,8 +52,8 @@ vi.mock("@/collections/Headers/Component.client", () => ({
         </header>
     ),
 }));
-vi.mock("@/utilities/getGlobals", () => ({
-    getCachedGlobal: () => async () => contacts,
+vi.mock("@/globals/ContactDetails/cache", () => ({
+    contactDetailsGlobal: { getCached: async () => contacts },
 }));
 
 import { PageTemplate } from "./PageTemplate";

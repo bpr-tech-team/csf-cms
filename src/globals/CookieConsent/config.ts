@@ -8,8 +8,8 @@ import {
 } from "@/cookie-consent/content";
 import { COOKIE_SETTINGS_HASH } from "@/cookie-consent/settingsLink";
 import { defaultLocale, isLocale } from "@/i18n/config";
-import { revalidateCookieConsent } from "./hooks/revalidateCookieConsent";
 import { adminStaticText, adminText } from "@/i18n/admin";
+import { cookieConsentGlobal } from "./cache";
 
 const contentLocale = (locale?: string) =>
     isLocale(locale) ? locale : defaultLocale;
@@ -177,5 +177,5 @@ export const CookieConsent: GlobalConfig = {
             ],
         },
     ],
-    hooks: { afterChange: [revalidateCookieConsent] },
+    hooks: { afterChange: [cookieConsentGlobal.revalidateAfterChange] },
 };

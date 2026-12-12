@@ -4,14 +4,14 @@ import { Footer } from "@/collections/Footers/Component";
 import { footerPart } from "@/collections/Footers/part";
 import { HeaderClient } from "@/collections/Headers/Component.client";
 import { headerPart } from "@/collections/Headers/part";
-import { getCachedSiteSettings } from "@/globals/SiteSettings/getCachedSiteSettings";
-import { defaultLocale, type AppLocale } from "@/i18n/config";
+import { contactDetailsGlobal } from "@/globals/ContactDetails/cache";
+import { siteSettingsGlobal } from "@/globals/SiteSettings/cache";
+import type { AppLocale } from "@/i18n/config";
 import type {
     LayoutPart,
     LayoutPartReference,
     LayoutPartSlug,
 } from "@/layoutParts/defineLayoutPart";
-import { getCachedGlobal } from "@/utilities/getGlobals";
 
 // Heroes pull up under the header and anchors offset by its height; without a
 // header both must start at the top. `contents` keeps the wrapper out of layout.
@@ -52,7 +52,7 @@ const loadPart = <TSlug extends LayoutPartSlug>(
 export async function PageFrame(props: PageFrameProps) {
     const { children, locale } = props;
     const references = props.system
-        ? await getCachedSiteSettings().then((settings) => ({
+        ? await siteSettingsGlobal.getCached().then((settings) => ({
               header: settings[headerPart.systemSettingField],
               footer: settings[footerPart.systemSettingField],
           }))
@@ -64,13 +64,7 @@ export async function PageFrame(props: PageFrameProps) {
         footerLoad,
         // Same cache entry as the layout's structured data; only a footer
         // shows the contacts.
-        footerLoad &&
-            getCachedGlobal(
-                "contact-details",
-                1,
-                defaultLocale,
-                "head-office-v1",
-            )(),
+        footerLoad && contactDetailsGlobal.getCached(),
     ]);
 
     const content = (

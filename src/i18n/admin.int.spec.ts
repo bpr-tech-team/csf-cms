@@ -5,6 +5,7 @@ import {
     adminStaticText,
     adminText,
     adminTranslations,
+    globalsNavGroup,
 } from "./admin";
 
 type Texts = { [key: string]: string | Texts };
@@ -58,5 +59,13 @@ describe("csf admin texts", () => {
             en: "Link",
         });
         expect(adminFallbackText("csf:livePreview:desktop")).toBe("Počítač");
+    });
+});
+
+describe("globals nav group", () => {
+    it("is the label Payload renders for the globals' section in every language", () => {
+        // Collections in `admin.group` share the section only on an exact match.
+        expect(adminTranslations.cs.general.globals).toBe(globalsNavGroup.cs);
+        expect(adminTranslations.en.general.globals).toBe(globalsNavGroup.en);
     });
 });

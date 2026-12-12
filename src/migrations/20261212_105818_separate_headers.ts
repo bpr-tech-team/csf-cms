@@ -6,6 +6,7 @@ import {
     type Column,
     type FamilyTable,
 } from "./lib/copyTableFamily";
+import { deleteCollectionLocksSQL } from "./lib/documentLocks";
 
 // Hand-edited: the generated SQL dropped the Header global with its content.
 // The global becomes the first record ("Hlavní") of the headers collection.
@@ -398,9 +399,11 @@ export async function down({ db }: MigrateDownArgs): Promise<void> {
   );
   `);
 
-    // A global holds one header: keep the system pages header, else the first.
+    // Locks go first; a global holds one header: keep the system pages header,
+    // else the first.
     await db.execute(
         sql.raw(`
+${deleteCollectionLocksSQL("headers")}
   DELETE FROM "headers" WHERE "id" <> COALESCE(
     (SELECT "system_header_id" FROM "site_settings" ORDER BY "id" LIMIT 1),
     (SELECT MIN("id") FROM "headers")
@@ -411,9 +414,6 @@ ${copyTableFamilySQL(
     "header",
 )}
 ${resetSequencesSQL("header", serialTables)}
-  DELETE FROM "payload_locked_documents" WHERE "id" IN (
-    SELECT "parent_id" FROM "payload_locked_documents_rels" WHERE "headers_id" IS NOT NULL
-  );
   `),
     );
 

@@ -3,6 +3,7 @@ import { revalidatePath, revalidateTag } from "next/cache";
 
 import { footerPart } from "@/collections/Footers/part";
 import { headerPart } from "@/collections/Headers/part";
+import { contactDetailsGlobal } from "@/globals/ContactDetails/cache";
 import { BRANCHES_CACHE_TAG } from "@/utilities/branchData";
 import { POST_CARDS_CACHE_TAG } from "@/utilities/postsGrid";
 
@@ -24,7 +25,7 @@ export const revalidateMedia: CollectionAfterOperationHook<"media"> = ({
     for (const tag of [
         headerPart.collectionTag,
         footerPart.collectionTag,
-        "global_contact-details",
+        contactDetailsGlobal.tag,
         BRANCHES_CACHE_TAG,
         POST_CARDS_CACHE_TAG,
     ]) {

@@ -413,6 +413,11 @@ export const adminTranslations = {
         csf: csfAdminCs,
     },
     en: {
+        general: {
+            // Payload's default is also "Globals"; set it explicitly so the
+            // header/footer collections stay in the globals' section.
+            globals: globalsNavGroup.en,
+        },
         csf: csfAdminEn,
     },
 };

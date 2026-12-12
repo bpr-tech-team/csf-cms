@@ -1,9 +1,9 @@
 import { getServerSideSitemap } from "next-sitemap";
-import { unstable_cache } from "next/cache";
 
 import { getSitemapEntries } from "@/seo/getSitemapEntries";
+import { cacheData } from "@/utilities/dataCache";
 
-const getPostsSitemap = unstable_cache(
+const getPostsSitemap = cacheData(
     () => getSitemapEntries("posts"),
     ["posts-sitemap"],
     {

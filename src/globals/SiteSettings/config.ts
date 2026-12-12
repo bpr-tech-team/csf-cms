@@ -5,7 +5,7 @@ import { footerPart } from "@/collections/Footers/part";
 import { headerPart } from "@/collections/Headers/part";
 import { adminText } from "@/i18n/admin";
 import { layoutPartField } from "@/layoutParts/layoutPartField";
-import { revalidateSiteSettings } from "./hooks/revalidateSiteSettings";
+import { siteSettingsGlobal } from "./cache";
 
 export const SiteSettings: GlobalConfig = {
     slug: "site-settings",
@@ -25,6 +25,6 @@ export const SiteSettings: GlobalConfig = {
         }),
     ],
     hooks: {
-        afterChange: [revalidateSiteSettings],
+        afterChange: [siteSettingsGlobal.revalidateAfterChange],
     },
 };

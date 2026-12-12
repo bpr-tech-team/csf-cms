@@ -10,7 +10,8 @@ import {
 const mocks = vi.hoisted(() => ({
     getCachedFooter: vi.fn(),
     getCachedHeader: vi.fn(),
-    getCachedGlobal: vi.fn(),
+    getContactDetails: vi.fn(),
+    getSiteSettings: vi.fn(),
     settings: {
         systemFooter: null as number | null,
         systemHeader: null as number | null,
@@ -40,14 +41,26 @@ vi.mock("@/collections/Headers/Component.client", () => ({
         </header>
     ),
 }));
-vi.mock("@/utilities/getGlobals", () => ({
-    getCachedGlobal:
-        (slug: string, ...args: unknown[]) =>
-        async () => {
-            mocks.getCachedGlobal(slug, ...args);
-            return slug === "site-settings" ? mocks.settings : contacts;
+vi.mock("@/globals/ContactDetails/cache", async (importOriginal) => {
+    const { contactDetailsGlobal } =
+        await importOriginal<typeof import("@/globals/ContactDetails/cache")>();
+    return {
+        contactDetailsGlobal: {
+            ...contactDetailsGlobal,
+            getCached: mocks.getContactDetails,
         },
-}));
+    };
+});
+vi.mock("@/globals/SiteSettings/cache", async (importOriginal) => {
+    const { siteSettingsGlobal } =
+        await importOriginal<typeof import("@/globals/SiteSettings/cache")>();
+    return {
+        siteSettingsGlobal: {
+            ...siteSettingsGlobal,
+            getCached: mocks.getSiteSettings,
+        },
+    };
+});
 
 import { PageFrame } from ".";
 
@@ -96,6 +109,8 @@ const follows = (first: Node, second: Node) =>
     );
 
 beforeEach(() => {
+    mocks.getContactDetails.mockResolvedValue(contacts);
+    mocks.getSiteSettings.mockImplementation(async () => mocks.settings);
     mocks.getCachedFooter.mockResolvedValue(footer);
     mocks.getCachedHeader.mockResolvedValue(header);
     mocks.settings.systemFooter = null;
@@ -163,7 +178,7 @@ describe("PageFrame with parts selected on the page", () => {
         expect(screen.getByRole("main")).toBeTruthy();
         expect(screen.queryByRole("contentinfo")).toBeNull();
         expect(mocks.getCachedFooter).not.toHaveBeenCalled();
-        expect(mocks.getCachedGlobal).not.toHaveBeenCalled();
+        expect(mocks.getContactDetails).not.toHaveBeenCalled();
         expect(zeroHeaderHeightWrapper()).toBeUndefined();
     });
 
@@ -228,12 +243,8 @@ describe("PageFrame with parts selected on the page", () => {
             }),
         );
 
-        expect(mocks.getCachedGlobal).toHaveBeenCalledWith(
-            "contact-details",
-            1,
-            "cs",
-            "head-office-v1",
-        );
+        // Without a locale: the layout reads the same default-locale entry.
+        expect(mocks.getContactDetails).toHaveBeenCalledWith();
     });
 });
 
@@ -258,12 +269,7 @@ describe("PageFrame for system routes", () => {
             PageFrame({ children: content, locale: "cs", system: true }),
         );
 
-        expect(mocks.getCachedGlobal).toHaveBeenCalledWith(
-            "site-settings",
-            0,
-            "cs",
-            "v2",
-        );
+        expect(mocks.getSiteSettings).toHaveBeenCalledWith();
         expect(mocks.getCachedHeader).not.toHaveBeenCalled();
         expect(mocks.getCachedFooter).not.toHaveBeenCalled();
         expect(screen.queryByRole("banner")).toBeNull();

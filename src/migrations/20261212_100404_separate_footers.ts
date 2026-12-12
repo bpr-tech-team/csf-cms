@@ -5,6 +5,7 @@ import {
     resetSequencesSQL,
     type FamilyTable,
 } from "./lib/copyTableFamily";
+import { deleteCollectionLocksSQL } from "./lib/documentLocks";
 
 // Hand-edited: the generated SQL dropped the Footer global with its content.
 // The global becomes the first record ("Hlavní") of the footers collection.
@@ -549,10 +550,11 @@ export async function down({ db }: MigrateDownArgs): Promise<void> {
   );
   `);
 
-    // A global holds one footer: keep the system pages footer, else the first.
-    // Legacy fields dropped by up() cannot be restored.
+    // Locks go first; a global holds one footer: keep the system pages footer,
+    // else the first. Legacy fields dropped by up() cannot be restored.
     await db.execute(
         sql.raw(`
+${deleteCollectionLocksSQL("footers")}
   DELETE FROM "footers" WHERE "id" <> COALESCE(
     (SELECT "system_footer_id" FROM "site_settings" ORDER BY "id" LIMIT 1),
     (SELECT MIN("id") FROM "footers")

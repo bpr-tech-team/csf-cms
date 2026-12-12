@@ -170,15 +170,19 @@ page's header revalidates that page only; changing Site settings expires
 `global_site-settings`. URL changes of linked pages and media edits expire the
 shared `headers` tag.
 
-System routes read Site settings through `getCachedSiteSettings`, whose cache
-key is versioned: bump `SITE_SETTINGS_CACHE_VERSION` when adding a field, or
-entries cached before the deployment keep lacking it.
+System routes read Site settings through `siteSettingsGlobal.getCached`
+(`src/globals/SiteSettings/cache.ts`, built by `defineCachedGlobal`), which
+shares its tag with the global's revalidation hook. Every data cache key goes
+through `cacheData` (`src/utilities/dataCache.ts`) and is scoped to the Vercel
+deployment, so a release never reads entries of an older shape and no cache
+versions need bumping; ESLint rejects direct `unstable_cache` imports.
 
 The `20261212_105818_separate_headers` migration moved the former Header global
 into the record "Hlavní" with its content, relationship paths and IDs, and
 assigned it to all pages, their versions and Site settings. Its `down` restores
-the global from the system pages header (or the first one). The shared SQL
-helpers for such moves live in `src/migrations/lib/copyTableFamily.ts`.
+the global from the system pages header (or the first one), deleting edit
+locks on headers first. The shared SQL helpers for such moves live in
+`src/migrations/lib/` (`copyTableFamily.ts`, `documentLocks.ts`).
 
 # Footers
 

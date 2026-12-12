@@ -22,6 +22,10 @@ const headerRowClassName =
 
 export const HeaderClient: React.FC<HeaderClientProps> = (props) => {
     const pathname = usePathname();
+    // A new route starts with the menu and every dropdown closed, including
+    // browser back/forward, where no link click closes them. Keying by path
+    // resets that state wherever the header is mounted: inside a page it is
+    // remounted on navigation anyway, inside a shared layout it would not be.
     return <HeaderNavigation key={pathname} {...props} pathname={pathname} />;
 };
 

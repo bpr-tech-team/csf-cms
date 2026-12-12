@@ -2,14 +2,11 @@ import type { CollectionConfig, Field } from "payload";
 
 import { authenticated } from "@/access/authenticated";
 import { disableFallbackLocaleOnUpdate } from "@/hooks/disableFallbackLocaleOnUpdate";
-import {
-    adminText,
-    globalsNavGroup,
-    type CsfTranslationKey,
-} from "@/i18n/admin";
+import { adminText, globalsNavGroup } from "@/i18n/admin";
 import type {
     LayoutPart,
     LayoutPartSlug,
+    LayoutPartTextKey,
     LayoutPartTexts,
 } from "./defineLayoutPart";
 import type { SystemPagesNoticeProps } from "./SystemPagesNotice";
@@ -23,9 +20,8 @@ export const layoutPartCollection = <TSlug extends LayoutPartSlug>(
     part: LayoutPart<TSlug>,
     { fields }: { fields: Field[] },
 ): CollectionConfig<TSlug> => {
-    // `LayoutPartSlug` guarantees these keys exist under the part's slug.
-    const text = (key: keyof LayoutPartTexts) =>
-        `csf:${part.slug}:${key}` as CsfTranslationKey;
+    const text = (key: keyof LayoutPartTexts): LayoutPartTextKey<TSlug> =>
+        `csf:${part.slug}:${key}`;
     const noticeProps: SystemPagesNoticeProps = {
         noticeKey: text("systemPagesNotice"),
         systemSettingField: part.systemSettingField,

@@ -4,5 +4,4 @@ export const footerPart = defineLayoutPart({
     slug: "footers",
     pageField: "footer",
     systemSettingField: "systemFooter",
-    cacheVersion: "v1",
 });

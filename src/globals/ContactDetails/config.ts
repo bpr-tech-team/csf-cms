@@ -1,8 +1,8 @@
 import type { GlobalConfig, PayloadRequest } from "payload";
 
 import { authenticated } from "@/access/authenticated";
-import { revalidateContactDetails } from "./hooks/revalidateContactDetails";
 import { adminStaticText, adminText, translateCsf } from "@/i18n/admin";
+import { contactDetailsGlobal } from "./cache";
 
 export const ContactDetails: GlobalConfig = {
     slug: "contact-details",
@@ -109,5 +109,5 @@ export const ContactDetails: GlobalConfig = {
             ],
         },
     ],
-    hooks: { afterChange: [revalidateContactDetails] },
+    hooks: { afterChange: [contactDetailsGlobal.revalidateAfterChange] },
 };

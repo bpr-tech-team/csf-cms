@@ -5,11 +5,12 @@ import type {
     DataFromCollectionSlug,
 } from "payload";
 import { getPayload } from "payload";
-import { revalidateTag, unstable_cache } from "next/cache";
+import { revalidateTag } from "next/cache";
 
 import type { CsfAdminTexts } from "@/i18n/adminTexts/cs";
 import type { AppLocale } from "@/i18n/config";
 import type { Page, SiteSettings } from "@/payload-types";
+import { cacheData } from "@/utilities/dataCache";
 
 /** Admin texts every layout part collection needs under `csf:{slug}`. */
 export type LayoutPartTexts = Record<
@@ -34,8 +35,9 @@ export type LayoutPartSlug = {
 }[keyof CsfAdminTexts] &
     CollectionSlug;
 
-export type PageField = keyof Page & string;
-export type SystemSettingField = keyof SiteSettings & string;
+/** Keys of `TSlug`'s admin texts, e.g. `csf:headers:usedBy`. */
+export type LayoutPartTextKey<TSlug extends LayoutPartSlug = LayoutPartSlug> =
+    `csf:${TSlug}:${keyof LayoutPartTexts}`;
 
 export type LayoutPartDoc<TSlug extends LayoutPartSlug> =
     DataFromCollectionSlug<TSlug>;
@@ -44,10 +46,35 @@ export type LayoutPartDoc<TSlug extends LayoutPartSlug> =
 export type LayoutPartReference<TSlug extends LayoutPartSlug> =
     LayoutPartDoc<TSlug>["id"] | LayoutPartDoc<TSlug> | null | undefined;
 
+/** Exact type equality; mutual assignability would let structurally
+ * compatible parts (a header and a footer) stand in for each other. */
+type Equals<A, B> =
+    (<G>() => G extends A ? 1 : 2) extends <G>() => G extends B ? 1 : 2
+        ? true
+        : false;
+
+/** Fields of `T` that hold a single relationship to `TSlug` records. */
+type ReferenceFields<T, TSlug extends LayoutPartSlug> = {
+    [K in keyof T & string]-?: Equals<
+        NonNullable<T[K]>,
+        NonNullable<LayoutPartReference<TSlug>>
+    > extends true
+        ? K
+        : never;
+}[keyof T & string];
+
+/** Page fields that select a `TSlug` record. */
+export type PageField<TSlug extends LayoutPartSlug = LayoutPartSlug> =
+    ReferenceFields<Page, TSlug>;
+/** Site settings fields that select a `TSlug` record. */
+export type SystemSettingField<TSlug extends LayoutPartSlug = LayoutPartSlug> =
+    ReferenceFields<SiteSettings, TSlug>;
+
 export type LayoutPart<
     TSlug extends LayoutPartSlug,
-    TPageField extends PageField = PageField,
-    TSystemSettingField extends SystemSettingField = SystemSettingField,
+    TPageField extends PageField<TSlug> = PageField<TSlug>,
+    TSystemSettingField extends SystemSettingField<TSlug> =
+        SystemSettingField<TSlug>,
 > = {
     slug: TSlug;
     /** Relationship field on pages; also names the part in tags and logs. */
@@ -76,10 +103,9 @@ export type LayoutPart<
  */
 export const defineLayoutPart = <
     TSlug extends LayoutPartSlug,
-    TPageField extends PageField,
-    TSystemSettingField extends SystemSettingField,
+    TPageField extends PageField<TSlug>,
+    TSystemSettingField extends SystemSettingField<TSlug>,
 >({
-    cacheVersion,
     pageField,
     slug,
     systemSettingField,
@@ -87,8 +113,6 @@ export const defineLayoutPart = <
     slug: TSlug;
     pageField: TPageField;
     systemSettingField: TSystemSettingField;
-    /** Bump when the cached record's shape changes. */
-    cacheVersion: string;
 }): LayoutPart<TSlug, TPageField, TSystemSettingField> => {
     type Doc = LayoutPartDoc<TSlug>;
 
@@ -108,7 +132,7 @@ export const defineLayoutPart = <
         relationId: (value) =>
             typeof value === "object" ? (value?.id ?? null) : (value ?? null),
         getCached: (id, locale) =>
-            unstable_cache(
+            cacheData(
                 async (): Promise<Doc | null> => {
                     // Loaded lazily: collection configs import this module and
                     // are themselves imported by the Payload config.
@@ -129,7 +153,7 @@ export const defineLayoutPart = <
                         overrideAccess: false,
                     })) as Doc | null;
                 },
-                [`public-${pageField}`, String(id), locale, cacheVersion],
+                [`public-${pageField}`, String(id), locale],
                 { tags: [slug, tag(id)] },
             )(),
         revalidateAfterChange: ({ doc, req: { payload, context } }) => {

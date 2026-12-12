@@ -7,11 +7,7 @@ import { AdminBar } from "@/components/AdminBar";
 import { InitHeroReveal } from "@/components/HeroSection/InitHeroReveal";
 import { getConsentContent } from "@/cookie-consent/getConsentContent";
 import type { AppLocale } from "@/i18n/config";
-import {
-    defaultLocale,
-    localeLanguages,
-    withLocalePrefix,
-} from "@/i18n/config";
+import { localeLanguages, withLocalePrefix } from "@/i18n/config";
 import { frontendMessages } from "@/i18n/frontend";
 import { Providers } from "@/providers";
 import { InitTheme } from "@/providers/Theme/InitTheme";
@@ -25,7 +21,7 @@ import {
 } from "@/seo/structuredData";
 import { cn } from "@/utilities/ui";
 import { mergeOpenGraph } from "@/utilities/mergeOpenGraph";
-import { getCachedGlobal } from "@/utilities/getGlobals";
+import { contactDetailsGlobal } from "@/globals/ContactDetails/cache";
 import { getBranchDirectory } from "@/utilities/getBranches";
 import { draftMode } from "next/headers";
 import React from "react";
@@ -61,12 +57,7 @@ export async function FrontendShell({
     const [{ isEnabled }, contactDetails, branches, consentContent] =
         await Promise.all([
             draftMode(),
-            getCachedGlobal(
-                "contact-details",
-                1,
-                defaultLocale,
-                "head-office-v1",
-            )(),
+            contactDetailsGlobal.getCached(),
             getBranchDirectory(locale),
             getConsentContent(locale),
         ]);
