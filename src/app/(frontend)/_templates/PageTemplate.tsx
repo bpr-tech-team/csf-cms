@@ -6,6 +6,7 @@ import { PayloadRedirects } from "@/components/PayloadRedirects";
 import { SetHeaderTheme } from "@/components/SetHeaderTheme";
 import { LivePreviewListener } from "@/components/LivePreviewListener";
 import { RenderBlocks } from "@/blocks/RenderBlocks";
+import { PageFooter } from "@/collections/Footers/PageFooter";
 import { HERO_BLOCK_TYPES } from "@/fields/validateContentLayout";
 import type { AppLocale } from "@/i18n/config";
 import { defaultLocale, withLocalePrefix } from "@/i18n/config";
@@ -97,25 +98,30 @@ export async function PageTemplate({
     );
 
     return (
-        <article>
-            <SetHeaderTheme theme={startsWithHero ? "dark" : "light"} />
-            <PayloadRedirects disableNotFound locale={locale} url={url} />
+        <>
+            <article>
+                <SetHeaderTheme theme={startsWithHero ? "dark" : "light"} />
+                <PayloadRedirects disableNotFound locale={locale} url={url} />
 
-            {draft && <LivePreviewListener />}
+                {draft && <LivePreviewListener />}
 
-            {page.pageType === "post" && (
-                <JsonLd data={blogPostingJsonLd(page, locale, canonicalPath)} />
-            )}
+                {page.pageType === "post" && (
+                    <JsonLd
+                        data={blogPostingJsonLd(page, locale, canonicalPath)}
+                    />
+                )}
 
-            <RenderBlocks
-                blocks={layout}
-                locale={locale}
-                isFirstSection={startsWithHero}
-                page={page}
-                relatedPosts={getRelatedPostCards(page)}
-                draft={draft}
-            />
-        </article>
+                <RenderBlocks
+                    blocks={layout}
+                    locale={locale}
+                    isFirstSection={startsWithHero}
+                    page={page}
+                    relatedPosts={getRelatedPostCards(page)}
+                    draft={draft}
+                />
+            </article>
+            <PageFooter footer={page.footer} locale={locale} />
+        </>
     );
 }
 

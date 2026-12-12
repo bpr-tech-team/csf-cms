@@ -140,3 +140,27 @@ current filters, preserving the locale and configured admin route. The create
 form resolves that validated type as its initial default; this applies to every
 page type. Unfiltered and mixed-type lists use the standard create form. The
 existing rule that a saved page cannot change type remains in force.
+
+# Footers
+
+Footers are records of the `footers` collection (Patičky), not a global. Each
+page selects at most one in its sidebar field `footer`; the choice is shared by
+all languages, while the footer content itself is localized. A page without a
+footer renders without one, and the admin shows a warning. Routes not backed by
+a page (post list and its pagination, 404, the service customer zone) use
+`site-settings.systemFooter` (Nastavení webu). Footers have no drafts.
+
+Each footer lists the pages using it (`usedBy` join). Deleting a footer is
+allowed: the database clears the reference and those pages render without it.
+
+The layout no longer renders the footer. `PageTemplate` renders `PageFooter`
+after the article; system routes render `SystemFooter`. Both read the footer by
+ID through `getCachedFooter`, tagged `footer_{id}` and `footers`. Editing or
+deleting a footer expires its tag, which refreshes every page and system route
+that rendered it. Changing a page's footer revalidates that page only; changing
+Site settings expires `global_site-settings`. URL changes of linked pages and
+media edits expire the shared `footers` tag.
+
+The `20261212_100404_separate_footers` migration moved the former Footer global
+into the record "Hlavní", assigned it to all pages, their versions and Site
+settings, and dropped the hidden legacy fields (`tagline`, `columns`, `navItems`).

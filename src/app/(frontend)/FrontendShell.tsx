@@ -6,7 +6,6 @@ import { SiteCursor } from "@/components/SiteCursor";
 import { AdminBar } from "@/components/AdminBar";
 import { InitHeroReveal } from "@/components/HeroSection/InitHeroReveal";
 import { getConsentContent } from "@/cookie-consent/getConsentContent";
-import { Footer } from "@/globals/Footer/Component";
 import { Header } from "@/globals/Header/Component";
 import type { AppLocale } from "@/i18n/config";
 import {
@@ -60,24 +59,18 @@ export async function FrontendShell({
     children: React.ReactNode;
     locale: AppLocale;
 }) {
-    const [
-        { isEnabled },
-        footerData,
-        contactDetails,
-        branches,
-        consentContent,
-    ] = await Promise.all([
-        draftMode(),
-        getCachedGlobal("footer", 1, locale, "layout-v4")(),
-        getCachedGlobal(
-            "contact-details",
-            1,
-            defaultLocale,
-            "head-office-v1",
-        )(),
-        getBranchDirectory(locale),
-        getConsentContent(locale),
-    ]);
+    const [{ isEnabled }, contactDetails, branches, consentContent] =
+        await Promise.all([
+            draftMode(),
+            getCachedGlobal(
+                "contact-details",
+                1,
+                defaultLocale,
+                "head-office-v1",
+            )(),
+            getBranchDirectory(locale),
+            getConsentContent(locale),
+        ]);
     const headOfficeId =
         typeof contactDetails.headOffice === "object"
             ? contactDetails.headOffice?.id
@@ -115,12 +108,8 @@ export async function FrontendShell({
                         locale={locale}
                     />
                     <Header locale={locale} />
+                    {/* Routes render their own footer: it depends on the page. */}
                     {children}
-                    <Footer
-                        contacts={contactDetails}
-                        data={footerData}
-                        locale={locale}
-                    />
                 </Providers>
                 <CookieConsentBanner content={consentContent} locale={locale} />
                 <SiteMeasurement

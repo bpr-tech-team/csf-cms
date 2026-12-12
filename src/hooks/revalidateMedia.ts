@@ -1,6 +1,7 @@
 import type { CollectionAfterOperationHook } from "payload";
 import { revalidatePath, revalidateTag } from "next/cache";
 
+import { FOOTERS_CACHE_TAG } from "@/collections/Footers/cacheTags";
 import { BRANCHES_CACHE_TAG } from "@/utilities/branchData";
 import { POST_CARDS_CACHE_TAG } from "@/utilities/postsGrid";
 
@@ -21,7 +22,7 @@ export const revalidateMedia: CollectionAfterOperationHook<"media"> = ({
     // and in serialized globals/grids, so expire both public layouts and their data.
     for (const tag of [
         "global_header",
-        "global_footer",
+        FOOTERS_CACHE_TAG,
         "global_contact-details",
         BRANCHES_CACHE_TAG,
         POST_CARDS_CACHE_TAG,

@@ -8,10 +8,11 @@ import { fileURLToPath } from "url";
 import { Media } from "./collections/Media";
 import { Pages } from "./collections/Pages";
 import { Users } from "./collections/Users";
-import { Footer } from "./globals/Footer/config";
+import { Footers } from "./collections/Footers";
 import { Header } from "./globals/Header/config";
 import { ContactDetails } from "./globals/ContactDetails/config";
 import { CookieConsent } from "./globals/CookieConsent/config";
+import { SiteSettings } from "./globals/SiteSettings/config";
 import { plugins } from "./plugins";
 import { defaultLexical } from "@/fields/defaultLexical";
 import { getServerSideURL } from "./utilities/getURL";
@@ -110,12 +111,12 @@ export default buildConfig({
         push: false,
     }),
     ...(email ? { email } : {}),
-    collections: [Pages, Media, Users],
+    collections: [Pages, Footers, Media, Users],
     cors: [getServerSideURL()].filter(Boolean),
     folders: {
         browseByFolder: false,
     },
-    globals: [Header, Footer, ContactDetails, CookieConsent],
+    globals: [Header, ContactDetails, CookieConsent, SiteSettings],
     plugins,
     secret: process.env.PAYLOAD_SECRET,
     sharp,

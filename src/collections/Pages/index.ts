@@ -112,6 +112,32 @@ export const Pages: CollectionConfig<"pages"> = {
             },
         },
         slugField({ localized: true }),
+        {
+            name: "footer",
+            type: "relationship",
+            relationTo: "footers",
+            // Rendering fetches the footer by ID through its own cache tag.
+            maxDepth: 0,
+            label: { cs: "Patička", en: "Footer" },
+            admin: {
+                position: "sidebar",
+                description: {
+                    cs: "Patičku spravujete v sekci Patičky. Platí pro všechny jazykové verze stránky.",
+                    en: "Manage footers in the Footers section. Applies to all language versions of the page.",
+                },
+            },
+        },
+        {
+            name: "footerMissingWarning",
+            type: "ui",
+            admin: {
+                position: "sidebar",
+                condition: (data) => !data?.footer,
+                components: {
+                    Field: "@/collections/Pages/FooterMissingWarning#FooterMissingWarning",
+                },
+            },
+        },
     ],
     hooks: {
         afterChange: [revalidatePage, revalidateNavigation],

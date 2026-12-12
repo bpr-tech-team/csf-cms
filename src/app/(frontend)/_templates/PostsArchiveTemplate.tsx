@@ -4,6 +4,7 @@ import type { Metadata } from "next/types";
 import { CollectionArchive } from "@/components/CollectionArchive";
 import { PageRange } from "@/components/PageRange";
 import { Pagination } from "@/components/Pagination";
+import { SystemFooter } from "@/collections/Footers/PageFooter";
 import { SetHeaderTheme } from "@/components/SetHeaderTheme";
 import type { AppLocale } from "@/i18n/config";
 import { defaultLocale, withLocalePrefix } from "@/i18n/config";
@@ -44,35 +45,40 @@ export async function PostsArchiveTemplate({
     });
 
     return (
-        <div className="pt-24 pb-24">
-            <SetHeaderTheme theme="light" />
-            <div className="container mb-16">
-                <div className="prose dark:prose-invert max-w-none">
-                    <h1>{applyTypography(messages.postsTitle, { locale })}</h1>
+        <>
+            <div className="pt-24 pb-24">
+                <SetHeaderTheme theme="light" />
+                <div className="container mb-16">
+                    <div className="prose dark:prose-invert max-w-none">
+                        <h1>
+                            {applyTypography(messages.postsTitle, { locale })}
+                        </h1>
+                    </div>
+                </div>
+
+                <div className="container mb-8">
+                    <PageRange
+                        currentPage={posts.page}
+                        limit={postsPerPage}
+                        locale={locale}
+                        totalDocs={posts.totalDocs}
+                    />
+                </div>
+
+                <CollectionArchive locale={locale} posts={posts.docs} />
+
+                <div className="container">
+                    {posts.totalPages > 1 && posts.page && (
+                        <Pagination
+                            locale={locale}
+                            page={posts.page}
+                            totalPages={posts.totalPages}
+                        />
+                    )}
                 </div>
             </div>
-
-            <div className="container mb-8">
-                <PageRange
-                    currentPage={posts.page}
-                    limit={postsPerPage}
-                    locale={locale}
-                    totalDocs={posts.totalDocs}
-                />
-            </div>
-
-            <CollectionArchive locale={locale} posts={posts.docs} />
-
-            <div className="container">
-                {posts.totalPages > 1 && posts.page && (
-                    <Pagination
-                        locale={locale}
-                        page={posts.page}
-                        totalPages={posts.totalPages}
-                    />
-                )}
-            </div>
-        </div>
+            <SystemFooter locale={locale} />
+        </>
     );
 }
 

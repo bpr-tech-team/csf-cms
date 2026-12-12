@@ -124,7 +124,7 @@ export const footerBlocks: Block[] = [
                             condition: (_, siblingData) =>
                                 siblingData.kind === "socialLink",
                             components: {
-                                Field: "@/globals/Footer/SocialLinkField#SocialLinkField",
+                                Field: "@/collections/Footers/SocialLinkField#SocialLinkField",
                             },
                             description: {
                                 cs: "Odkazy spravujete v samostatné sekci Kontaktní údaje.",

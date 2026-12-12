@@ -68,6 +68,7 @@ export interface Config {
   blocks: {};
   collections: {
     pages: Page;
+    footers: Footer;
     media: Media;
     users: User;
     redirects: Redirect;
@@ -81,12 +82,16 @@ export interface Config {
     'payload-migrations': PayloadMigration;
   };
   collectionsJoins: {
+    footers: {
+      usedBy: 'pages';
+    };
     'payload-folders': {
       documentsAndFolders: 'payload-folders' | 'media';
     };
   };
   collectionsSelect: {
     pages: PagesSelect<false> | PagesSelect<true>;
+    footers: FootersSelect<false> | FootersSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
@@ -105,15 +110,15 @@ export interface Config {
   fallbackLocale: ('false' | 'none' | 'null') | false | null | ('cs' | 'en') | ('cs' | 'en')[];
   globals: {
     header: Header;
-    footer: Footer;
     'contact-details': ContactDetails;
     'cookie-consent': CookieConsent;
+    'site-settings': SiteSettings;
   };
   globalsSelect: {
     header: HeaderSelect<false> | HeaderSelect<true>;
-    footer: FooterSelect<false> | FooterSelect<true>;
     'contact-details': ContactDetailsSelect<false> | ContactDetailsSelect<true>;
     'cookie-consent': CookieConsentSelect<false> | CookieConsentSelect<true>;
+    'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
   };
   locale: 'cs' | 'en';
   widgets: {
@@ -261,6 +266,10 @@ export interface Page {
    */
   generateSlug?: boolean | null;
   slug: string;
+  /**
+   * Manage footers in the Footers section. Applies to all language versions of the page.
+   */
+  footer?: (number | null) | Footer;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -1813,6 +1822,143 @@ export interface User {
   collection: 'users';
 }
 /**
+ * A page shows the footer selected in its settings. System pages (post list, 404, customer zone) use the footer from Site settings. Pages using a deleted footer are shown without a footer.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "footers".
+ */
+export interface Footer {
+  id: number;
+  /**
+   * Internal name used to pick the footer on pages. Not shown on the website.
+   */
+  title: string;
+  /**
+   * Drag to reorder columns and their blocks. Columns stack in reverse order on mobile. An empty column reserves space only on wide screens.
+   */
+  layout?:
+    | {
+        heading?: string | null;
+        content?:
+          | (FooterBranchesMapBlock | FooterBrandBlock | FooterContactsBlock | FooterTextBlock | FooterLinksBlock)[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  usedBy?: {
+    docs?: (number | Page)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FooterBranchesMapBlock".
+ */
+export interface FooterBranchesMapBlock {
+  /**
+   * Choose branches and their order. Map positions, names and links come from each branch page. Unpublished branches and branches without a map position are hidden.
+   */
+  points: {
+    branch?: (number | null) | Page;
+    id?: string | null;
+  }[];
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'footerBranchesMap';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FooterBrandBlock".
+ */
+export interface FooterBrandBlock {
+  /**
+   * Uses the default CSF logo when no image is selected.
+   */
+  logo?: (number | null) | Media;
+  description?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'footerBrand';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FooterContactsBlock".
+ */
+export interface FooterContactsBlock {
+  /**
+   * Uses the Contact details section. Choose which contacts and social links appear here, their order and their icons.
+   */
+  items?:
+    | {
+        kind: 'phone' | 'email' | 'socialLink' | 'dataBox';
+        /**
+         * Manage the available links in the separate Contact details section.
+         */
+        socialLinkId?: string | null;
+        /**
+         * Optional text before the contact value. Overrides the link name for a social network.
+         */
+        label?: string | null;
+        icon: ContentIcon;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'footerContacts';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FooterTextBlock".
+ */
+export interface FooterTextBlock {
+  text: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'footerText';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FooterLinksBlock".
+ */
+export interface FooterLinksBlock {
+  links?:
+    | {
+        link: {
+          type?: ('reference' | 'custom') | null;
+          newTab?: boolean | null;
+          reference?: {
+            relationTo: 'pages';
+            value: number | Page;
+          } | null;
+          url?: string | null;
+          label: string;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'footerLinks';
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "redirects".
  */
@@ -1969,6 +2115,10 @@ export interface PayloadLockedDocument {
         value: number | Page;
       } | null)
     | ({
+        relationTo: 'footers';
+        value: number | Footer;
+      } | null)
+    | ({
         relationTo: 'media';
         value: number | Media;
       } | null)
@@ -2123,6 +2273,7 @@ export interface PagesSelect<T extends boolean = true> {
   publishedAt?: T;
   generateSlug?: T;
   slug?: T;
+  footer?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -2959,6 +3110,103 @@ export interface PostsGridBlockSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "footers_select".
+ */
+export interface FootersSelect<T extends boolean = true> {
+  title?: T;
+  layout?:
+    | T
+    | {
+        heading?: T;
+        content?:
+          | T
+          | {
+              footerBranchesMap?: T | FooterBranchesMapBlockSelect<T>;
+              footerBrand?: T | FooterBrandBlockSelect<T>;
+              footerContacts?: T | FooterContactsBlockSelect<T>;
+              footerText?: T | FooterTextBlockSelect<T>;
+              footerLinks?: T | FooterLinksBlockSelect<T>;
+            };
+        id?: T;
+      };
+  usedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FooterBranchesMapBlock_select".
+ */
+export interface FooterBranchesMapBlockSelect<T extends boolean = true> {
+  points?:
+    | T
+    | {
+        branch?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FooterBrandBlock_select".
+ */
+export interface FooterBrandBlockSelect<T extends boolean = true> {
+  logo?: T;
+  description?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FooterContactsBlock_select".
+ */
+export interface FooterContactsBlockSelect<T extends boolean = true> {
+  items?:
+    | T
+    | {
+        kind?: T;
+        socialLinkId?: T;
+        label?: T;
+        icon?: T | ContentIconSelect<T>;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FooterTextBlock_select".
+ */
+export interface FooterTextBlockSelect<T extends boolean = true> {
+  text?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FooterLinksBlock_select".
+ */
+export interface FooterLinksBlockSelect<T extends boolean = true> {
+  links?:
+    | T
+    | {
+        link?:
+          | T
+          | {
+              type?: T;
+              newTab?: T;
+              reference?: T;
+              url?: T;
+              label?: T;
+            };
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media_select".
  */
 export interface MediaSelect<T extends boolean = true> {
@@ -3432,169 +3680,6 @@ export interface Header {
   createdAt?: string | null;
 }
 /**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "footer".
- */
-export interface Footer {
-  id: number;
-  /**
-   * Drag to reorder columns and their blocks. Columns stack in reverse order on mobile. An empty column reserves space only on wide screens.
-   */
-  layout?:
-    | {
-        heading?: string | null;
-        content?:
-          | (FooterBranchesMapBlock | FooterBrandBlock | FooterContactsBlock | FooterTextBlock | FooterLinksBlock)[]
-          | null;
-        id?: string | null;
-      }[]
-    | null;
-  tagline?: string | null;
-  columns?:
-    | {
-        title: string;
-        links?:
-          | {
-              link: {
-                type?: ('reference' | 'custom') | null;
-                newTab?: boolean | null;
-                reference?: {
-                  relationTo: 'pages';
-                  value: number | Page;
-                } | null;
-                url?: string | null;
-                label: string;
-              };
-              id?: string | null;
-            }[]
-          | null;
-        id?: string | null;
-      }[]
-    | null;
-  navItems?:
-    | {
-        link: {
-          type?: ('reference' | 'custom') | null;
-          newTab?: boolean | null;
-          reference?: {
-            relationTo: 'pages';
-            value: number | Page;
-          } | null;
-          url?: string | null;
-          label: string;
-        };
-        id?: string | null;
-      }[]
-    | null;
-  updatedAt?: string | null;
-  createdAt?: string | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "FooterBranchesMapBlock".
- */
-export interface FooterBranchesMapBlock {
-  /**
-   * Choose branches and their order. Map positions, names and links come from each branch page. Unpublished branches and branches without a map position are hidden.
-   */
-  points: {
-    branch?: (number | null) | Page;
-    id?: string | null;
-  }[];
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'footerBranchesMap';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "FooterBrandBlock".
- */
-export interface FooterBrandBlock {
-  /**
-   * Uses the default CSF logo when no image is selected.
-   */
-  logo?: (number | null) | Media;
-  description?: string | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'footerBrand';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "FooterContactsBlock".
- */
-export interface FooterContactsBlock {
-  /**
-   * Uses the Contact details section. Choose which contacts and social links appear here, their order and their icons.
-   */
-  items?:
-    | {
-        kind: 'phone' | 'email' | 'socialLink' | 'dataBox';
-        /**
-         * Manage the available links in the separate Contact details section.
-         */
-        socialLinkId?: string | null;
-        /**
-         * Optional text before the contact value. Overrides the link name for a social network.
-         */
-        label?: string | null;
-        icon: ContentIcon;
-        id?: string | null;
-      }[]
-    | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'footerContacts';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "FooterTextBlock".
- */
-export interface FooterTextBlock {
-  text: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  };
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'footerText';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "FooterLinksBlock".
- */
-export interface FooterLinksBlock {
-  links?:
-    | {
-        link: {
-          type?: ('reference' | 'custom') | null;
-          newTab?: boolean | null;
-          reference?: {
-            relationTo: 'pages';
-            value: number | Page;
-          } | null;
-          url?: string | null;
-          label: string;
-        };
-        id?: string | null;
-      }[]
-    | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'footerLinks';
-}
-/**
  * Shared contacts for the website and all languages. Footer contact blocks use these values automatically. Empty values are hidden.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -3657,6 +3742,19 @@ export interface CookieConsent {
         id?: string | null;
       }[]
     | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-settings".
+ */
+export interface SiteSettings {
+  id: number;
+  /**
+   * Used on pages not managed in Pages: the post list, the 404 page and the service customer zone. Without a selection these pages have no footer.
+   */
+  systemFooter?: (number | null) | Footer;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -3761,137 +3859,6 @@ export interface HeaderSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "footer_select".
- */
-export interface FooterSelect<T extends boolean = true> {
-  layout?:
-    | T
-    | {
-        heading?: T;
-        content?:
-          | T
-          | {
-              footerBranchesMap?: T | FooterBranchesMapBlockSelect<T>;
-              footerBrand?: T | FooterBrandBlockSelect<T>;
-              footerContacts?: T | FooterContactsBlockSelect<T>;
-              footerText?: T | FooterTextBlockSelect<T>;
-              footerLinks?: T | FooterLinksBlockSelect<T>;
-            };
-        id?: T;
-      };
-  tagline?: T;
-  columns?:
-    | T
-    | {
-        title?: T;
-        links?:
-          | T
-          | {
-              link?:
-                | T
-                | {
-                    type?: T;
-                    newTab?: T;
-                    reference?: T;
-                    url?: T;
-                    label?: T;
-                  };
-              id?: T;
-            };
-        id?: T;
-      };
-  navItems?:
-    | T
-    | {
-        link?:
-          | T
-          | {
-              type?: T;
-              newTab?: T;
-              reference?: T;
-              url?: T;
-              label?: T;
-            };
-        id?: T;
-      };
-  updatedAt?: T;
-  createdAt?: T;
-  globalType?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "FooterBranchesMapBlock_select".
- */
-export interface FooterBranchesMapBlockSelect<T extends boolean = true> {
-  points?:
-    | T
-    | {
-        branch?: T;
-        id?: T;
-      };
-  id?: T;
-  blockName?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "FooterBrandBlock_select".
- */
-export interface FooterBrandBlockSelect<T extends boolean = true> {
-  logo?: T;
-  description?: T;
-  id?: T;
-  blockName?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "FooterContactsBlock_select".
- */
-export interface FooterContactsBlockSelect<T extends boolean = true> {
-  items?:
-    | T
-    | {
-        kind?: T;
-        socialLinkId?: T;
-        label?: T;
-        icon?: T | ContentIconSelect<T>;
-        id?: T;
-      };
-  id?: T;
-  blockName?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "FooterTextBlock_select".
- */
-export interface FooterTextBlockSelect<T extends boolean = true> {
-  text?: T;
-  id?: T;
-  blockName?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "FooterLinksBlock_select".
- */
-export interface FooterLinksBlockSelect<T extends boolean = true> {
-  links?:
-    | T
-    | {
-        link?:
-          | T
-          | {
-              type?: T;
-              newTab?: T;
-              reference?: T;
-              url?: T;
-              label?: T;
-            };
-        id?: T;
-      };
-  id?: T;
-  blockName?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "contact-details_select".
  */
 export interface ContactDetailsSelect<T extends boolean = true> {
@@ -3933,6 +3900,16 @@ export interface CookieConsentSelect<T extends boolean = true> {
         duration?: T;
         id?: T;
       };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-settings_select".
+ */
+export interface SiteSettingsSelect<T extends boolean = true> {
+  systemFooter?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
