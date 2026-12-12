@@ -6,7 +6,6 @@ import { SiteCursor } from "@/components/SiteCursor";
 import { AdminBar } from "@/components/AdminBar";
 import { InitHeroReveal } from "@/components/HeroSection/InitHeroReveal";
 import { getConsentContent } from "@/cookie-consent/getConsentContent";
-import { Header } from "@/globals/Header/Component";
 import type { AppLocale } from "@/i18n/config";
 import {
     defaultLocale,
@@ -107,8 +106,7 @@ export async function FrontendShell({
                         }}
                         locale={locale}
                     />
-                    <Header locale={locale} />
-                    {/* Routes render their own footer: it depends on the page. */}
+                    {/* Routes render their own header and footer: they depend on the page. */}
                     {children}
                 </Providers>
                 <CookieConsentBanner content={consentContent} locale={locale} />

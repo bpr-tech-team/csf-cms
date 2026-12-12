@@ -24,6 +24,7 @@ import { postTabs } from "@/fields/postTabs";
 import { postCardSelect } from "@/utilities/postCards";
 
 import { seoFields } from "@/fields/seo";
+import { layoutPartFields } from "./layoutPartFields";
 
 export const Pages: CollectionConfig<"pages"> = {
     slug: "pages",
@@ -112,32 +113,28 @@ export const Pages: CollectionConfig<"pages"> = {
             },
         },
         slugField({ localized: true }),
-        {
+        ...layoutPartFields({
+            name: "header",
+            relationTo: "headers",
+            label: { cs: "Hlavička", en: "Header" },
+            description: {
+                cs: "Hlavičku spravujete v sekci Hlavičky. Platí pro všechny jazykové verze stránky.",
+                en: "Manage headers in the Headers section. Applies to all language versions of the page.",
+            },
+            missingMessage:
+                "Stránka nemá vybranou hlavičku a na webu se zobrazí bez ní.",
+        }),
+        ...layoutPartFields({
             name: "footer",
-            type: "relationship",
             relationTo: "footers",
-            // Rendering fetches the footer by ID through its own cache tag.
-            maxDepth: 0,
             label: { cs: "Patička", en: "Footer" },
-            admin: {
-                position: "sidebar",
-                description: {
-                    cs: "Patičku spravujete v sekci Patičky. Platí pro všechny jazykové verze stránky.",
-                    en: "Manage footers in the Footers section. Applies to all language versions of the page.",
-                },
+            description: {
+                cs: "Patičku spravujete v sekci Patičky. Platí pro všechny jazykové verze stránky.",
+                en: "Manage footers in the Footers section. Applies to all language versions of the page.",
             },
-        },
-        {
-            name: "footerMissingWarning",
-            type: "ui",
-            admin: {
-                position: "sidebar",
-                condition: (data) => !data?.footer,
-                components: {
-                    Field: "@/collections/Pages/FooterMissingWarning#FooterMissingWarning",
-                },
-            },
-        },
+            missingMessage:
+                "Stránka nemá vybranou patičku a na webu se zobrazí bez ní.",
+        }),
     ],
     hooks: {
         afterChange: [revalidatePage, revalidateNavigation],

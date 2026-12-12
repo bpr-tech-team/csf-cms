@@ -1,5 +1,6 @@
-// Shown by the `footerMissingWarning` UI field only while no footer is selected.
-export function FooterMissingWarning() {
+// Shown by a sidebar UI field only while the related selection is empty.
+// The `message` comes from the field's `clientProps`.
+export function MissingSelectionWarning({ message }: { message: string }) {
     return (
         <p
             role="note"
@@ -12,7 +13,7 @@ export function FooterMissingWarning() {
                 padding: "calc(var(--base) / 2) calc(var(--base) * 0.75)",
             }}
         >
-            Stránka nemá vybranou patičku a na webu se zobrazí bez ní.
+            {message}
         </p>
     );
 }

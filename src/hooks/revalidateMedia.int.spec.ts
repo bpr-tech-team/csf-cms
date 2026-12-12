@@ -32,7 +32,12 @@ describe("public pages after media changes", () => {
             run(operation);
             expect(cache.path).toHaveBeenCalledWith("/(frontend)", "layout");
             expect(cache.path).toHaveBeenCalledWith("/(frontend-en)", "layout");
-            for (const tag of ["footers", "branches", "post-cards"]) {
+            for (const tag of [
+                "headers",
+                "footers",
+                "branches",
+                "post-cards",
+            ]) {
                 expect(cache.tag).toHaveBeenCalledWith(tag, { expire: 0 });
             }
         },

@@ -3,10 +3,10 @@ import { JsonLd, blogPostingJsonLd } from "@/seo/structuredData";
 import { getRelatedPostCards } from "@/utilities/postCards";
 
 import { PayloadRedirects } from "@/components/PayloadRedirects";
-import { SetHeaderTheme } from "@/components/SetHeaderTheme";
 import { LivePreviewListener } from "@/components/LivePreviewListener";
 import { RenderBlocks } from "@/blocks/RenderBlocks";
 import { PageFooter } from "@/collections/Footers/PageFooter";
+import { PageHeader } from "@/collections/Headers/PageHeader";
 import { HERO_BLOCK_TYPES } from "@/fields/validateContentLayout";
 import type { AppLocale } from "@/i18n/config";
 import { defaultLocale, withLocalePrefix } from "@/i18n/config";
@@ -98,9 +98,8 @@ export async function PageTemplate({
     );
 
     return (
-        <>
+        <PageHeader header={page.header} locale={locale}>
             <article>
-                <SetHeaderTheme theme={startsWithHero ? "dark" : "light"} />
                 <PayloadRedirects disableNotFound locale={locale} url={url} />
 
                 {draft && <LivePreviewListener />}
@@ -121,7 +120,7 @@ export async function PageTemplate({
                 />
             </article>
             <PageFooter footer={page.footer} locale={locale} />
-        </>
+        </PageHeader>
     );
 }
 

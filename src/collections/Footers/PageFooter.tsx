@@ -1,4 +1,5 @@
 import { defaultLocale, type AppLocale } from "@/i18n/config";
+import { getCachedSiteSettings } from "@/globals/SiteSettings/getCachedSiteSettings";
 import { getCachedGlobal } from "@/utilities/getGlobals";
 import { Footer } from "./Component";
 import {
@@ -35,7 +36,7 @@ export async function PageFooter({
 
 /** Footer for routes not backed by a page: post list, 404, customer zone. */
 export async function SystemFooter({ locale }: { locale: AppLocale }) {
-    const settings = await getCachedGlobal("site-settings", 0, defaultLocale)();
+    const settings = await getCachedSiteSettings();
 
     return <PageFooter footer={settings.systemFooter} locale={locale} />;
 }

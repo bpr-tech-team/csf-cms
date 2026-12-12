@@ -9,7 +9,7 @@ import { Media } from "./collections/Media";
 import { Pages } from "./collections/Pages";
 import { Users } from "./collections/Users";
 import { Footers } from "./collections/Footers";
-import { Header } from "./globals/Header/config";
+import { Headers } from "./collections/Headers";
 import { ContactDetails } from "./globals/ContactDetails/config";
 import { CookieConsent } from "./globals/CookieConsent/config";
 import { SiteSettings } from "./globals/SiteSettings/config";
@@ -111,12 +111,12 @@ export default buildConfig({
         push: false,
     }),
     ...(email ? { email } : {}),
-    collections: [Pages, Footers, Media, Users],
+    collections: [Pages, Headers, Footers, Media, Users],
     cors: [getServerSideURL()].filter(Boolean),
     folders: {
         browseByFolder: false,
     },
-    globals: [Header, ContactDetails, CookieConsent, SiteSettings],
+    globals: [ContactDetails, CookieConsent, SiteSettings],
     plugins,
     secret: process.env.PAYLOAD_SECRET,
     sharp,

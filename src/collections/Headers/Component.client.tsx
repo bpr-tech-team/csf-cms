@@ -1,6 +1,5 @@
 "use client";
 
-import { useHeaderTheme } from "@/providers/HeaderTheme";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import React, { useCallback, useEffect, useRef, useState } from "react";
@@ -23,10 +22,6 @@ const headerRowClassName =
 
 export const HeaderClient: React.FC<HeaderClientProps> = (props) => {
     const pathname = usePathname();
-    const { setHeaderTheme } = useHeaderTheme();
-    useEffect(() => {
-        setHeaderTheme(null);
-    }, [pathname, setHeaderTheme]);
     return <HeaderNavigation key={pathname} {...props} pathname={pathname} />;
 };
 

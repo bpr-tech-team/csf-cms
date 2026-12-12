@@ -141,6 +141,40 @@ form resolves that validated type as its initial default; this applies to every
 page type. Unfiltered and mixed-type lists use the standard create form. The
 existing rule that a saved page cannot change type remains in force.
 
+# Headers
+
+Headers are records of the `headers` collection (Hlavičky), not a global. Each
+page selects at most one in its sidebar field `header`, next to `footer`; the
+choice is shared by all languages, while the header content (navigation,
+submenus, customer zone, contact button) is localized. A page without a header
+renders without one, and the admin shows a warning. Routes not backed by a page
+(post list and its pagination, 404, the service customer zone) use
+`site-settings.systemHeader` (Nastavení webu). Headers have no drafts.
+
+Each header lists the pages using it (`usedBy` join). Deleting a header is
+allowed: the database clears the reference and those pages render without it.
+
+The layout no longer renders the header. `PageTemplate` wraps the page in
+`PageHeader`, which renders the header before the article; system routes use
+`SystemHeader`. Without a header the wrapper sets `--site-header-height: 0px`,
+so a hero no longer pulls up under a missing header and form anchors scroll to
+the top. Both read the header by ID through `getCachedHeader`, tagged
+`header_{id}` and `headers`. Editing or deleting a header expires its tag,
+which refreshes every page and system route that rendered it. Changing a
+page's header revalidates that page only; changing Site settings expires
+`global_site-settings`. URL changes of linked pages and media edits expire the
+shared `headers` tag.
+
+System routes read Site settings through `getCachedSiteSettings`, whose cache
+key is versioned: bump `SITE_SETTINGS_CACHE_VERSION` when adding a field, or
+entries cached before the deployment keep lacking it.
+
+The `20261212_105818_separate_headers` migration moved the former Header global
+into the record "Hlavní" with its content, relationship paths and IDs, and
+assigned it to all pages, their versions and Site settings. Its `down` restores
+the global from the system pages header (or the first one). The shared SQL
+helpers for such moves live in `src/migrations/lib/copyTableFamily.ts`.
+
 # Footers
 
 Footers are records of the `footers` collection (Patičky), not a global. Each

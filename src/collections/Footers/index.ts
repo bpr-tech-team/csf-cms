@@ -1,6 +1,7 @@
 import type { CollectionConfig } from "payload";
 
 import { authenticated } from "@/access/authenticated";
+import { disableFallbackLocaleOnUpdate } from "@/hooks/disableFallbackLocaleOnUpdate";
 import { footerBlocks } from "./blocks";
 import {
     revalidateFooter,
@@ -16,6 +17,8 @@ export const Footers: CollectionConfig<"footers"> = {
         update: authenticated,
     },
     admin: {
+        // Must match the globals nav label (src/i18n/admin.ts and Payload's English default) to share its section.
+        group: { cs: "Globální obsah", en: "Globals" },
         defaultColumns: ["title", "updatedAt"],
         description: {
             cs: "Stránka zobrazí patičku vybranou v jejím nastavení. Systémové stránky (seznam článků, 404, zákaznická zóna) používají patičku z Nastavení webu. Po smazání patičky se stránky, které ji používaly, zobrazí bez patičky.",
@@ -84,13 +87,7 @@ export const Footers: CollectionConfig<"footers"> = {
         },
     ],
     hooks: {
-        beforeOperation: [
-            ({ args, operation }) => {
-                // Saving a translation must not duplicate fallback-language array IDs.
-                if (operation === "update") args.req.fallbackLocale = false;
-                return args;
-            },
-        ],
+        beforeOperation: [disableFallbackLocaleOnUpdate],
         afterChange: [revalidateFooter],
         afterDelete: [revalidateFooterAfterDelete],
     },

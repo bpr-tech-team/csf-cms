@@ -5,6 +5,7 @@ import type {
 import { revalidateTag } from "next/cache";
 
 import { FOOTERS_CACHE_TAG } from "@/collections/Footers/cacheTags";
+import { HEADERS_CACHE_TAG } from "@/collections/Headers/cacheTags";
 import type { Page } from "@/payload-types";
 
 type NavigationDocument = Pick<Page, "id" | "slug" | "_status"> & {
@@ -14,7 +15,7 @@ type NavigationDocument = Pick<Page, "id" | "slug" | "_status"> & {
 const expireNavigation = () => {
     // These tags cover both locales, including English links using Czech fallback.
     // Expire immediately so the next request cannot reuse a broken URL.
-    revalidateTag("global_header", { expire: 0 });
+    revalidateTag(HEADERS_CACHE_TAG, { expire: 0 });
     revalidateTag(FOOTERS_CACHE_TAG, { expire: 0 });
     revalidateTag("global_cookie-consent", { expire: 0 });
 };

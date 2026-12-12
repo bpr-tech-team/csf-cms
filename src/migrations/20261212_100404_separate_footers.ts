@@ -1,15 +1,19 @@
 import { MigrateUpArgs, MigrateDownArgs, sql } from "@payloadcms/db-postgres";
 
+import {
+    copyTableFamilySQL,
+    resetSequencesSQL,
+    type FamilyTable,
+} from "./lib/copyTableFamily";
+
 // Hand-edited: the generated SQL dropped the Footer global with its content.
 // The global becomes the first record ("Hlavní") of the footers collection.
 // Every existing page and page version, and the system pages via Site settings,
 // keep showing it. The hidden legacy fields (tagline, columns, navItems) were
 // not rendered anywhere and are not carried over.
 
-type Column = string | { name: string; enum: string };
-
 // Block and array tables shared by the global and the collection, parents first.
-const contentTables: [suffix: string, columns: Column[]][] = [
+const contentTables: FamilyTable[] = [
     ["layout", ["_order", "_parent_id", "id"]],
     ["layout_locales", ["heading", "id", "_locale", "_parent_id"]],
     [
@@ -85,40 +89,16 @@ const contentTables: [suffix: string, columns: Column[]][] = [
 // Tables whose serial IDs are copied explicitly.
 const serialTables = [
     "",
-    "_layout_locales",
-    "_blocks_footer_brand_locales",
-    "_blocks_footer_contacts_items_locales",
-    "_blocks_footer_text_locales",
-    "_blocks_footer_links_links_locales",
-    "_rels",
+    "layout_locales",
+    "blocks_footer_brand_locales",
+    "blocks_footer_contacts_items_locales",
+    "blocks_footer_text_locales",
+    "blocks_footer_links_links_locales",
+    "rels",
 ];
 
-const quote = (name: string) => `"${name}"`;
-
-/** Copies footer content between table families, keeping IDs and order. */
 const copyContentSQL = (from: string, to: string) =>
-    contentTables
-        .map(([suffix, columns]) => {
-            const names = columns.map((column) =>
-                quote(typeof column === "string" ? column : column.name),
-            );
-            const values = columns.map((column) =>
-                typeof column === "string"
-                    ? quote(column)
-                    : `${quote(column.name)}::text::${quote(`enum_${to}_${column.enum}`)}`,
-            );
-            return `  INSERT INTO ${quote(`${to}_${suffix}`)} (${names.join(", ")})
-  SELECT ${values.join(", ")} FROM ${quote(`${from}_${suffix}`)};`;
-        })
-        .join("\n");
-
-const resetSequencesSQL = (prefix: string) =>
-    serialTables
-        .map((suffix) => {
-            const table = `${prefix}${suffix}`;
-            return `  SELECT setval(pg_get_serial_sequence('${table}', 'id'), COALESCE(MAX("id"), 0) + 1, false) FROM ${quote(table)};`;
-        })
-        .join("\n");
+    copyTableFamilySQL(contentTables, from, to);
 
 export async function up({ db }: MigrateUpArgs): Promise<void> {
     await db.execute(sql`
@@ -269,7 +249,7 @@ ${copyContentSQL("footer", "footers")}
   INSERT INTO "footers_rels" ("id", "order", "parent_id", "path", "pages_id")
   SELECT "id", "order", "parent_id", "path", "pages_id" FROM "footer_rels"
   WHERE "path" NOT LIKE 'columns.%' AND "path" NOT LIKE 'navItems.%';
-${resetSequencesSQL("footers")}
+${resetSequencesSQL("footers", serialTables)}
   `),
     );
 
@@ -582,7 +562,7 @@ export async function down({ db }: MigrateDownArgs): Promise<void> {
 ${copyContentSQL("footers", "footer")}
   INSERT INTO "footer_rels" ("id", "order", "parent_id", "path", "pages_id")
   SELECT "id", "order", "parent_id", "path", "pages_id" FROM "footers_rels";
-${resetSequencesSQL("footer")}
+${resetSequencesSQL("footer", serialTables)}
   `),
     );
 

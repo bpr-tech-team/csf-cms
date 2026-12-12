@@ -1,8 +1,13 @@
-import type { Field, GlobalConfig } from "payload";
+import type { CollectionConfig, Field } from "payload";
 
+import { authenticated } from "@/access/authenticated";
+import { disableFallbackLocaleOnUpdate } from "@/hooks/disableFallbackLocaleOnUpdate";
 import { link } from "@/fields/link";
 import { contentIcon } from "@/fields/contentIcon";
-import { revalidateHeader } from "./hooks/revalidateHeader";
+import {
+    revalidateHeader,
+    revalidateHeaderAfterDelete,
+} from "./hooks/revalidateHeader";
 
 const dropdownFields = (standalone = false): Field[] => [
     {
@@ -30,7 +35,7 @@ const dropdownFields = (standalone = false): Field[] => [
                 standalone || siblingData?.itemType === "dropdown",
             initCollapsed: true,
             components: {
-                RowLabel: "@/globals/Header/RowLabel#RowLabel",
+                RowLabel: "@/collections/Headers/RowLabel#RowLabel",
             },
         },
         fields: [link({ appearances: false }), contentIcon()],
@@ -65,12 +70,37 @@ const dropdownFields = (standalone = false): Field[] => [
     }),
 ];
 
-export const Header: GlobalConfig = {
-    slug: "header",
+export const Headers: CollectionConfig<"headers"> = {
+    slug: "headers",
     access: {
+        create: authenticated,
+        delete: authenticated,
         read: () => true,
+        update: authenticated,
+    },
+    admin: {
+        // Must match the globals nav label (src/i18n/admin.ts and Payload's English default) to share its section.
+        group: { cs: "Globální obsah", en: "Globals" },
+        defaultColumns: ["title", "updatedAt"],
+        description: {
+            cs: "Stránka zobrazí hlavičku vybranou v jejím nastavení. Systémové stránky (seznam článků, 404, zákaznická zóna) používají hlavičku z Nastavení webu. Po smazání hlavičky se stránky, které ji používaly, zobrazí bez hlavičky.",
+            en: "A page shows the header selected in its settings. System pages (post list, 404, customer zone) use the header from Site settings. Pages using a deleted header are shown without a header.",
+        },
+        useAsTitle: "title",
     },
     fields: [
+        {
+            name: "title",
+            type: "text",
+            required: true,
+            label: { cs: "Název", en: "Title" },
+            admin: {
+                description: {
+                    cs: "Interní název pro výběr hlavičky na stránkách. Na webu se nezobrazuje.",
+                    en: "Internal name used to pick the header on pages. Not shown on the website.",
+                },
+            },
+        },
         {
             name: "navItems",
             type: "array",
@@ -116,7 +146,7 @@ export const Header: GlobalConfig = {
             admin: {
                 initCollapsed: true,
                 components: {
-                    RowLabel: "@/globals/Header/RowLabel#RowLabel",
+                    RowLabel: "@/collections/Headers/RowLabel#RowLabel",
                 },
             },
         },
@@ -169,12 +199,26 @@ export const Header: GlobalConfig = {
                 },
             },
         }),
+        {
+            name: "usedBy",
+            type: "join",
+            collection: "pages",
+            on: "header",
+            label: { cs: "Použito na stránkách", en: "Used on pages" },
+            admin: {
+                allowCreate: false,
+                defaultColumns: ["title", "pageType", "slug", "_status"],
+                position: "sidebar",
+            },
+        },
     ],
     hooks: {
+        beforeOperation: [disableFallbackLocaleOnUpdate],
         afterChange: [revalidateHeader],
+        afterDelete: [revalidateHeaderAfterDelete],
     },
-    label: {
-        cs: "Hlavička",
-        en: "Header",
+    labels: {
+        singular: { cs: "Hlavička", en: "Header" },
+        plural: { cs: "Hlavičky", en: "Headers" },
     },
 };

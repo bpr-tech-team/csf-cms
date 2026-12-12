@@ -5,7 +5,7 @@ import { CollectionArchive } from "@/components/CollectionArchive";
 import { PageRange } from "@/components/PageRange";
 import { Pagination } from "@/components/Pagination";
 import { SystemFooter } from "@/collections/Footers/PageFooter";
-import { SetHeaderTheme } from "@/components/SetHeaderTheme";
+import { SystemHeader } from "@/collections/Headers/PageHeader";
 import type { AppLocale } from "@/i18n/config";
 import { defaultLocale, withLocalePrefix } from "@/i18n/config";
 import { frontendMessages } from "@/i18n/frontend";
@@ -45,9 +45,8 @@ export async function PostsArchiveTemplate({
     });
 
     return (
-        <>
+        <SystemHeader locale={locale}>
             <div className="pt-24 pb-24">
-                <SetHeaderTheme theme="light" />
                 <div className="container mb-16">
                     <div className="prose dark:prose-invert max-w-none">
                         <h1>
@@ -78,7 +77,7 @@ export async function PostsArchiveTemplate({
                 </div>
             </div>
             <SystemFooter locale={locale} />
-        </>
+        </SystemHeader>
     );
 }
 
