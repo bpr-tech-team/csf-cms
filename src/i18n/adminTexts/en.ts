@@ -75,6 +75,9 @@ export const csfAdminEn: CsfAdminTexts = {
             kindEmail: "Email",
             kindSocialLink: "Social network / other link",
             kindDataBox: "Data box",
+            kindLink: "Link",
+            linkDescription:
+                "A link to a site page or a custom URL. The link label is shown as the contact text.",
             socialLink: "Social network / link",
             socialLinkDescription:
                 "Manage the available links in the separate Contact details section.",
