@@ -20,7 +20,11 @@ describe("system pages selection", () => {
         });
 
         await expect(
-            isSelectedForSystemPages({ id: 3, part: "header", req }),
+            isSelectedForSystemPages({
+                id: 3,
+                systemSettingField: "systemHeader",
+                req,
+            }),
         ).resolves.toBe(true);
         expect(findGlobal).toHaveBeenCalledWith({
             slug: "site-settings",
@@ -33,10 +37,18 @@ describe("system pages selection", () => {
         const { req } = reqWith({ systemHeader: 3, systemFooter: 7 });
 
         await expect(
-            isSelectedForSystemPages({ id: 3, part: "footer", req }),
+            isSelectedForSystemPages({
+                id: 3,
+                systemSettingField: "systemFooter",
+                req,
+            }),
         ).resolves.toBe(false);
         await expect(
-            isSelectedForSystemPages({ id: "7", part: "footer", req }),
+            isSelectedForSystemPages({
+                id: "7",
+                systemSettingField: "systemFooter",
+                req,
+            }),
         ).resolves.toBe(true);
     });
 
@@ -44,7 +56,11 @@ describe("system pages selection", () => {
         const { req } = reqWith({ systemHeader: { id: 5, title: "Hlavní" } });
 
         await expect(
-            isSelectedForSystemPages({ id: 5, part: "header", req }),
+            isSelectedForSystemPages({
+                id: 5,
+                systemSettingField: "systemHeader",
+                req,
+            }),
         ).resolves.toBe(true);
     });
 
@@ -52,10 +68,18 @@ describe("system pages selection", () => {
         const { req } = reqWith({ systemHeader: null });
 
         await expect(
-            isSelectedForSystemPages({ id: 5, part: "header", req }),
+            isSelectedForSystemPages({
+                id: 5,
+                systemSettingField: "systemHeader",
+                req,
+            }),
         ).resolves.toBe(false);
         await expect(
-            isSelectedForSystemPages({ id: 5, part: "footer", req }),
+            isSelectedForSystemPages({
+                id: 5,
+                systemSettingField: "systemFooter",
+                req,
+            }),
         ).resolves.toBe(false);
     });
 });

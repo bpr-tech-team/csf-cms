@@ -1,8 +1,8 @@
 import type { CollectionAfterOperationHook } from "payload";
 import { revalidatePath, revalidateTag } from "next/cache";
 
-import { FOOTERS_CACHE_TAG } from "@/collections/Footers/cacheTags";
-import { HEADERS_CACHE_TAG } from "@/collections/Headers/cacheTags";
+import { footerPart } from "@/collections/Footers/part";
+import { headerPart } from "@/collections/Headers/part";
 import { BRANCHES_CACHE_TAG } from "@/utilities/branchData";
 import { POST_CARDS_CACHE_TAG } from "@/utilities/postsGrid";
 
@@ -22,8 +22,8 @@ export const revalidateMedia: CollectionAfterOperationHook<"media"> = ({
     // Run after the storage hooks finish. Media can appear in any content block
     // and in serialized globals/grids, so expire both public layouts and their data.
     for (const tag of [
-        HEADERS_CACHE_TAG,
-        FOOTERS_CACHE_TAG,
+        headerPart.collectionTag,
+        footerPart.collectionTag,
         "global_contact-details",
         BRANCHES_CACHE_TAG,
         POST_CARDS_CACHE_TAG,

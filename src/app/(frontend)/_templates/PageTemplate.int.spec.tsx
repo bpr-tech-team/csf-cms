@@ -1,16 +1,16 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { ContactDetails, Footer, Header, Page } from "@/payload-types";
+import {
+    renderServerTree as renderTree,
+    zeroHeaderHeightWrapper as zeroHeaderHeight,
+} from "@/testing/renderServerTree";
 
 const mocks = vi.hoisted(() => ({
     findPageBySlug: vi.fn(),
     getCachedFooter: vi.fn(),
     getCachedHeader: vi.fn(),
-    settings: {
-        systemFooter: null as number | null,
-        systemHeader: null as number | null,
-    },
 }));
 
 vi.mock("next/headers", () => ({
@@ -30,18 +30,20 @@ vi.mock("@/components/LivePreviewListener", () => ({
     LivePreviewListener: () => null,
 }));
 vi.mock("@/utilities/postCards", () => ({ getRelatedPostCards: () => [] }));
-vi.mock("@/collections/Footers/getCachedFooter", async (importOriginal) => ({
-    ...(await importOriginal<
-        typeof import("@/collections/Footers/getCachedFooter")
-    >()),
-    getCachedFooter: mocks.getCachedFooter,
-}));
-vi.mock("@/collections/Headers/getCachedHeader", async (importOriginal) => ({
-    ...(await importOriginal<
-        typeof import("@/collections/Headers/getCachedHeader")
-    >()),
-    getCachedHeader: mocks.getCachedHeader,
-}));
+vi.mock("@/collections/Footers/part", async (importOriginal) => {
+    const { footerPart } =
+        await importOriginal<typeof import("@/collections/Footers/part")>();
+    return {
+        footerPart: { ...footerPart, getCached: mocks.getCachedFooter },
+    };
+});
+vi.mock("@/collections/Headers/part", async (importOriginal) => {
+    const { headerPart } =
+        await importOriginal<typeof import("@/collections/Headers/part")>();
+    return {
+        headerPart: { ...headerPart, getCached: mocks.getCachedHeader },
+    };
+});
 // The interactive header is covered in the browser; here only its placement.
 vi.mock("@/collections/Headers/Component.client", () => ({
     HeaderClient: ({ data, locale }: { data: Header; locale: string }) => (
@@ -51,12 +53,9 @@ vi.mock("@/collections/Headers/Component.client", () => ({
     ),
 }));
 vi.mock("@/utilities/getGlobals", () => ({
-    getCachedGlobal: (slug: string) => async () =>
-        slug === "site-settings" ? mocks.settings : contacts,
+    getCachedGlobal: () => async () => contacts,
 }));
 
-import { SystemFooter } from "@/collections/Footers/PageFooter";
-import { SystemHeader } from "@/collections/Headers/PageHeader";
 import { PageTemplate } from "./PageTemplate";
 
 const contacts = {
@@ -118,45 +117,9 @@ const renderPage = (locale: "cs" | "en" = "cs") =>
         }),
     );
 
-// The wrapper that lays content out as if the header had zero height.
-const zeroHeaderHeight = () =>
-    Array.from(document.querySelectorAll<HTMLElement>("div")).find(
-        (element) =>
-            element.style.getPropertyValue("--site-header-height") === "0px",
-    );
-
-const renderTree = async (element: Promise<React.ReactNode>) => {
-    // Resolve nested async server components before handing them to the DOM.
-    const resolve = async (node: React.ReactNode): Promise<React.ReactNode> => {
-        if (Array.isArray(node)) return Promise.all(node.map(resolve));
-        if (!node || typeof node !== "object" || !("type" in node)) return node;
-        const { type, props } = node as React.ReactElement<{
-            children?: React.ReactNode;
-        }>;
-        // Hook-based client components stay with React; only await server ones.
-        if (
-            typeof type === "function" &&
-            type.constructor.name === "AsyncFunction"
-        ) {
-            return resolve(
-                await (type as (p: unknown) => Promise<React.ReactNode>)(props),
-            );
-        }
-        const children = await Promise.all(
-            ([] as React.ReactNode[])
-                .concat(props.children ?? [])
-                .map((child) => resolve(child)),
-        );
-        return { ...node, props: { ...props, children } } as React.ReactNode;
-    };
-    return render(<>{await resolve(await element)}</>);
-};
-
 beforeEach(() => {
     mocks.getCachedFooter.mockResolvedValue(footer);
     mocks.getCachedHeader.mockResolvedValue(header);
-    mocks.settings.systemFooter = null;
-    mocks.settings.systemHeader = null;
 });
 afterEach(() => {
     cleanup();
@@ -214,24 +177,6 @@ describe("page footer", () => {
 
         expect(screen.getByText("Page content")).toBeTruthy();
         expect(screen.queryByRole("contentinfo")).toBeNull();
-    });
-});
-
-describe("system pages footer", () => {
-    it("uses the footer chosen in Site settings", async () => {
-        mocks.settings.systemFooter = 7;
-
-        await renderTree(SystemFooter({ locale: "en" }));
-
-        expect(mocks.getCachedFooter).toHaveBeenCalledWith(7, "en");
-        expect(screen.getByRole("contentinfo")).toBeTruthy();
-    });
-
-    it("renders nothing without a configured footer", async () => {
-        await renderTree(SystemFooter({ locale: "cs" }));
-
-        expect(screen.queryByRole("contentinfo")).toBeNull();
-        expect(mocks.getCachedFooter).not.toHaveBeenCalled();
     });
 });
 
@@ -303,32 +248,5 @@ describe("page header", () => {
         await renderPage();
 
         expect(mocks.getCachedHeader).toHaveBeenCalledWith(3, "cs");
-    });
-});
-
-describe("system pages header", () => {
-    it("uses the header chosen in Site settings", async () => {
-        mocks.settings.systemHeader = 3;
-
-        await renderTree(
-            SystemHeader({ children: <main>404</main>, locale: "en" }),
-        );
-
-        expect(mocks.getCachedHeader).toHaveBeenCalledWith(3, "en");
-        expect(screen.getByRole("banner")).toBeTruthy();
-        expect(screen.getByRole("main")).toBeTruthy();
-        expect(zeroHeaderHeight()).toBeUndefined();
-    });
-
-    it("renders the route without a header when none is configured", async () => {
-        await renderTree(
-            SystemHeader({ children: <main>404</main>, locale: "cs" }),
-        );
-
-        expect(mocks.getCachedHeader).not.toHaveBeenCalled();
-        expect(screen.queryByRole("banner")).toBeNull();
-        expect(zeroHeaderHeight()?.contains(screen.getByRole("main"))).toBe(
-            true,
-        );
     });
 });

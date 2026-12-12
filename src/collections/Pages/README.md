@@ -159,11 +159,12 @@ states what deleting it does (`SystemPagesNotice`); Payload's delete dialog
 offers no per-collection text.
 
 The layout no longer renders the header. `PageTemplate` wraps the page in
-`PageHeader`, which renders the header before the article; system routes use
-`SystemHeader`. Without a header the wrapper sets `--site-header-height: 0px`,
-so a hero no longer pulls up under a missing header and form anchors scroll to
-the top. Both read the header by ID through `getCachedHeader`, tagged
-`header_{id}` and `headers`. Editing or deleting a header expires its tag,
+`PageFrame` (`src/components/PageFrame`), which renders the header before the
+article and the footer after it; system routes use `<PageFrame system>`, which
+takes both from Site settings. Without a header the frame sets
+`--site-header-height: 0px`, so a hero no longer pulls up under a missing
+header and form anchors scroll to the top. The header is read by ID through
+`headerPart.getCached`, tagged `header_{id}` and `headers`. Editing or deleting a header expires its tag,
 which refreshes every page and system route that rendered it. Changing a
 page's header revalidates that page only; changing Site settings expires
 `global_site-settings`. URL changes of linked pages and media edits expire the
@@ -195,9 +196,9 @@ for them, its sidebar shows a notice with a link to Site settings that also
 states what deleting it does (`SystemPagesNotice`); Payload's delete dialog
 offers no per-collection text.
 
-The layout no longer renders the footer. `PageTemplate` renders `PageFooter`
-after the article; system routes render `SystemFooter`. Both read the footer by
-ID through `getCachedFooter`, tagged `footer_{id}` and `footers`. Editing or
+The layout no longer renders the footer; `PageFrame` renders it after the
+content (see Headers). It reads the footer by ID through `footerPart.getCached`,
+tagged `footer_{id}` and `footers`. Editing or
 deleting a footer expires its tag, which refreshes every page and system route
 that rendered it. Changing a page's footer revalidates that page only; changing
 Site settings expires `global_site-settings`. URL changes of linked pages and
@@ -206,3 +207,15 @@ media edits expire the shared `footers` tag.
 The `20261212_100404_separate_footers` migration moved the former Footer global
 into the record "Hlavní", assigned it to all pages, their versions and Site
 settings, and dropped the hidden legacy fields (`tagline`, `columns`, `navItems`).
+
+# Layout parts
+
+Headers and footers share one implementation in `src/layoutParts`.
+`defineLayoutPart` (in `collections/{Headers,Footers}/part.ts`) names the
+collection, the page field and the Site settings field, and provides the cache
+tags, `relationId`, `getCached` and the revalidation hooks.
+`layoutPartCollection` adds the shared collection config (access, `title`, the
+`usedBy` join, `SystemPagesNotice`, hooks, admin texts under `csf:{slug}`), so
+`Headers` and `Footers` declare only their content fields. `layoutPartField`
+builds the selection field for pages (with the missing-selection warning) and
+for Site settings. Site settings depend on the parts, never the reverse.

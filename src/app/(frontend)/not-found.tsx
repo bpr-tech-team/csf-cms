@@ -1,14 +1,13 @@
 import Link from "next/link";
 import React from "react";
 
-import { SystemFooter } from "@/collections/Footers/PageFooter";
-import { SystemHeader } from "@/collections/Headers/PageHeader";
+import { PageFrame } from "@/components/PageFrame";
 import { Button } from "@/components/ui/button";
 import { applyTypography } from "@/utilities/typography";
 
 export default function NotFound() {
     return (
-        <SystemHeader locale="cs">
+        <PageFrame locale="cs" system>
             <main className="flex-1 bg-ink-900 text-paper-0" data-theme="dark">
                 <div className="container py-28">
                     <div className="prose prose-invert max-w-none">
@@ -20,7 +19,6 @@ export default function NotFound() {
                     </Button>
                 </div>
             </main>
-            <SystemFooter locale="cs" />
-        </SystemHeader>
+        </PageFrame>
     );
 }

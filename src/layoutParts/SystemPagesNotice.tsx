@@ -2,29 +2,30 @@ import Link from "next/link";
 import type { UIFieldServerProps } from "payload";
 import { formatAdminURL } from "payload/shared";
 
-import { translateCsf } from "@/i18n/admin";
-import {
-    isSelectedForSystemPages,
-    type SystemPagesPart,
-} from "./systemPagesSelection";
+import { translateCsf, type CsfTranslationKey } from "@/i18n/admin";
+import type { SiteSettings } from "@/payload-types";
+import { isSelectedForSystemPages } from "./systemPagesSelection";
 
-const noticeKeys = {
-    header: "csf:headers:systemPagesNotice",
-    footer: "csf:footers:systemPagesNotice",
-} as const;
+export type SystemPagesNoticeProps = {
+    noticeKey: CsfTranslationKey;
+    systemSettingField: keyof SiteSettings & string;
+};
 
 /**
- * Sidebar notice on a header or footer selected for system pages in Site
+ * Sidebar notice on a layout part record selected for system pages in Site
  * settings. Payload's delete dialog cannot be extended per collection, so the
  * notice spells out what deleting the record does to those pages.
  */
 export async function SystemPagesNotice({
     id,
-    part,
+    noticeKey,
     req,
-}: UIFieldServerProps & { part: SystemPagesPart }) {
+    systemSettingField,
+}: UIFieldServerProps & SystemPagesNoticeProps) {
     if (id === undefined) return null;
-    if (!(await isSelectedForSystemPages({ id, part, req }))) return null;
+    if (!(await isSelectedForSystemPages({ id, req, systemSettingField }))) {
+        return null;
+    }
 
     const { t } = req.i18n;
 
@@ -40,7 +41,7 @@ export async function SystemPagesNotice({
                 padding: "calc(var(--base) / 2) calc(var(--base) * 0.75)",
             }}
         >
-            <p style={{ margin: 0 }}>{translateCsf(t, noticeKeys[part])}</p>
+            <p style={{ margin: 0 }}>{translateCsf(t, noticeKey)}</p>
             <Link
                 href={formatAdminURL({
                     adminRoute: req.payload.config.routes.admin,

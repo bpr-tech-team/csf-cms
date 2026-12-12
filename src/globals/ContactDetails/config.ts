@@ -2,7 +2,7 @@ import type { GlobalConfig, PayloadRequest } from "payload";
 
 import { authenticated } from "@/access/authenticated";
 import { revalidateContactDetails } from "./hooks/revalidateContactDetails";
-import { adminText, translateCsf } from "@/i18n/admin";
+import { adminStaticText, adminText, translateCsf } from "@/i18n/admin";
 
 export const ContactDetails: GlobalConfig = {
     slug: "contact-details",
@@ -10,7 +10,7 @@ export const ContactDetails: GlobalConfig = {
     label: adminText("csf:globals:contactDetails:label"),
     access: { read: () => true, update: authenticated },
     admin: {
-        description: adminText("csf:globals:contactDetails:description"),
+        description: adminStaticText("csf:globals:contactDetails:description"),
     },
     fields: [
         {

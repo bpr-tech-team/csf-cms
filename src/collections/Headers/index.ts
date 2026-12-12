@@ -1,14 +1,10 @@
-import type { CollectionConfig, Field } from "payload";
+import type { Field } from "payload";
 
-import { authenticated } from "@/access/authenticated";
-import { disableFallbackLocaleOnUpdate } from "@/hooks/disableFallbackLocaleOnUpdate";
 import { link } from "@/fields/link";
 import { contentIcon } from "@/fields/contentIcon";
-import { adminText, globalsNavGroup } from "@/i18n/admin";
-import {
-    revalidateHeader,
-    revalidateHeaderAfterDelete,
-} from "./hooks/revalidateHeader";
+import { adminText } from "@/i18n/admin";
+import { layoutPartCollection } from "@/layoutParts/layoutPartCollection";
+import { headerPart } from "./part";
 
 const dropdownFields = (standalone = false): Field[] => [
     {
@@ -65,30 +61,8 @@ const dropdownFields = (standalone = false): Field[] => [
     }),
 ];
 
-export const Headers: CollectionConfig<"headers"> = {
-    slug: "headers",
-    access: {
-        create: authenticated,
-        delete: authenticated,
-        read: () => true,
-        update: authenticated,
-    },
-    admin: {
-        group: globalsNavGroup,
-        defaultColumns: ["title", "updatedAt"],
-        description: adminText("csf:headers:description"),
-        useAsTitle: "title",
-    },
+export const Headers = layoutPartCollection(headerPart, {
     fields: [
-        {
-            name: "title",
-            type: "text",
-            required: true,
-            label: adminText("csf:headers:title"),
-            admin: {
-                description: adminText("csf:headers:titleDescription"),
-            },
-        },
         {
             name: "navItems",
             type: "array",
@@ -181,39 +155,5 @@ export const Headers: CollectionConfig<"headers"> = {
                 label: adminText("csf:headers:contactLink"),
             },
         }),
-        {
-            name: "systemPagesNotice",
-            type: "ui",
-            admin: {
-                position: "sidebar",
-                components: {
-                    Field: {
-                        path: "@/globals/SiteSettings/SystemPagesNotice#SystemPagesNotice",
-                        serverProps: { part: "header" },
-                    },
-                },
-            },
-        },
-        {
-            name: "usedBy",
-            type: "join",
-            collection: "pages",
-            on: "header",
-            label: adminText("csf:headers:usedBy"),
-            admin: {
-                allowCreate: false,
-                defaultColumns: ["title", "pageType", "slug", "_status"],
-                position: "sidebar",
-            },
-        },
     ],
-    hooks: {
-        beforeOperation: [disableFallbackLocaleOnUpdate],
-        afterChange: [revalidateHeader],
-        afterDelete: [revalidateHeaderAfterDelete],
-    },
-    labels: {
-        singular: adminText("csf:headers:singular"),
-        plural: adminText("csf:headers:plural"),
-    },
-};
+});

@@ -3418,6 +3418,8 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   createdAt?: T;
 }
 /**
+ * Shared contacts for the website and all languages. Footer contact blocks use these values automatically. Empty values are hidden.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "contact-details".
  */
@@ -3438,6 +3440,8 @@ export interface ContactDetails {
   createdAt?: string | null;
 }
 /**
+ * Cookie banner texts and the list of cookies in use. An empty field uses the default text. Buttons and categories are set in code. Contact a developer when adding a service: it must be connected to the consent and visitors must be asked again.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "cookie-consent".
  */

@@ -5,8 +5,7 @@ import { getRelatedPostCards } from "@/utilities/postCards";
 import { PayloadRedirects } from "@/components/PayloadRedirects";
 import { LivePreviewListener } from "@/components/LivePreviewListener";
 import { RenderBlocks } from "@/blocks/RenderBlocks";
-import { PageFooter } from "@/collections/Footers/PageFooter";
-import { PageHeader } from "@/collections/Headers/PageHeader";
+import { PageFrame } from "@/components/PageFrame";
 import { HERO_BLOCK_TYPES } from "@/fields/validateContentLayout";
 import type { AppLocale } from "@/i18n/config";
 import { defaultLocale, withLocalePrefix } from "@/i18n/config";
@@ -98,7 +97,7 @@ export async function PageTemplate({
     );
 
     return (
-        <PageHeader header={page.header} locale={locale}>
+        <PageFrame footer={page.footer} header={page.header} locale={locale}>
             <article>
                 <PayloadRedirects disableNotFound locale={locale} url={url} />
 
@@ -119,8 +118,7 @@ export async function PageTemplate({
                     draft={draft}
                 />
             </article>
-            <PageFooter footer={page.footer} locale={locale} />
-        </PageHeader>
+        </PageFrame>
     );
 }
 

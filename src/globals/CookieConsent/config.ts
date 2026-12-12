@@ -9,7 +9,7 @@ import {
 import { COOKIE_SETTINGS_HASH } from "@/cookie-consent/settingsLink";
 import { defaultLocale, isLocale } from "@/i18n/config";
 import { revalidateCookieConsent } from "./hooks/revalidateCookieConsent";
-import { adminText } from "@/i18n/admin";
+import { adminStaticText, adminText } from "@/i18n/admin";
 
 const contentLocale = (locale?: string) =>
     isLocale(locale) ? locale : defaultLocale;
@@ -34,7 +34,7 @@ export const CookieConsent: GlobalConfig = {
     label: adminText("csf:globals:cookieConsent:label"),
     access: { read: () => true, update: authenticated },
     admin: {
-        description: adminText("csf:globals:cookieConsent:description"),
+        description: adminStaticText("csf:globals:cookieConsent:description"),
     },
     fields: [
         {

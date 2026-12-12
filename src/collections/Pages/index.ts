@@ -24,7 +24,9 @@ import { postTabs } from "@/fields/postTabs";
 import { postCardSelect } from "@/utilities/postCards";
 
 import { seoFields } from "@/fields/seo";
-import { layoutPartFields } from "./layoutPartFields";
+import { layoutPartField } from "@/layoutParts/layoutPartField";
+import { footerPart } from "@/collections/Footers/part";
+import { headerPart } from "@/collections/Headers/part";
 import { adminText } from "@/i18n/admin";
 
 export const Pages: CollectionConfig<"pages"> = {
@@ -105,16 +107,14 @@ export const Pages: CollectionConfig<"pages"> = {
             label: adminText("csf:collections:pages:publishedAt:label"),
         },
         slugField({ localized: true }),
-        ...layoutPartFields({
-            name: "header",
-            relationTo: "headers",
+        ...layoutPartField(headerPart, {
+            placement: "page",
             label: "csf:pages:header",
             description: "csf:pages:headerDescription",
             missingMessage: "csf:pages:headerMissing",
         }),
-        ...layoutPartFields({
-            name: "footer",
-            relationTo: "footers",
+        ...layoutPartField(footerPart, {
+            placement: "page",
             label: "csf:pages:footer",
             description: "csf:pages:footerDescription",
             missingMessage: "csf:pages:footerMissing",
