@@ -1,17 +1,21 @@
 "use client";
 import { Header } from "@/payload-types";
-import { RowLabelProps, useRowLabel } from "@payloadcms/ui";
+import type { CsfTranslationKey } from "@/i18n/admin";
+import { RowLabelProps, useRowLabel, useTranslation } from "@payloadcms/ui";
 
 export const RowLabel: React.FC<RowLabelProps> = () => {
-    const data = useRowLabel<NonNullable<Header["navItems"]>[number]>();
+    const { data, rowNumber } =
+        useRowLabel<NonNullable<Header["navItems"]>[number]>();
+    const { t } = useTranslation<object, CsfTranslationKey>();
 
     const title =
-        data?.data?.itemType === "dropdown"
-            ? data.data.label
-            : data?.data?.link?.label;
+        data?.itemType === "dropdown" ? data.label : data?.link?.label;
     const label = title
-        ? `Položka navigace ${data.rowNumber !== undefined ? data.rowNumber + 1 : ""}: ${title}`
-        : "Řádek";
+        ? t("csf:headers:navItemRow", {
+              number: (rowNumber ?? 0) + 1,
+              title,
+          })
+        : t("csf:headers:emptyRow");
 
     return <div>{label}</div>;
 };

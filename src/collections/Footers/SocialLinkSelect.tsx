@@ -1,7 +1,14 @@
 "use client";
 
-import { FieldError, SelectInput, useField } from "@payloadcms/ui";
+import {
+    FieldError,
+    SelectInput,
+    useField,
+    useTranslation,
+} from "@payloadcms/ui";
 import type { OptionObject, TextFieldClientProps } from "payload";
+
+import type { CsfTranslationKey } from "@/i18n/admin";
 
 export function SocialLinkSelect({
     field,
@@ -11,6 +18,7 @@ export function SocialLinkSelect({
 }: TextFieldClientProps & { options: OptionObject[] }) {
     const { value, setValue, showError, errorMessage, disabled } =
         useField<string>({ path });
+    const { t } = useTranslation<object, CsfTranslationKey>();
 
     return (
         <SelectInput
@@ -35,7 +43,9 @@ export function SocialLinkSelect({
                     ? [
                           ...options,
                           {
-                              label: "Odkaz byl odstraněn — vyberte jiný",
+                              label: t(
+                                  "csf:footers:contacts:socialLinkRemoved",
+                              ),
                               value,
                           },
                       ]

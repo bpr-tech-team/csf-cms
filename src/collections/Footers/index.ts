@@ -2,6 +2,7 @@ import type { CollectionConfig } from "payload";
 
 import { authenticated } from "@/access/authenticated";
 import { disableFallbackLocaleOnUpdate } from "@/hooks/disableFallbackLocaleOnUpdate";
+import { adminText, globalsNavGroup } from "@/i18n/admin";
 import { footerBlocks } from "./blocks";
 import {
     revalidateFooter,
@@ -17,13 +18,9 @@ export const Footers: CollectionConfig<"footers"> = {
         update: authenticated,
     },
     admin: {
-        // Must match the globals nav label (src/i18n/admin.ts and Payload's English default) to share its section.
-        group: { cs: "Globální obsah", en: "Globals" },
+        group: globalsNavGroup,
         defaultColumns: ["title", "updatedAt"],
-        description: {
-            cs: "Stránka zobrazí patičku vybranou v jejím nastavení. Systémové stránky (seznam článků, 404, zákaznická zóna) používají patičku z Nastavení webu. Po smazání patičky se stránky, které ji používaly, zobrazí bez patičky.",
-            en: "A page shows the footer selected in its settings. System pages (post list, 404, customer zone) use the footer from Site settings. Pages using a deleted footer are shown without a footer.",
-        },
+        description: adminText("csf:footers:description"),
         useAsTitle: "title",
     },
     fields: [
@@ -31,28 +28,22 @@ export const Footers: CollectionConfig<"footers"> = {
             name: "title",
             type: "text",
             required: true,
-            label: { cs: "Název", en: "Title" },
+            label: adminText("csf:footers:title"),
             admin: {
-                description: {
-                    cs: "Interní název pro výběr patičky na stránkách. Na webu se nezobrazuje.",
-                    en: "Internal name used to pick the footer on pages. Not shown on the website.",
-                },
+                description: adminText("csf:footers:titleDescription"),
             },
         },
         {
             name: "layout",
             type: "array",
-            label: { cs: "Sloupce patičky", en: "Footer columns" },
+            label: adminText("csf:footers:columns"),
             labels: {
-                singular: { cs: "Sloupec", en: "Column" },
-                plural: { cs: "Sloupce", en: "Columns" },
+                singular: adminText("csf:footers:column"),
+                plural: adminText("csf:footers:columnsPlural"),
             },
             admin: {
                 initCollapsed: true,
-                description: {
-                    cs: "Pořadí sloupců a bloků můžete měnit přetažením. Na mobilu se sloupce zobrazí pod sebou v opačném pořadí. Prázdný sloupec rezervuje místo pouze na široké obrazovce.",
-                    en: "Drag to reorder columns and their blocks. Columns stack in reverse order on mobile. An empty column reserves space only on wide screens.",
-                },
+                description: adminText("csf:footers:columnsDescription"),
                 components: {
                     RowLabel: "@/collections/Footers/RowLabel#ColumnRowLabel",
                 },
@@ -62,23 +53,36 @@ export const Footers: CollectionConfig<"footers"> = {
                     name: "heading",
                     type: "text",
                     localized: true,
-                    label: { cs: "Nadpis sloupce", en: "Column heading" },
+                    label: adminText("csf:footers:columnHeading"),
                 },
                 {
                     name: "content",
                     type: "blocks",
-                    label: { cs: "Obsah sloupce", en: "Column content" },
+                    label: adminText("csf:footers:columnContent"),
                     blocks: footerBlocks,
                     admin: { initCollapsed: true },
                 },
             ],
         },
         {
+            name: "systemPagesNotice",
+            type: "ui",
+            admin: {
+                position: "sidebar",
+                components: {
+                    Field: {
+                        path: "@/globals/SiteSettings/SystemPagesNotice#SystemPagesNotice",
+                        serverProps: { part: "footer" },
+                    },
+                },
+            },
+        },
+        {
             name: "usedBy",
             type: "join",
             collection: "pages",
             on: "footer",
-            label: { cs: "Použito na stránkách", en: "Used on pages" },
+            label: adminText("csf:footers:usedBy"),
             admin: {
                 allowCreate: false,
                 defaultColumns: ["title", "pageType", "slug", "_status"],
@@ -92,7 +96,7 @@ export const Footers: CollectionConfig<"footers"> = {
         afterDelete: [revalidateFooterAfterDelete],
     },
     labels: {
-        singular: { cs: "Patička", en: "Footer" },
-        plural: { cs: "Patičky", en: "Footers" },
+        singular: adminText("csf:footers:singular"),
+        plural: adminText("csf:footers:plural"),
     },
 };

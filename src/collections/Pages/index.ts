@@ -116,24 +116,16 @@ export const Pages: CollectionConfig<"pages"> = {
         ...layoutPartFields({
             name: "header",
             relationTo: "headers",
-            label: { cs: "Hlavička", en: "Header" },
-            description: {
-                cs: "Hlavičku spravujete v sekci Hlavičky. Platí pro všechny jazykové verze stránky.",
-                en: "Manage headers in the Headers section. Applies to all language versions of the page.",
-            },
-            missingMessage:
-                "Stránka nemá vybranou hlavičku a na webu se zobrazí bez ní.",
+            label: "csf:pages:header",
+            description: "csf:pages:headerDescription",
+            missingMessage: "csf:pages:headerMissing",
         }),
         ...layoutPartFields({
             name: "footer",
             relationTo: "footers",
-            label: { cs: "Patička", en: "Footer" },
-            description: {
-                cs: "Patičku spravujete v sekci Patičky. Platí pro všechny jazykové verze stránky.",
-                en: "Manage footers in the Footers section. Applies to all language versions of the page.",
-            },
-            missingMessage:
-                "Stránka nemá vybranou patičku a na webu se zobrazí bez ní.",
+            label: "csf:pages:footer",
+            description: "csf:pages:footerDescription",
+            missingMessage: "csf:pages:footerMissing",
         }),
     ],
     hooks: {

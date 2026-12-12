@@ -1,12 +1,13 @@
 import type { GlobalConfig } from "payload";
 
 import { authenticated } from "@/access/authenticated";
+import { adminText } from "@/i18n/admin";
 import { revalidateSiteSettings } from "./hooks/revalidateSiteSettings";
 
 export const SiteSettings: GlobalConfig = {
     slug: "site-settings",
     typescript: { interface: "SiteSettings" },
-    label: { cs: "Nastavení webu", en: "Site settings" },
+    label: adminText("csf:siteSettings:label"),
     access: { read: () => true, update: authenticated },
     fields: [
         {
@@ -15,15 +16,11 @@ export const SiteSettings: GlobalConfig = {
             relationTo: "headers",
             // Rendering fetches the header by ID through its own cache tag.
             maxDepth: 0,
-            label: {
-                cs: "Hlavička systémových stránek",
-                en: "System pages header",
-            },
+            label: adminText("csf:siteSettings:systemHeader"),
             admin: {
-                description: {
-                    cs: "Použije se na stránkách, které nejsou spravované v sekci Stránky: seznam článků, stránka 404 a zákaznická zóna servisu. Bez výběru se tyto stránky zobrazí bez hlavičky.",
-                    en: "Used on pages not managed in Pages: the post list, the 404 page and the service customer zone. Without a selection these pages have no header.",
-                },
+                description: adminText(
+                    "csf:siteSettings:systemHeaderDescription",
+                ),
             },
         },
         {
@@ -32,15 +29,11 @@ export const SiteSettings: GlobalConfig = {
             relationTo: "footers",
             // Rendering fetches the footer by ID through its own cache tag.
             maxDepth: 0,
-            label: {
-                cs: "Patička systémových stránek",
-                en: "System pages footer",
-            },
+            label: adminText("csf:siteSettings:systemFooter"),
             admin: {
-                description: {
-                    cs: "Použije se na stránkách, které nejsou spravované v sekci Stránky: seznam článků, stránka 404 a zákaznická zóna servisu. Bez výběru se tyto stránky zobrazí bez patičky.",
-                    en: "Used on pages not managed in Pages: the post list, the 404 page and the service customer zone. Without a selection these pages have no footer.",
-                },
+                description: adminText(
+                    "csf:siteSettings:systemFooterDescription",
+                ),
             },
         },
     ],

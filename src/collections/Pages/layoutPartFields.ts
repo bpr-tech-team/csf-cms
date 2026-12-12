@@ -1,6 +1,6 @@
 import type { CollectionSlug, Field } from "payload";
 
-type LocalizedText = { cs: string; en: string };
+import { adminText, type CsfTranslationKey } from "@/i18n/admin";
 
 /**
  * Sidebar selection of a shared page part (header, footer) plus a warning shown
@@ -14,9 +14,9 @@ export const layoutPartFields = ({
     name,
     relationTo,
 }: {
-    description: LocalizedText;
-    label: LocalizedText;
-    missingMessage: string;
+    description: CsfTranslationKey;
+    label: CsfTranslationKey;
+    missingMessage: CsfTranslationKey;
     name: string;
     relationTo: CollectionSlug;
 }): Field[] => [
@@ -26,8 +26,8 @@ export const layoutPartFields = ({
         relationTo,
         // Rendering fetches the part by ID through its own cache tag.
         maxDepth: 0,
-        label,
-        admin: { position: "sidebar", description },
+        label: adminText(label),
+        admin: { position: "sidebar", description: adminText(description) },
     },
     {
         name: `${name}MissingWarning`,
@@ -38,7 +38,7 @@ export const layoutPartFields = ({
             components: {
                 Field: {
                     path: "@/collections/Pages/MissingSelectionWarning#MissingSelectionWarning",
-                    clientProps: { message: missingMessage },
+                    clientProps: { messageKey: missingMessage },
                 },
             },
         },

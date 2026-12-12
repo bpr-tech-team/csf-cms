@@ -1,6 +1,8 @@
 import type { ArrayFieldValidation, Block } from "payload";
 import { array } from "payload/shared";
 
+import { adminText, translateCsf } from "@/i18n/admin";
+
 const validatePoints: ArrayFieldValidation = async (value, options) => {
     const result = await array(value, options);
     if (result !== true || !Array.isArray(value)) return result;
@@ -18,7 +20,10 @@ const validatePoints: ArrayFieldValidation = async (value, options) => {
         if (typeof branch === "number" || typeof branch === "string") {
             const id = String(branch);
             if (branches.has(id)) {
-                return "Každou pobočku lze na mapu přidat pouze jednou.";
+                return translateCsf(
+                    options.req.t,
+                    "csf:footers:branchesMap:duplicateBranch",
+                );
             }
             branches.add(id);
         }
@@ -31,8 +36,8 @@ export const FooterBranchesMap: Block = {
     slug: "footerBranchesMap",
     interfaceName: "FooterBranchesMapBlock",
     labels: {
-        singular: { cs: "Mapa poboček", en: "Branches map" },
-        plural: { cs: "Mapy poboček", en: "Branch maps" },
+        singular: adminText("csf:footers:branchesMap:singular"),
+        plural: adminText("csf:footers:branchesMap:plural"),
     },
     fields: [
         {
@@ -41,17 +46,16 @@ export const FooterBranchesMap: Block = {
             required: true,
             minRows: 1,
             maxRows: 5,
-            label: { cs: "Body na mapě", en: "Map points" },
+            label: adminText("csf:footers:branchesMap:points"),
             labels: {
-                singular: { cs: "Bod", en: "Point" },
-                plural: { cs: "Body", en: "Points" },
+                singular: adminText("csf:footers:branchesMap:point"),
+                plural: adminText("csf:footers:branchesMap:pointsPlural"),
             },
             validate: validatePoints,
             admin: {
-                description: {
-                    cs: "Vyberte pobočky a jejich pořadí. Pozice na mapě, název a odkaz se přebírají ze stránky pobočky. Nezveřejněné pobočky a pobočky bez pozice na mapě se nezobrazí.",
-                    en: "Choose branches and their order. Map positions, names and links come from each branch page. Unpublished branches and branches without a map position are hidden.",
-                },
+                description: adminText(
+                    "csf:footers:branchesMap:pointsDescription",
+                ),
             },
             fields: [
                 {
@@ -61,7 +65,7 @@ export const FooterBranchesMap: Block = {
                     // A deleted branch clears this relation without blocking deletion.
                     maxDepth: 0,
                     filterOptions: { pageType: { equals: "branch" } },
-                    label: { cs: "Stránka pobočky", en: "Branch page" },
+                    label: adminText("csf:footers:branchesMap:branch"),
                 },
             ],
         },

@@ -1,6 +1,18 @@
+"use client";
+
+import { useTranslation } from "@payloadcms/ui";
+
+import type { CsfTranslationKey } from "@/i18n/admin";
+
 // Shown by a sidebar UI field only while the related selection is empty.
-// The `message` comes from the field's `clientProps`.
-export function MissingSelectionWarning({ message }: { message: string }) {
+// The `messageKey` comes from the field's `clientProps`.
+export function MissingSelectionWarning({
+    messageKey,
+}: {
+    messageKey: CsfTranslationKey;
+}) {
+    const { t } = useTranslation<object, CsfTranslationKey>();
+
     return (
         <p
             role="note"
@@ -13,7 +25,7 @@ export function MissingSelectionWarning({ message }: { message: string }) {
                 padding: "calc(var(--base) / 2) calc(var(--base) * 0.75)",
             }}
         >
-            {message}
+            {t(messageKey)}
         </p>
     );
 }

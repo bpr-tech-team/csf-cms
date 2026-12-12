@@ -27,6 +27,7 @@ import { MissingSelectionWarning as MissingSelectionWarning_0b4c94bfdb5089dc603e
 import { PageTypeTabs as PageTypeTabs_a68e781c6fbce053786a72d7b44584ff } from '@/components/PageTypeViews'
 import { PageTypeListView as PageTypeListView_a68e781c6fbce053786a72d7b44584ff } from '@/components/PageTypeViews'
 import { RowLabel as RowLabel_6939ecd27ce7684a38f6da08674a9e9e } from '@/collections/Headers/RowLabel'
+import { SystemPagesNotice as SystemPagesNotice_91a8f1d38e4675980f83a56c3636d9b4 } from '@/globals/SiteSettings/SystemPagesNotice'
 import { SocialLinkField as SocialLinkField_249e54ca66ac714d08a26b5bb31464e3 } from '@/collections/Footers/SocialLinkField'
 import { ColumnRowLabel as ColumnRowLabel_a15b2afae33ad0c2566306ec20876190 } from '@/collections/Footers/RowLabel'
 import { FolderTableCell as FolderTableCell_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
@@ -71,6 +72,7 @@ export const importMap = {
   "@/components/PageTypeViews#PageTypeTabs": PageTypeTabs_a68e781c6fbce053786a72d7b44584ff,
   "@/components/PageTypeViews#PageTypeListView": PageTypeListView_a68e781c6fbce053786a72d7b44584ff,
   "@/collections/Headers/RowLabel#RowLabel": RowLabel_6939ecd27ce7684a38f6da08674a9e9e,
+  "@/globals/SiteSettings/SystemPagesNotice#SystemPagesNotice": SystemPagesNotice_91a8f1d38e4675980f83a56c3636d9b4,
   "@/collections/Footers/SocialLinkField#SocialLinkField": SocialLinkField_249e54ca66ac714d08a26b5bb31464e3,
   "@/collections/Footers/RowLabel#ColumnRowLabel": ColumnRowLabel_a15b2afae33ad0c2566306ec20876190,
   "@payloadcms/next/rsc#FolderTableCell": FolderTableCell_f9c02e79a4aed9a3924487c0cd4cafb1,

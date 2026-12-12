@@ -153,6 +153,10 @@ renders without one, and the admin shows a warning. Routes not backed by a page
 
 Each header lists the pages using it (`usedBy` join). Deleting a header is
 allowed: the database clears the reference and those pages render without it.
+The join cannot list system routes, so when Site settings select the header
+for them, its sidebar shows a notice with a link to Site settings that also
+states what deleting it does (`SystemPagesNotice`); Payload's delete dialog
+offers no per-collection text.
 
 The layout no longer renders the header. `PageTemplate` wraps the page in
 `PageHeader`, which renders the header before the article; system routes use
@@ -186,6 +190,10 @@ a page (post list and its pagination, 404, the service customer zone) use
 
 Each footer lists the pages using it (`usedBy` join). Deleting a footer is
 allowed: the database clears the reference and those pages render without it.
+The join cannot list system routes, so when Site settings select the footer
+for them, its sidebar shows a notice with a link to Site settings that also
+states what deleting it does (`SystemPagesNotice`); Payload's delete dialog
+offers no per-collection text.
 
 The layout no longer renders the footer. `PageTemplate` renders `PageFooter`
 after the article; system routes render `SystemFooter`. Both read the footer by

@@ -2,6 +2,7 @@ import type { Block } from "payload";
 
 import { link } from "@/fields/link";
 import { contentIcon } from "@/fields/contentIcon";
+import { adminText } from "@/i18n/admin";
 import { FooterBranchesMap } from "./BranchesMap/config";
 
 export const footerBlocks: Block[] = [
@@ -10,31 +11,25 @@ export const footerBlocks: Block[] = [
         slug: "footerBrand",
         interfaceName: "FooterBrandBlock",
         labels: {
-            singular: { cs: "Logo a popis", en: "Logo and description" },
-            plural: { cs: "Loga a popisy", en: "Logos and descriptions" },
+            singular: adminText("csf:footers:brand:singular"),
+            plural: adminText("csf:footers:brand:plural"),
         },
         fields: [
             {
                 name: "logo",
                 type: "upload",
                 relationTo: "media",
-                label: { cs: "Logo", en: "Logo" },
+                label: adminText("csf:footers:brand:logo"),
                 filterOptions: { mimeType: { contains: "image/" } },
                 admin: {
-                    description: {
-                        cs: "Bez obrázku se použije výchozí logo CSF.",
-                        en: "Uses the default CSF logo when no image is selected.",
-                    },
+                    description: adminText("csf:footers:brand:logoDescription"),
                 },
             },
             {
                 name: "description",
                 type: "textarea",
                 localized: true,
-                label: {
-                    cs: "Popis pod logem",
-                    en: "Description below the logo",
-                },
+                label: adminText("csf:footers:brand:description"),
             },
         ],
     },
@@ -42,17 +37,17 @@ export const footerBlocks: Block[] = [
         slug: "footerContacts",
         interfaceName: "FooterContactsBlock",
         labels: {
-            singular: { cs: "Kontakty", en: "Contacts" },
-            plural: { cs: "Kontaktní bloky", en: "Contact blocks" },
+            singular: adminText("csf:footers:contacts:singular"),
+            plural: adminText("csf:footers:contacts:plural"),
         },
         fields: [
             {
                 name: "items",
                 type: "array",
-                label: { cs: "Zobrazené kontakty", en: "Displayed contacts" },
+                label: adminText("csf:footers:contacts:items"),
                 labels: {
-                    singular: { cs: "Kontakt", en: "Contact" },
-                    plural: { cs: "Kontakty", en: "Contacts" },
+                    singular: adminText("csf:footers:contacts:item"),
+                    plural: adminText("csf:footers:contacts:itemsPlural"),
                 },
                 defaultValue: [
                     {
@@ -78,10 +73,9 @@ export const footerBlocks: Block[] = [
                     },
                 ],
                 admin: {
-                    description: {
-                        cs: "Hodnoty se přebírají ze sekce Kontaktní údaje. Zde vybíráte zobrazené kontakty, sociální sítě, jejich pořadí a ikony.",
-                        en: "Uses the Contact details section. Choose which contacts and social links appear here, their order and their icons.",
-                    },
+                    description: adminText(
+                        "csf:footers:contacts:itemsDescription",
+                    ),
                 },
                 fields: [
                     {
@@ -89,25 +83,30 @@ export const footerBlocks: Block[] = [
                         type: "select",
                         required: true,
                         defaultValue: "phone",
-                        label: { cs: "Typ kontaktu", en: "Contact type" },
+                        label: adminText("csf:footers:contacts:kind"),
                         options: [
                             {
-                                label: { cs: "Telefon", en: "Phone" },
+                                label: adminText(
+                                    "csf:footers:contacts:kindPhone",
+                                ),
                                 value: "phone",
                             },
-                            { label: "Email", value: "email" },
                             {
-                                label: {
-                                    cs: "Sociální síť / další odkaz",
-                                    en: "Social network / other link",
-                                },
+                                label: adminText(
+                                    "csf:footers:contacts:kindEmail",
+                                ),
+                                value: "email",
+                            },
+                            {
+                                label: adminText(
+                                    "csf:footers:contacts:kindSocialLink",
+                                ),
                                 value: "socialLink",
                             },
                             {
-                                label: {
-                                    cs: "Datová schránka",
-                                    en: "Data box",
-                                },
+                                label: adminText(
+                                    "csf:footers:contacts:kindDataBox",
+                                ),
                                 value: "dataBox",
                             },
                         ],
@@ -116,32 +115,27 @@ export const footerBlocks: Block[] = [
                         name: "socialLinkId",
                         type: "text",
                         required: true,
-                        label: {
-                            cs: "Sociální síť / odkaz",
-                            en: "Social network / link",
-                        },
+                        label: adminText("csf:footers:contacts:socialLink"),
                         admin: {
                             condition: (_, siblingData) =>
                                 siblingData.kind === "socialLink",
                             components: {
                                 Field: "@/collections/Footers/SocialLinkField#SocialLinkField",
                             },
-                            description: {
-                                cs: "Odkazy spravujete v samostatné sekci Kontaktní údaje.",
-                                en: "Manage the available links in the separate Contact details section.",
-                            },
+                            description: adminText(
+                                "csf:footers:contacts:socialLinkDescription",
+                            ),
                         },
                     },
                     {
                         name: "label",
                         type: "text",
                         localized: true,
-                        label: { cs: "Vlastní popisek", en: "Custom label" },
+                        label: adminText("csf:footers:contacts:label"),
                         admin: {
-                            description: {
-                                cs: "Volitelný text před hodnotou kontaktu. U sociální sítě přepíše název odkazu.",
-                                en: "Optional text before the contact value. Overrides the link name for a social network.",
-                            },
+                            description: adminText(
+                                "csf:footers:contacts:labelDescription",
+                            ),
                         },
                     },
                     contentIcon({ defaultFontAwesome: "solid/phone" }),
@@ -153,8 +147,8 @@ export const footerBlocks: Block[] = [
         slug: "footerText",
         interfaceName: "FooterTextBlock",
         labels: {
-            singular: { cs: "Text", en: "Text" },
-            plural: { cs: "Textové bloky", en: "Text blocks" },
+            singular: adminText("csf:footers:text:singular"),
+            plural: adminText("csf:footers:text:plural"),
         },
         fields: [
             {
@@ -162,7 +156,7 @@ export const footerBlocks: Block[] = [
                 type: "richText",
                 localized: true,
                 required: true,
-                label: { cs: "Text", en: "Text" },
+                label: adminText("csf:footers:text:text"),
             },
         ],
     },
@@ -170,17 +164,17 @@ export const footerBlocks: Block[] = [
         slug: "footerLinks",
         interfaceName: "FooterLinksBlock",
         labels: {
-            singular: { cs: "Odkazy", en: "Links" },
-            plural: { cs: "Seznamy odkazů", en: "Link lists" },
+            singular: adminText("csf:footers:links:singular"),
+            plural: adminText("csf:footers:links:plural"),
         },
         fields: [
             {
                 name: "links",
                 type: "array",
-                label: { cs: "Odkazy", en: "Links" },
+                label: adminText("csf:footers:links:links"),
                 labels: {
-                    singular: { cs: "Odkaz", en: "Link" },
-                    plural: { cs: "Odkazy", en: "Links" },
+                    singular: adminText("csf:footers:links:link"),
+                    plural: adminText("csf:footers:links:linksPlural"),
                 },
                 fields: [link({ appearances: false })],
             },

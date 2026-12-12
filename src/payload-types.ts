@@ -269,13 +269,7 @@ export interface Page {
    */
   generateSlug?: boolean | null;
   slug: string;
-  /**
-   * Manage headers in the Headers section. Applies to all language versions of the page.
-   */
   header?: (number | null) | Header;
-  /**
-   * Manage footers in the Footers section. Applies to all language versions of the page.
-   */
   footer?: (number | null) | Footer;
   updatedAt: string;
   createdAt: string;
@@ -1829,16 +1823,11 @@ export interface User {
   collection: 'users';
 }
 /**
- * A page shows the header selected in its settings. System pages (post list, 404, customer zone) use the header from Site settings. Pages using a deleted header are shown without a header.
- *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "headers".
  */
 export interface Header {
   id: number;
-  /**
-   * Internal name used to pick the header on pages. Not shown on the website.
-   */
   title: string;
   navItems?:
     | {
@@ -1944,20 +1933,12 @@ export interface Header {
   createdAt: string;
 }
 /**
- * A page shows the footer selected in its settings. System pages (post list, 404, customer zone) use the footer from Site settings. Pages using a deleted footer are shown without a footer.
- *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "footers".
  */
 export interface Footer {
   id: number;
-  /**
-   * Internal name used to pick the footer on pages. Not shown on the website.
-   */
   title: string;
-  /**
-   * Drag to reorder columns and their blocks. Columns stack in reverse order on mobile. An empty column reserves space only on wide screens.
-   */
   layout?:
     | {
         heading?: string | null;
@@ -1980,9 +1961,6 @@ export interface Footer {
  * via the `definition` "FooterBranchesMapBlock".
  */
 export interface FooterBranchesMapBlock {
-  /**
-   * Choose branches and their order. Map positions, names and links come from each branch page. Unpublished branches and branches without a map position are hidden.
-   */
   points: {
     branch?: (number | null) | Page;
     id?: string | null;
@@ -1996,9 +1974,6 @@ export interface FooterBranchesMapBlock {
  * via the `definition` "FooterBrandBlock".
  */
 export interface FooterBrandBlock {
-  /**
-   * Uses the default CSF logo when no image is selected.
-   */
   logo?: (number | null) | Media;
   description?: string | null;
   id?: string | null;
@@ -2010,19 +1985,10 @@ export interface FooterBrandBlock {
  * via the `definition` "FooterContactsBlock".
  */
 export interface FooterContactsBlock {
-  /**
-   * Uses the Contact details section. Choose which contacts and social links appear here, their order and their icons.
-   */
   items?:
     | {
         kind: 'phone' | 'email' | 'socialLink' | 'dataBox';
-        /**
-         * Manage the available links in the separate Contact details section.
-         */
         socialLinkId?: string | null;
-        /**
-         * Optional text before the contact value. Overrides the link name for a social network.
-         */
         label?: string | null;
         icon: ContentIcon;
         id?: string | null;
@@ -3874,13 +3840,7 @@ export interface CookieConsent {
  */
 export interface SiteSettings {
   id: number;
-  /**
-   * Used on pages not managed in Pages: the post list, the 404 page and the service customer zone. Without a selection these pages have no header.
-   */
   systemHeader?: (number | null) | Header;
-  /**
-   * Used on pages not managed in Pages: the post list, the 404 page and the service customer zone. Without a selection these pages have no footer.
-   */
   systemFooter?: (number | null) | Footer;
   updatedAt?: string | null;
   createdAt?: string | null;

@@ -4,6 +4,7 @@ import { authenticated } from "@/access/authenticated";
 import { disableFallbackLocaleOnUpdate } from "@/hooks/disableFallbackLocaleOnUpdate";
 import { link } from "@/fields/link";
 import { contentIcon } from "@/fields/contentIcon";
+import { adminText, globalsNavGroup } from "@/i18n/admin";
 import {
     revalidateHeader,
     revalidateHeaderAfterDelete,
@@ -14,7 +15,7 @@ const dropdownFields = (standalone = false): Field[] => [
         name: "label",
         type: "text",
         required: true,
-        label: { cs: "Název menu", en: "Menu label" },
+        label: adminText("csf:headers:menuLabel"),
         admin: {
             condition: (_, siblingData) =>
                 standalone || siblingData?.itemType === "dropdown",
@@ -24,10 +25,10 @@ const dropdownFields = (standalone = false): Field[] => [
         name: "children",
         type: "array",
         labels: {
-            singular: { cs: "Odkaz", en: "link" },
-            plural: { cs: "Odkazy", en: "Links" },
+            singular: adminText("csf:headers:submenuLink"),
+            plural: adminText("csf:headers:submenuLinks"),
         },
-        label: { cs: "Odkazy v menu", en: "Submenu links" },
+        label: adminText("csf:headers:submenuLinksLabel"),
         minRows: 1,
         required: true,
         admin: {
@@ -43,10 +44,7 @@ const dropdownFields = (standalone = false): Field[] => [
     {
         name: "showOverviewLink",
         type: "checkbox",
-        label: {
-            cs: "Zobrazit odkaz na celý přehled",
-            en: "Show overview link",
-        },
+        label: adminText("csf:headers:showOverviewLink"),
         defaultValue: false,
         admin: {
             condition: (_, siblingData) =>
@@ -57,10 +55,7 @@ const dropdownFields = (standalone = false): Field[] => [
         appearances: false,
         overrides: {
             name: "overviewLink",
-            label: {
-                cs: "Odkaz na celý přehled",
-                en: "Overview link",
-            },
+            label: adminText("csf:headers:overviewLink"),
             admin: {
                 condition: (_, siblingData) =>
                     (standalone || siblingData?.itemType === "dropdown") &&
@@ -79,13 +74,9 @@ export const Headers: CollectionConfig<"headers"> = {
         update: authenticated,
     },
     admin: {
-        // Must match the globals nav label (src/i18n/admin.ts and Payload's English default) to share its section.
-        group: { cs: "Globální obsah", en: "Globals" },
+        group: globalsNavGroup,
         defaultColumns: ["title", "updatedAt"],
-        description: {
-            cs: "Stránka zobrazí hlavičku vybranou v jejím nastavení. Systémové stránky (seznam článků, 404, zákaznická zóna) používají hlavičku z Nastavení webu. Po smazání hlavičky se stránky, které ji používaly, zobrazí bez hlavičky.",
-            en: "A page shows the header selected in its settings. System pages (post list, 404, customer zone) use the header from Site settings. Pages using a deleted header are shown without a header.",
-        },
+        description: adminText("csf:headers:description"),
         useAsTitle: "title",
     },
     fields: [
@@ -93,20 +84,17 @@ export const Headers: CollectionConfig<"headers"> = {
             name: "title",
             type: "text",
             required: true,
-            label: { cs: "Název", en: "Title" },
+            label: adminText("csf:headers:title"),
             admin: {
-                description: {
-                    cs: "Interní název pro výběr hlavičky na stránkách. Na webu se nezobrazuje.",
-                    en: "Internal name used to pick the header on pages. Not shown on the website.",
-                },
+                description: adminText("csf:headers:titleDescription"),
             },
         },
         {
             name: "navItems",
             type: "array",
             labels: {
-                singular: { cs: "Položka navigace", en: "navigation item" },
-                plural: { cs: "Položky navigace", en: "Navigation items" },
+                singular: adminText("csf:headers:navItem"),
+                plural: adminText("csf:headers:navItems"),
             },
             fields: [
                 {
@@ -114,14 +102,14 @@ export const Headers: CollectionConfig<"headers"> = {
                     type: "select",
                     defaultValue: "link",
                     required: true,
-                    label: { cs: "Typ položky", en: "Item type" },
+                    label: adminText("csf:headers:itemType"),
                     options: [
-                        { label: { cs: "Odkaz", en: "Link" }, value: "link" },
                         {
-                            label: {
-                                cs: "Rozbalovací menu",
-                                en: "Dropdown menu",
-                            },
+                            label: adminText("csf:headers:itemTypeLink"),
+                            value: "link",
+                        },
+                        {
+                            label: adminText("csf:headers:itemTypeDropdown"),
                             value: "dropdown",
                         },
                     ],
@@ -137,10 +125,7 @@ export const Headers: CollectionConfig<"headers"> = {
                 }),
                 ...dropdownFields(),
             ],
-            label: {
-                cs: "Položky navigace",
-                en: "Navigation items",
-            },
+            label: adminText("csf:headers:navItems"),
             localized: true,
             maxRows: 6,
             admin: {
@@ -155,11 +140,14 @@ export const Headers: CollectionConfig<"headers"> = {
             type: "select",
             defaultValue: "link",
             required: true,
-            label: { cs: "Typ zákaznické zóny", en: "Customer zone type" },
+            label: adminText("csf:headers:customerZoneType"),
             options: [
-                { label: { cs: "Odkaz", en: "Link" }, value: "link" },
                 {
-                    label: { cs: "Rozbalovací menu", en: "Dropdown menu" },
+                    label: adminText("csf:headers:itemTypeLink"),
+                    value: "link",
+                },
+                {
+                    label: adminText("csf:headers:itemTypeDropdown"),
                     value: "dropdown",
                 },
             ],
@@ -172,16 +160,13 @@ export const Headers: CollectionConfig<"headers"> = {
                     condition: (_, siblingData) =>
                         siblingData?.customerZoneType !== "dropdown",
                 },
-                label: {
-                    cs: "Odkaz do zákaznické zóny",
-                    en: "Customer zone link",
-                },
+                label: adminText("csf:headers:customerZoneLink"),
             },
         }),
         {
             name: "customerZoneMenu",
             type: "group",
-            label: { cs: "Menu zákaznické zóny", en: "Customer zone menu" },
+            label: adminText("csf:headers:customerZoneMenu"),
             localized: true,
             admin: {
                 condition: (_, siblingData) =>
@@ -193,18 +178,28 @@ export const Headers: CollectionConfig<"headers"> = {
             appearances: false,
             overrides: {
                 name: "contactLink",
-                label: {
-                    cs: "Kontaktní tlačítko",
-                    en: "Contact button",
-                },
+                label: adminText("csf:headers:contactLink"),
             },
         }),
+        {
+            name: "systemPagesNotice",
+            type: "ui",
+            admin: {
+                position: "sidebar",
+                components: {
+                    Field: {
+                        path: "@/globals/SiteSettings/SystemPagesNotice#SystemPagesNotice",
+                        serverProps: { part: "header" },
+                    },
+                },
+            },
+        },
         {
             name: "usedBy",
             type: "join",
             collection: "pages",
             on: "header",
-            label: { cs: "Použito na stránkách", en: "Used on pages" },
+            label: adminText("csf:headers:usedBy"),
             admin: {
                 allowCreate: false,
                 defaultColumns: ["title", "pageType", "slug", "_status"],
@@ -218,7 +213,7 @@ export const Headers: CollectionConfig<"headers"> = {
         afterDelete: [revalidateHeaderAfterDelete],
     },
     labels: {
-        singular: { cs: "Hlavička", en: "Header" },
-        plural: { cs: "Hlavičky", en: "Headers" },
+        singular: adminText("csf:headers:singular"),
+        plural: adminText("csf:headers:plural"),
     },
 };
