@@ -4,6 +4,7 @@ import type { LinkAppearances } from "./link";
 
 import deepMerge from "@/utilities/deepMerge";
 import { link } from "./link";
+import { adminText } from "@/i18n/admin";
 
 type LinkGroupType = (options?: {
     appearances?: LinkAppearances[] | false;
@@ -18,18 +19,15 @@ export const linkGroup: LinkGroupType = ({
         name: "links",
         type: "array",
         labels: {
-            singular: { cs: "Odkaz", en: "Link" },
-            plural: { cs: "Odkazy", en: "Links" },
+            singular: adminText("csf:fields:linkGroup:links:singular"),
+            plural: adminText("csf:fields:linkGroup:links:plural"),
         },
         fields: [
             link({
                 appearances,
             }),
         ],
-        label: {
-            cs: "Odkazy",
-            en: "Links",
-        },
+        label: adminText("csf:fields:linkGroup:links:label"),
         admin: {
             initCollapsed: true,
         },

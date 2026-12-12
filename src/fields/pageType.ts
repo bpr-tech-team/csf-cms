@@ -1,6 +1,7 @@
 import type { SelectField } from "payload";
 import { ValidationError } from "payload";
 import { isPageType } from "@/components/PageTypeViews/views";
+import { adminText, translateCsf } from "@/i18n/admin";
 
 export const pageType: SelectField = {
     name: "pageType",
@@ -10,10 +11,7 @@ export const pageType: SelectField = {
         update: () => false,
     },
     admin: {
-        description: {
-            cs: "Typ stránky nelze po prvním uložení změnit, ani u konceptu.",
-            en: "The page type cannot be changed after the first save, including a draft.",
-        },
+        description: adminText("csf:fields:pageType:description"),
         position: "sidebar",
     },
     defaultValue: ({ req }) =>
@@ -37,8 +35,10 @@ export const pageType: SelectField = {
                             collection: "pages",
                             errors: [
                                 {
-                                    message:
-                                        "Typ stránky nelze po prvním uložení změnit. Vytvořte novou stránku požadovaného typu.",
+                                    message: translateCsf(
+                                        req.t,
+                                        "csf:fields:pageType:locked",
+                                    ),
                                     path: "pageType",
                                 },
                             ],
@@ -52,38 +52,26 @@ export const pageType: SelectField = {
             },
         ],
     },
-    label: {
-        cs: "Typ stránky",
-        en: "Page type",
-    },
+    label: adminText("csf:fields:pageType:label"),
     options: [
         {
-            label: { cs: "Článek", en: "Post" },
+            label: adminText("csf:fields:pageType:options:post"),
             value: "post",
         },
         {
-            label: { cs: "Pobočka", en: "Branch" },
+            label: adminText("csf:fields:pageType:options:branch"),
             value: "branch",
         },
         {
-            label: {
-                cs: "Standardní stránka",
-                en: "Standard page",
-            },
+            label: adminText("csf:fields:pageType:options:standard"),
             value: "standard",
         },
         {
-            label: {
-                cs: "Služba",
-                en: "Service",
-            },
+            label: adminText("csf:fields:pageType:options:service"),
             value: "service",
         },
         {
-            label: {
-                cs: "Produkt",
-                en: "Product",
-            },
+            label: adminText("csf:fields:pageType:options:computer"),
             value: "computer",
         },
     ],

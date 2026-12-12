@@ -3,29 +3,30 @@ import type { Block } from "payload";
 import { blockSpacingFields } from "@/fields/blockSpacing";
 
 import { documentMimeTypes } from "./documentLink";
+import { adminText } from "@/i18n/admin";
 
 export const Documents: Block = {
     slug: "documents",
     interfaceName: "DocumentsBlock",
     labels: {
-        singular: { cs: "Dokumenty", en: "Documents" },
-        plural: { cs: "Bloky dokumentů", en: "Document blocks" },
+        singular: adminText("csf:blocks:documents:singular"),
+        plural: adminText("csf:blocks:documents:plural"),
     },
     fields: [
         blockSpacingFields(),
         {
             name: "heading",
             type: "text",
-            label: { cs: "Nadpis", en: "Heading" },
+            label: adminText("csf:blocks:documents:heading:label"),
             required: true,
         },
         {
             name: "documents",
             type: "array",
-            label: { cs: "Dokumenty", en: "Documents" },
+            label: adminText("csf:blocks:documents:documents:label"),
             labels: {
-                singular: { cs: "Dokument", en: "Document" },
-                plural: { cs: "Dokumenty", en: "Documents" },
+                singular: adminText("csf:blocks:documents:documents:singular"),
+                plural: adminText("csf:blocks:documents:documents:plural"),
             },
             minRows: 1,
             required: true,
@@ -33,7 +34,9 @@ export const Documents: Block = {
                 {
                     name: "label",
                     type: "text",
-                    label: { cs: "Název odkazu", en: "Link label" },
+                    label: adminText(
+                        "csf:blocks:documents:documents:labelField:label",
+                    ),
                     required: true,
                 },
                 {
@@ -43,39 +46,42 @@ export const Documents: Block = {
                     filterOptions: {
                         mimeType: { in: [...documentMimeTypes] },
                     },
-                    label: { cs: "Soubor", en: "File" },
+                    label: adminText(
+                        "csf:blocks:documents:documents:file:label",
+                    ),
                     admin: {
-                        description: {
-                            cs: "PDF, obrázek nebo dokument Office.",
-                            en: "PDF, image or Office document.",
-                        },
+                        description: adminText(
+                            "csf:blocks:documents:documents:file:description",
+                        ),
                     },
                     required: true,
                 },
                 {
                     name: "behavior",
                     type: "select",
-                    label: { cs: "Po kliknutí", en: "On click" },
+                    label: adminText(
+                        "csf:blocks:documents:documents:behavior:label",
+                    ),
                     defaultValue: "open",
                     required: true,
                     options: [
                         {
                             value: "open",
-                            label: {
-                                cs: "Otevřít v nové záložce",
-                                en: "Open in a new tab",
-                            },
+                            label: adminText(
+                                "csf:blocks:documents:documents:behavior:options:open",
+                            ),
                         },
                         {
                             value: "download",
-                            label: { cs: "Stáhnout", en: "Download" },
+                            label: adminText(
+                                "csf:blocks:documents:documents:behavior:options:download",
+                            ),
                         },
                     ],
                     admin: {
-                        description: {
-                            cs: "V nové záložce lze otevřít jen PDF a obrázky. Ostatní formáty (DOCX, XLSX…) se vždy stáhnou.",
-                            en: "Only PDFs and images can open in a new tab. Other formats (DOCX, XLSX…) are always downloaded.",
-                        },
+                        description: adminText(
+                            "csf:blocks:documents:documents:behavior:description",
+                        ),
                     },
                 },
             ],

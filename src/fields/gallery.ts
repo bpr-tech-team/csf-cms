@@ -1,4 +1,5 @@
 import type { ArrayField, CheckboxField, Field } from "payload";
+import { adminText } from "@/i18n/admin";
 
 export const galleryImagesField = ({
     required = true,
@@ -11,10 +12,10 @@ export const galleryImagesField = ({
     type: "array",
     required,
     minRows,
-    label: { cs: "Obrázky", en: "Images" },
+    label: adminText("csf:fields:gallery:images:label"),
     labels: {
-        singular: { cs: "Obrázek", en: "Image" },
-        plural: { cs: "Obrázky", en: "Images" },
+        singular: adminText("csf:fields:gallery:images:singular"),
+        plural: adminText("csf:fields:gallery:images:plural"),
     },
     fields: [
         {
@@ -23,7 +24,7 @@ export const galleryImagesField = ({
             relationTo: "media",
             required: true,
             filterOptions: { mimeType: { contains: "image/" } },
-            label: { cs: "Obrázek", en: "Image" },
+            label: adminText("csf:fields:gallery:images:image:label"),
         },
     ],
 });
@@ -32,12 +33,9 @@ export const galleryControlsField = (): CheckboxField => ({
     name: "showControls",
     type: "checkbox",
     defaultValue: true,
-    label: { cs: "Zobrazit ovládání", en: "Show controls" },
+    label: adminText("csf:fields:gallery:showControls:label"),
     admin: {
-        description: {
-            cs: "Zobrazí šipky, indikátory a tlačítko zvětšení v běžném náhledu galerie. Po vypnutí lze fotografie dál otevírat kliknutím a posouvat gestem. Ovládání zvětšeného zobrazení zůstává dostupné.",
-            en: "Show arrows, indicators and the zoom button in the gallery preview. When hidden, clicking photos and swiping remain available, and enlarged-view controls stay visible.",
-        },
+        description: adminText("csf:fields:gallery:showControls:description"),
     },
 });
 
@@ -48,7 +46,7 @@ export const galleryFields = (): Field[] => [
         name: "autoplay",
         type: "checkbox",
         defaultValue: true,
-        label: { cs: "Automatické přehrávání", en: "Autoplay" },
+        label: adminText("csf:fields:gallery:autoplay:label"),
     },
     {
         name: "autoplayInterval",
@@ -56,10 +54,7 @@ export const galleryFields = (): Field[] => [
         defaultValue: 3,
         min: 1,
         required: true,
-        label: {
-            cs: "Interval přehrávání (sekundy)",
-            en: "Autoplay interval (seconds)",
-        },
+        label: adminText("csf:fields:gallery:autoplayInterval:label"),
         admin: {
             condition: (_, siblingData) => Boolean(siblingData?.autoplay),
             step: 1,

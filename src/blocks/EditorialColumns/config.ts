@@ -2,6 +2,7 @@ import { blockSpacingFields } from "@/fields/blockSpacing";
 import type { Block } from "payload";
 
 import { highlightedTextsField } from "@/fields/highlightedTexts";
+import { adminFallbackText, adminText } from "@/i18n/admin";
 
 export const EditorialColumns: Block = {
     slug: "editorialColumns",
@@ -9,7 +10,9 @@ export const EditorialColumns: Block = {
         images: {
             thumbnail: {
                 url: "/block-previews/editorial-columns.webp",
-                alt: "Vícesloupcový textový blok",
+                alt: adminFallbackText(
+                    "csf:blocks:editorialColumns:thumbnailAlt",
+                ),
             },
         },
     },
@@ -19,18 +22,12 @@ export const EditorialColumns: Block = {
         {
             name: "anchorId",
             type: "text",
-            label: {
-                cs: "ID kotvy",
-                en: "Anchor ID",
-            },
+            label: adminText("csf:blocks:editorialColumns:anchorId:label"),
         },
         {
             name: "heading",
             type: "textarea",
-            label: {
-                cs: "Nadpis",
-                en: "Heading",
-            },
+            label: adminText("csf:blocks:editorialColumns:heading:label"),
             required: true,
         },
         highlightedTextsField(),
@@ -38,8 +35,10 @@ export const EditorialColumns: Block = {
             name: "columns",
             type: "array",
             labels: {
-                singular: { cs: "Sloupec", en: "Column" },
-                plural: { cs: "Sloupce", en: "Columns" },
+                singular: adminText(
+                    "csf:blocks:editorialColumns:columns:singular",
+                ),
+                plural: adminText("csf:blocks:editorialColumns:columns:plural"),
             },
             admin: {
                 initCollapsed: true,
@@ -48,30 +47,20 @@ export const EditorialColumns: Block = {
                 {
                     name: "richText",
                     type: "richText",
-                    label: {
-                        cs: "Obsah sloupce",
-                        en: "Column content",
-                    },
+                    label: adminText(
+                        "csf:blocks:editorialColumns:columns:richText:label",
+                    ),
                     required: true,
                 },
             ],
-            label: {
-                cs: "Textové sloupce",
-                en: "Text columns",
-            },
+            label: adminText("csf:blocks:editorialColumns:columns:label"),
             maxRows: 3,
             minRows: 1,
             required: true,
         },
     ],
     labels: {
-        plural: {
-            cs: "Vícesloupcové textové bloky",
-            en: "Editorial column blocks",
-        },
-        singular: {
-            cs: "Vícesloupcový textový blok",
-            en: "Editorial columns",
-        },
+        plural: adminText("csf:blocks:editorialColumns:plural"),
+        singular: adminText("csf:blocks:editorialColumns:singular"),
     },
 };

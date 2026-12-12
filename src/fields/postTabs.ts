@@ -6,6 +6,7 @@ import type {
 } from "payload";
 import type { Page } from "@/payload-types";
 import { textarea, upload } from "payload/shared";
+import { adminText } from "@/i18n/admin";
 
 const validateImage: UploadFieldSingleValidation = (value, options) =>
     (options.data as Partial<Page>)?.pageType === "post"
@@ -20,7 +21,7 @@ const validateExcerpt: TextareaFieldValidation = (value, options) =>
 // the same layout and SEO fields without requiring article preview data.
 export const postTabs: TabsField["tabs"] = [
     {
-        label: { cs: "Náhled", en: "Preview" },
+        label: adminText("csf:fields:postTabs:sections:preview"),
         admin: { condition: (data) => data?.pageType === "post" },
         fields: [
             {
@@ -30,12 +31,11 @@ export const postTabs: TabsField["tabs"] = [
                 filterOptions: { mimeType: { contains: "image/" } },
                 required: true,
                 validate: validateImage,
-                label: { cs: "Náhledový obrázek", en: "Preview image" },
+                label: adminText("csf:fields:postTabs:heroImage:label"),
                 admin: {
-                    description: {
-                        cs: "Obrázek pro karty článku. Obsah stránky sestavte z bloků.",
-                        en: "Image for post cards. Build the page content with blocks.",
-                    },
+                    description: adminText(
+                        "csf:fields:postTabs:heroImage:description",
+                    ),
                 },
             },
             {
@@ -44,18 +44,17 @@ export const postTabs: TabsField["tabs"] = [
                 localized: true,
                 required: true,
                 validate: validateExcerpt,
-                label: { cs: "Krátký text", en: "Short description" },
+                label: adminText("csf:fields:postTabs:excerpt:label"),
                 admin: {
-                    description: {
-                        cs: "Krátký text pro karty článku. Nadpis stránky nastavte v obsahových blocích.",
-                        en: "Short text for post cards. Set the page heading in its content blocks.",
-                    },
+                    description: adminText(
+                        "csf:fields:postTabs:excerpt:description",
+                    ),
                 },
             },
         ],
     },
     {
-        label: { cs: "Metadata", en: "Meta" },
+        label: adminText("csf:fields:postTabs:sections:meta"),
         admin: { condition: (data) => data?.pageType === "post" },
         fields: [
             {
@@ -63,7 +62,7 @@ export const postTabs: TabsField["tabs"] = [
                 type: "relationship",
                 relationTo: "pages",
                 hasMany: true,
-                label: { cs: "Související články", en: "Related posts" },
+                label: adminText("csf:fields:postTabs:relatedPosts:label"),
                 filterOptions: ({ id }): Where => ({
                     and: [
                         { pageType: { equals: "post" } },
@@ -76,20 +75,22 @@ export const postTabs: TabsField["tabs"] = [
                 type: "relationship",
                 relationTo: "users",
                 hasMany: true,
-                label: { cs: "Autoři", en: "Authors" },
+                label: adminText("csf:fields:postTabs:authors:label"),
             },
             {
                 name: "populatedAuthors",
                 type: "array",
                 access: { update: () => false },
                 admin: { disabled: true, readOnly: true },
-                label: { cs: "Načtení autoři", en: "Populated authors" },
+                label: adminText("csf:fields:postTabs:populatedAuthors:label"),
                 fields: [
                     { name: "id", type: "text" },
                     {
                         name: "name",
                         type: "text",
-                        label: { cs: "Jméno", en: "Name" },
+                        label: adminText(
+                            "csf:fields:postTabs:populatedAuthors:name:label",
+                        ),
                     },
                 ],
             },

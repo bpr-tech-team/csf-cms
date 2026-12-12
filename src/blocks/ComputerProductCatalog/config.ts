@@ -4,6 +4,7 @@ import type { Block } from "payload";
 import { computerCategoriesField } from "@/fields/computerCatalog";
 
 import { highlightedTextsField } from "@/fields/highlightedTexts";
+import { adminFallbackText, adminText } from "@/i18n/admin";
 
 export const ComputerProductCatalog: Block = {
     slug: "computerProductCatalog",
@@ -11,7 +12,9 @@ export const ComputerProductCatalog: Block = {
         images: {
             thumbnail: {
                 url: "/block-previews/computer-product-catalog.webp",
-                alt: "Katalog produktů",
+                alt: adminFallbackText(
+                    "csf:blocks:computerProductCatalog:thumbnailAlt",
+                ),
             },
         },
     },
@@ -22,23 +25,20 @@ export const ComputerProductCatalog: Block = {
             name: "anchorId",
             type: "text",
             admin: {
-                description: {
-                    cs: "Volitelné ID pro odkaz na katalog.",
-                    en: "Optional link target for the catalog.",
-                },
+                description: adminText(
+                    "csf:blocks:computerProductCatalog:anchorId:description",
+                ),
             },
-            label: {
-                cs: "ID kotvy",
-                en: "Anchor ID",
-            },
+            label: adminText(
+                "csf:blocks:computerProductCatalog:anchorId:label",
+            ),
         },
         {
             name: "navigationHeading",
             type: "textarea",
-            label: {
-                cs: "Nadpis výběru kategorií",
-                en: "Category selector heading",
-            },
+            label: adminText(
+                "csf:blocks:computerProductCatalog:navigationHeading:label",
+            ),
             required: true,
         },
         highlightedTextsField(),
@@ -50,13 +50,7 @@ export const ComputerProductCatalog: Block = {
         }),
     ],
     labels: {
-        plural: {
-            cs: "Katalogy produktů",
-            en: "Product catalogs",
-        },
-        singular: {
-            cs: "Katalog produktů",
-            en: "Product catalog",
-        },
+        plural: adminText("csf:blocks:computerProductCatalog:plural"),
+        singular: adminText("csf:blocks:computerProductCatalog:singular"),
     },
 };

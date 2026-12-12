@@ -1,6 +1,7 @@
 import type { Block } from "payload";
 
 import { processStepsFields } from "./fields";
+import { adminFallbackText, adminText } from "@/i18n/admin";
 
 export const ProcessSteps: Block = {
     slug: "processSteps",
@@ -8,20 +9,14 @@ export const ProcessSteps: Block = {
         images: {
             thumbnail: {
                 url: "/block-previews/process-steps.webp",
-                alt: "Procesní kroky s animací pomocí scroll",
+                alt: adminFallbackText("csf:blocks:processSteps:thumbnailAlt"),
             },
         },
     },
     interfaceName: "ProcessStepsBlock",
     fields: processStepsFields(),
     labels: {
-        plural: {
-            cs: "Procesní kroky (scroll)",
-            en: "Process steps (scroll)",
-        },
-        singular: {
-            cs: "Procesní kroky (scroll)",
-            en: "Process steps (scroll)",
-        },
+        plural: adminText("csf:blocks:processSteps:plural"),
+        singular: adminText("csf:blocks:processSteps:singular"),
     },
 };

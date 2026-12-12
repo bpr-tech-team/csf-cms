@@ -1,6 +1,7 @@
 import { blockSpacingFields } from "@/fields/blockSpacing";
 import { galleryControlsField } from "@/fields/gallery";
 import type { Block } from "payload";
+import { adminFallbackText, adminText } from "@/i18n/admin";
 
 export const BranchDetails: Block = {
     slug: "branchDetails",
@@ -8,48 +9,40 @@ export const BranchDetails: Block = {
         images: {
             thumbnail: {
                 url: "/block-previews/branch-details.webp",
-                alt: "Informace o pobočce",
+                alt: adminFallbackText("csf:blocks:branchDetails:thumbnailAlt"),
             },
         },
     },
     interfaceName: "BranchDetailsBlock",
     labels: {
-        singular: {
-            cs: "Informace o pobočce",
-            en: "Branch information",
-        },
-        plural: {
-            cs: "Informace o pobočkách",
-            en: "Branch information blocks",
-        },
+        singular: adminText("csf:blocks:branchDetails:singular"),
+        plural: adminText("csf:blocks:branchDetails:plural"),
     },
     fields: [
         blockSpacingFields(),
         {
             name: "anchorId",
             type: "text",
-            label: { cs: "ID kotvy", en: "Anchor ID" },
+            label: adminText("csf:blocks:branchDetails:anchorId:label"),
         },
         {
             name: "contactHeading",
             type: "text",
-            label: { cs: "Nadpis kontaktů", en: "Contact heading" },
+            label: adminText("csf:blocks:branchDetails:contactHeading:label"),
             admin: {
-                description: {
-                    cs: "Výchozí: Kontaktní údaje",
-                    en: "Default: Contact details",
-                },
+                description: adminText(
+                    "csf:blocks:branchDetails:contactHeading:description",
+                ),
             },
         },
         {
             name: "hoursHeading",
             type: "text",
-            label: { cs: "Nadpis provozní doby", en: "Opening hours heading" },
+            label: adminText("csf:blocks:branchDetails:hoursHeading:label"),
             admin: {
-                description: {
-                    cs: "Výchozí: Provozní doba",
-                    en: "Default: Opening hours",
-                },
+                description: adminText(
+                    "csf:blocks:branchDetails:hoursHeading:description",
+                ),
             },
         },
         galleryControlsField(),

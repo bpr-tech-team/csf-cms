@@ -1,9 +1,10 @@
 import type { GroupField, TextFieldSingleValidation } from "payload";
 import { hasFontAwesomeIcon } from "@/utilities/fontAwesome.server";
+import { adminStaticText, adminText, translateCsf } from "@/i18n/admin";
 
 export const contentIcon = ({
     required = false,
-    label = { cs: "Ikona", en: "Icon" },
+    label = adminText("csf:fields:contentIcon:label"),
     defaultFontAwesome,
 }: {
     required?: boolean;
@@ -20,10 +21,20 @@ export const contentIcon = ({
             type: "select",
             defaultValue: defaultFontAwesome ? "fontawesome" : "image",
             required: true,
-            label: { cs: "Zdroj ikony", en: "Icon source" },
+            label: adminText("csf:fields:contentIcon:icon:source:label"),
             options: [
-                { label: { cs: "Obrázek", en: "Image" }, value: "image" },
-                { label: "Font Awesome Free", value: "fontawesome" },
+                {
+                    label: adminText(
+                        "csf:fields:contentIcon:icon:source:options:image",
+                    ),
+                    value: "image",
+                },
+                {
+                    label: adminText(
+                        "csf:fields:contentIcon:icon:source:options:fontawesome",
+                    ),
+                    value: "fontawesome",
+                },
             ],
         },
         {
@@ -31,14 +42,13 @@ export const contentIcon = ({
             type: "upload",
             relationTo: "media",
             required,
-            label: { cs: "Obrázek ikony", en: "Icon image" },
+            label: adminText("csf:fields:contentIcon:icon:image:label"),
             filterOptions: { mimeType: { contains: "image/" } },
             admin: {
                 condition: (_, siblingData) => siblingData?.source === "image",
-                description: {
-                    cs: "SVG nebo PNG bez pozadí a zbytečných průhledných okrajů. Podklad a velikost určuje blok.",
-                    en: "SVG or PNG without a background or excess transparent padding. The block controls the size and background.",
-                },
+                description: adminText(
+                    "csf:fields:contentIcon:icon:image:description",
+                ),
             },
         },
         {
@@ -46,7 +56,7 @@ export const contentIcon = ({
             type: "text",
             defaultValue: defaultFontAwesome,
             required,
-            label: { cs: "Ikona Font Awesome", en: "Font Awesome icon" },
+            label: adminText("csf:fields:contentIcon:icon:fontAwesome:label"),
             admin: {
                 condition: (_, siblingData) =>
                     siblingData?.source === "fontawesome",
@@ -54,16 +64,26 @@ export const contentIcon = ({
                     Field: "@/fields/ContentIcon/FontAwesomePicker#FontAwesomePicker",
                 },
             },
-            validate: ((value, { siblingData }) => {
+            validate: ((value, { req, siblingData }) => {
                 if (
                     (siblingData as { source?: string })?.source !==
                     "fontawesome"
                 )
                     return true;
-                if (!value) return !required || "Vyberte ikonu.";
+                if (!value)
+                    return (
+                        !required ||
+                        translateCsf(
+                            req.t,
+                            "csf:fields:contentIcon:icon:fontAwesome:required",
+                        )
+                    );
                 return (
                     hasFontAwesomeIcon(value) ||
-                    "Vyberte platnou bezplatnou ikonu."
+                    translateCsf(
+                        req.t,
+                        "csf:fields:contentIcon:icon:fontAwesome:invalid",
+                    )
                 );
             }) as TextFieldSingleValidation,
         },
@@ -71,27 +91,30 @@ export const contentIcon = ({
             name: "imageColor",
             type: "select",
             defaultValue: "original",
-            label: { cs: "Barvy obrázku", en: "Image colors" },
+            label: adminText("csf:fields:contentIcon:icon:imageColor:label"),
             admin: {
                 condition: (_, siblingData) => siblingData?.source === "image",
             },
             options: [
                 {
-                    label: {
-                        cs: "Zachovat původní barvy",
-                        en: "Keep original colors",
-                    },
+                    label: adminText(
+                        "csf:fields:contentIcon:icon:imageColor:options:original",
+                    ),
                     value: "original",
                 },
                 {
-                    label: { cs: "Jednobarevná ikona", en: "Monochrome icon" },
+                    label: adminText(
+                        "csf:fields:contentIcon:icon:imageColor:options:monochrome",
+                    ),
                     value: "monochrome",
                 },
             ],
         },
         {
             type: "collapsible",
-            label: { cs: "Pokročilé nastavení", en: "Advanced settings" },
+            label: adminText(
+                "csf:fields:contentIcon:icon:sections:advancedSettings",
+            ),
             admin: { initCollapsed: true },
             fields: [
                 {
@@ -100,15 +123,11 @@ export const contentIcon = ({
                     defaultValue: 100,
                     min: 75,
                     max: 125,
-                    label: {
-                        cs: "Velikost kresby (%)",
-                        en: "Artwork scale (%)",
-                    },
+                    label: adminText("csf:fields:contentIcon:icon:scale:label"),
                     admin: {
-                        description: {
-                            cs: "Pouze pro optické dorovnání. Velikost prostoru ikony se nemění.",
-                            en: "Optical correction only. The icon slot stays the same size.",
-                        },
+                        description: adminText(
+                            "csf:fields:contentIcon:icon:scale:description",
+                        ),
                     },
                 },
             ],
@@ -116,7 +135,7 @@ export const contentIcon = ({
         {
             name: "preview",
             type: "ui",
-            label: { cs: "Náhled", en: "Preview" },
+            label: adminStaticText("csf:fields:contentIcon:icon:preview:label"),
             admin: {
                 components: {
                     Field: "@/fields/ContentIcon/Preview#IconPreview",

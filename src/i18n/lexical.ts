@@ -1,19 +1,16 @@
-import type {
-    FeatureProviderServer,
-    ServerFeature,
-} from "@payloadcms/richtext-lexical";
+import type { FeatureProviderServer } from "@payloadcms/richtext-lexical";
 import { deepMergeSimple } from "payload";
 
-type CzechTranslations = NonNullable<
-    ServerFeature<unknown, unknown>["i18n"]
->["cs"];
+import { adminStaticText, type CsfTranslationKey } from "./admin";
 
 // Lexical registers its feature dictionaries after the global i18n overrides.
-// Supply Czech wording through the feature's public i18n configuration instead.
-export function withCzechLabels<Props, ServerProps, ClientProps>(
+// Supply the feature's label through its public i18n configuration instead.
+export function withFeatureLabel<Props, ServerProps, ClientProps>(
     provider: FeatureProviderServer<Props, ServerProps, ClientProps>,
-    cs: CzechTranslations,
+    labelKey: CsfTranslationKey,
 ): FeatureProviderServer<Props, ServerProps, ClientProps> {
+    const label = adminStaticText(labelKey);
+
     return {
         ...provider,
         feature: async (args) => {
@@ -24,7 +21,10 @@ export function withCzechLabels<Props, ServerProps, ClientProps>(
 
             return {
                 ...feature,
-                i18n: deepMergeSimple(feature.i18n ?? {}, { cs }),
+                i18n: deepMergeSimple(feature.i18n ?? {}, {
+                    cs: { label: label.cs },
+                    en: { label: label.en },
+                }),
             };
         },
     };

@@ -2,6 +2,7 @@ import { blockSpacingFields } from "@/fields/blockSpacing";
 import type { Block } from "payload";
 
 import { highlightedTextsField } from "@/fields/highlightedTexts";
+import { adminFallbackText, adminText } from "@/i18n/admin";
 
 export const MediaFeatureGrid: Block = {
     slug: "mediaFeatureGrid",
@@ -9,7 +10,9 @@ export const MediaFeatureGrid: Block = {
         images: {
             thumbnail: {
                 url: "/block-previews/media-feature-grid.webp",
-                alt: "Mediální přehled vlastností",
+                alt: adminFallbackText(
+                    "csf:blocks:mediaFeatureGrid:thumbnailAlt",
+                ),
             },
         },
     },
@@ -19,35 +22,30 @@ export const MediaFeatureGrid: Block = {
         {
             name: "anchorId",
             type: "text",
-            label: {
-                cs: "ID kotvy",
-                en: "Anchor ID",
-            },
+            label: adminText("csf:blocks:mediaFeatureGrid:anchorId:label"),
         },
         {
             name: "heading",
             type: "textarea",
-            label: {
-                cs: "Nadpis",
-                en: "Heading",
-            },
+            label: adminText("csf:blocks:mediaFeatureGrid:heading:label"),
             required: true,
         },
         highlightedTextsField(),
         {
             name: "description",
             type: "textarea",
-            label: {
-                cs: "Popis",
-                en: "Description",
-            },
+            label: adminText(
+                "csf:blocks:mediaFeatureGrid:descriptionField:label",
+            ),
         },
         {
             name: "items",
             type: "array",
             labels: {
-                singular: { cs: "Vlastnost", en: "Feature" },
-                plural: { cs: "Vlastnosti", en: "Features" },
+                singular: adminText(
+                    "csf:blocks:mediaFeatureGrid:items:singular",
+                ),
+                plural: adminText("csf:blocks:mediaFeatureGrid:items:plural"),
             },
             admin: {
                 initCollapsed: true,
@@ -57,54 +55,41 @@ export const MediaFeatureGrid: Block = {
                     name: "media",
                     type: "upload",
                     admin: {
-                        description: {
-                            cs: "Obrázek nebo video s ořezem na střed.",
-                            en: "An image or video cropped from the center.",
-                        },
+                        description: adminText(
+                            "csf:blocks:mediaFeatureGrid:items:media:description",
+                        ),
                     },
-                    label: {
-                        cs: "Médium",
-                        en: "Media",
-                    },
+                    label: adminText(
+                        "csf:blocks:mediaFeatureGrid:items:media:label",
+                    ),
                     relationTo: "media",
                     required: true,
                 },
                 {
                     name: "title",
                     type: "text",
-                    label: {
-                        cs: "Název vlastnosti",
-                        en: "Feature title",
-                    },
+                    label: adminText(
+                        "csf:blocks:mediaFeatureGrid:items:title:label",
+                    ),
                     required: true,
                 },
                 {
                     name: "description",
                     type: "textarea",
-                    label: {
-                        cs: "Popis",
-                        en: "Description",
-                    },
+                    label: adminText(
+                        "csf:blocks:mediaFeatureGrid:items:descriptionField:label",
+                    ),
                     required: true,
                 },
             ],
-            label: {
-                cs: "Vlastnosti",
-                en: "Features",
-            },
+            label: adminText("csf:blocks:mediaFeatureGrid:items:label"),
             maxRows: 4,
             minRows: 1,
             required: true,
         },
     ],
     labels: {
-        plural: {
-            cs: "Mediální přehledy vlastností",
-            en: "Media feature grids",
-        },
-        singular: {
-            cs: "Mediální přehled vlastností",
-            en: "Media feature grid",
-        },
+        plural: adminText("csf:blocks:mediaFeatureGrid:plural"),
+        singular: adminText("csf:blocks:mediaFeatureGrid:singular"),
     },
 };

@@ -3,6 +3,7 @@ import type { Block } from "payload";
 
 import { heroBackgroundField } from "@/fields/heroBackground";
 import { heroContentFields } from "@/fields/heroContent";
+import { adminFallbackText, adminText } from "@/i18n/admin";
 
 export const Hero: Block = {
     slug: "hero",
@@ -10,14 +11,14 @@ export const Hero: Block = {
         images: {
             thumbnail: {
                 url: "/block-previews/hero.webp",
-                alt: "Úvodní blok",
+                alt: adminFallbackText("csf:blocks:hero:thumbnailAlt"),
             },
         },
     },
     interfaceName: "HeroBlock",
     labels: {
-        singular: { cs: "Úvodní blok", en: "Hero" },
-        plural: { cs: "Úvodní bloky", en: "Heroes" },
+        singular: adminText("csf:blocks:hero:singular"),
+        plural: adminText("csf:blocks:hero:plural"),
     },
     fields: [
         blockSpacingFields(),

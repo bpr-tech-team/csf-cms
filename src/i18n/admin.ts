@@ -1,264 +1,8 @@
 import type { LabelFunction } from "payload";
 
-/**
- * Project-specific admin texts under the `csf` namespace. Config labels use
- * `adminText("csf:…")`; client components use
- * `useTranslation<object, CsfTranslationKey>()`.
- */
-const csfAdminCs = {
-    headers: {
-        singular: "Hlavička",
-        plural: "Hlavičky",
-        description:
-            "Stránka zobrazí hlavičku vybranou v jejím nastavení. Systémové stránky (seznam článků, 404, zákaznická zóna) používají hlavičku z Nastavení webu. Po smazání hlavičky se stránky, které ji používaly, zobrazí bez hlavičky.",
-        title: "Název",
-        titleDescription:
-            "Interní název pro výběr hlavičky na stránkách. Na webu se nezobrazuje.",
-        navItems: "Položky navigace",
-        navItem: "Položka navigace",
-        navItemRow: "Položka navigace {{number}}: {{title}}",
-        emptyRow: "Řádek",
-        itemType: "Typ položky",
-        itemTypeLink: "Odkaz",
-        itemTypeDropdown: "Rozbalovací menu",
-        menuLabel: "Název menu",
-        submenuLink: "Odkaz",
-        submenuLinks: "Odkazy",
-        submenuLinksLabel: "Odkazy v menu",
-        showOverviewLink: "Zobrazit odkaz na celý přehled",
-        overviewLink: "Odkaz na celý přehled",
-        customerZoneType: "Typ zákaznické zóny",
-        customerZoneLink: "Odkaz do zákaznické zóny",
-        customerZoneMenu: "Menu zákaznické zóny",
-        contactLink: "Kontaktní tlačítko",
-        usedBy: "Použito na stránkách",
-        systemPagesNotice:
-            "Tato hlavička je vybraná pro systémové stránky (seznam článků, 404, zákaznická zóna) v Nastavení webu. Pokud ji smažete, systémové stránky i stránky v poli „Použito na stránkách“ se zobrazí bez hlavičky.",
-    },
-    footers: {
-        singular: "Patička",
-        plural: "Patičky",
-        description:
-            "Stránka zobrazí patičku vybranou v jejím nastavení. Systémové stránky (seznam článků, 404, zákaznická zóna) používají patičku z Nastavení webu. Po smazání patičky se stránky, které ji používaly, zobrazí bez patičky.",
-        title: "Název",
-        titleDescription:
-            "Interní název pro výběr patičky na stránkách. Na webu se nezobrazuje.",
-        columns: "Sloupce patičky",
-        column: "Sloupec",
-        columnsPlural: "Sloupce",
-        columnsDescription:
-            "Pořadí sloupců a bloků můžete měnit přetažením. Na mobilu se sloupce zobrazí pod sebou v opačném pořadí. Prázdný sloupec rezervuje místo pouze na široké obrazovce.",
-        columnRow: "Sloupec {{number}}",
-        columnRowWithHeading: "Sloupec {{number}}: {{heading}}",
-        columnHeading: "Nadpis sloupce",
-        columnContent: "Obsah sloupce",
-        usedBy: "Použito na stránkách",
-        systemPagesNotice:
-            "Tato patička je vybraná pro systémové stránky (seznam článků, 404, zákaznická zóna) v Nastavení webu. Pokud ji smažete, systémové stránky i stránky v poli „Použito na stránkách“ se zobrazí bez patičky.",
-        brand: {
-            singular: "Logo a popis",
-            plural: "Loga a popisy",
-            logo: "Logo",
-            logoDescription: "Bez obrázku se použije výchozí logo CSF.",
-            description: "Popis pod logem",
-        },
-        contacts: {
-            singular: "Kontakty",
-            plural: "Kontaktní bloky",
-            items: "Zobrazené kontakty",
-            item: "Kontakt",
-            itemsPlural: "Kontakty",
-            itemsDescription:
-                "Hodnoty se přebírají ze sekce Kontaktní údaje. Zde vybíráte zobrazené kontakty, sociální sítě, jejich pořadí a ikony.",
-            kind: "Typ kontaktu",
-            kindPhone: "Telefon",
-            kindEmail: "E-mail",
-            kindSocialLink: "Sociální síť / další odkaz",
-            kindDataBox: "Datová schránka",
-            socialLink: "Sociální síť / odkaz",
-            socialLinkDescription:
-                "Odkazy spravujete v samostatné sekci Kontaktní údaje.",
-            socialLinkRemoved: "Odkaz byl odstraněn — vyberte jiný",
-            label: "Vlastní popisek",
-            labelDescription:
-                "Volitelný text před hodnotou kontaktu. U sociální sítě přepíše název odkazu.",
-        },
-        text: {
-            singular: "Text",
-            plural: "Textové bloky",
-            text: "Text",
-        },
-        links: {
-            singular: "Odkazy",
-            plural: "Seznamy odkazů",
-            links: "Odkazy",
-            link: "Odkaz",
-            linksPlural: "Odkazy",
-        },
-        branchesMap: {
-            singular: "Mapa poboček",
-            plural: "Mapy poboček",
-            points: "Body na mapě",
-            point: "Bod",
-            pointsPlural: "Body",
-            pointsDescription:
-                "Vyberte pobočky a jejich pořadí. Pozice na mapě, název a odkaz se přebírají ze stránky pobočky. Nezveřejněné pobočky a pobočky bez pozice na mapě se nezobrazí.",
-            branch: "Stránka pobočky",
-            duplicateBranch: "Každou pobočku lze na mapu přidat pouze jednou.",
-        },
-    },
-    siteSettings: {
-        label: "Nastavení webu",
-        open: "Otevřít Nastavení webu",
-        systemHeader: "Hlavička systémových stránek",
-        systemHeaderDescription:
-            "Použije se na stránkách, které nejsou spravované v sekci Stránky: seznam článků, stránka 404 a zákaznická zóna servisu. Bez výběru se tyto stránky zobrazí bez hlavičky.",
-        systemFooter: "Patička systémových stránek",
-        systemFooterDescription:
-            "Použije se na stránkách, které nejsou spravované v sekci Stránky: seznam článků, stránka 404 a zákaznická zóna servisu. Bez výběru se tyto stránky zobrazí bez patičky.",
-    },
-    pages: {
-        header: "Hlavička",
-        headerDescription:
-            "Hlavičku spravujete v sekci Hlavičky. Platí pro všechny jazykové verze stránky.",
-        headerMissing:
-            "Stránka nemá vybranou hlavičku a na webu se zobrazí bez ní.",
-        footer: "Patička",
-        footerDescription:
-            "Patičku spravujete v sekci Patičky. Platí pro všechny jazykové verze stránky.",
-        footerMissing:
-            "Stránka nemá vybranou patičku a na webu se zobrazí bez ní.",
-    },
-};
-
-type CsfAdminTexts = typeof csfAdminCs;
-
-const csfAdminEn: CsfAdminTexts = {
-    headers: {
-        singular: "Header",
-        plural: "Headers",
-        description:
-            "A page shows the header selected in its settings. System pages (post list, 404, customer zone) use the header from Site settings. Pages using a deleted header are shown without a header.",
-        title: "Title",
-        titleDescription:
-            "Internal name used to pick the header on pages. Not shown on the website.",
-        navItems: "Navigation items",
-        navItem: "Navigation item",
-        navItemRow: "Navigation item {{number}}: {{title}}",
-        emptyRow: "Row",
-        itemType: "Item type",
-        itemTypeLink: "Link",
-        itemTypeDropdown: "Dropdown menu",
-        menuLabel: "Menu label",
-        submenuLink: "Link",
-        submenuLinks: "Links",
-        submenuLinksLabel: "Submenu links",
-        showOverviewLink: "Show overview link",
-        overviewLink: "Overview link",
-        customerZoneType: "Customer zone type",
-        customerZoneLink: "Customer zone link",
-        customerZoneMenu: "Customer zone menu",
-        contactLink: "Contact button",
-        usedBy: "Used on pages",
-        systemPagesNotice:
-            "This header is selected for system pages (post list, 404, customer zone) in Site settings. If you delete it, the system pages and the pages in “Used on pages” are shown without a header.",
-    },
-    footers: {
-        singular: "Footer",
-        plural: "Footers",
-        description:
-            "A page shows the footer selected in its settings. System pages (post list, 404, customer zone) use the footer from Site settings. Pages using a deleted footer are shown without a footer.",
-        title: "Title",
-        titleDescription:
-            "Internal name used to pick the footer on pages. Not shown on the website.",
-        columns: "Footer columns",
-        column: "Column",
-        columnsPlural: "Columns",
-        columnsDescription:
-            "Drag to reorder columns and their blocks. Columns stack in reverse order on mobile. An empty column reserves space only on wide screens.",
-        columnRow: "Column {{number}}",
-        columnRowWithHeading: "Column {{number}}: {{heading}}",
-        columnHeading: "Column heading",
-        columnContent: "Column content",
-        usedBy: "Used on pages",
-        systemPagesNotice:
-            "This footer is selected for system pages (post list, 404, customer zone) in Site settings. If you delete it, the system pages and the pages in “Used on pages” are shown without a footer.",
-        brand: {
-            singular: "Logo and description",
-            plural: "Logos and descriptions",
-            logo: "Logo",
-            logoDescription:
-                "Uses the default CSF logo when no image is selected.",
-            description: "Description below the logo",
-        },
-        contacts: {
-            singular: "Contacts",
-            plural: "Contact blocks",
-            items: "Displayed contacts",
-            item: "Contact",
-            itemsPlural: "Contacts",
-            itemsDescription:
-                "Uses the Contact details section. Choose which contacts and social links appear here, their order and their icons.",
-            kind: "Contact type",
-            kindPhone: "Phone",
-            kindEmail: "Email",
-            kindSocialLink: "Social network / other link",
-            kindDataBox: "Data box",
-            socialLink: "Social network / link",
-            socialLinkDescription:
-                "Manage the available links in the separate Contact details section.",
-            socialLinkRemoved: "The link was removed — choose another one",
-            label: "Custom label",
-            labelDescription:
-                "Optional text before the contact value. Overrides the link name for a social network.",
-        },
-        text: {
-            singular: "Text",
-            plural: "Text blocks",
-            text: "Text",
-        },
-        links: {
-            singular: "Links",
-            plural: "Link lists",
-            links: "Links",
-            link: "Link",
-            linksPlural: "Links",
-        },
-        branchesMap: {
-            singular: "Branches map",
-            plural: "Branch maps",
-            points: "Map points",
-            point: "Point",
-            pointsPlural: "Points",
-            pointsDescription:
-                "Choose branches and their order. Map positions, names and links come from each branch page. Unpublished branches and branches without a map position are hidden.",
-            branch: "Branch page",
-            duplicateBranch: "Each branch can be added to the map only once.",
-        },
-    },
-    siteSettings: {
-        label: "Site settings",
-        open: "Open Site settings",
-        systemHeader: "System pages header",
-        systemHeaderDescription:
-            "Used on pages not managed in Pages: the post list, the 404 page and the service customer zone. Without a selection these pages have no header.",
-        systemFooter: "System pages footer",
-        systemFooterDescription:
-            "Used on pages not managed in Pages: the post list, the 404 page and the service customer zone. Without a selection these pages have no footer.",
-    },
-    pages: {
-        header: "Header",
-        headerDescription:
-            "Manage headers in the Headers section. Applies to all language versions of the page.",
-        headerMissing:
-            "The page has no header selected and is shown without one on the website.",
-        footer: "Footer",
-        footerDescription:
-            "Manage footers in the Footers section. Applies to all language versions of the page.",
-        footerMissing:
-            "The page has no footer selected and is shown without one on the website.",
-    },
-};
+import { csfAdminCs, type CsfAdminTexts } from "./adminTexts/cs";
+import { defaultLocale } from "./config";
+import { csfAdminEn } from "./adminTexts/en";
 
 type NestedTranslationKey<T> = {
     [K in keyof T & string]: T[K] extends string
@@ -288,16 +32,47 @@ export const translateCsf = (
  * only `t`, so it fits field, collection and global labels and descriptions.
  */
 export const adminText =
-    (key: CsfTranslationKey) =>
+    (key: CsfTranslationKey, vars?: Record<string, unknown>) =>
     ({ t }: Pick<Parameters<LabelFunction>[0], "t">): string =>
-        translateCsf(t, key);
+        translateCsf(t, key, vars);
+
+const csfTextsByLanguage = { cs: csfAdminCs, en: csfAdminEn };
+
+const lookupCsfText = (texts: CsfAdminTexts, key: CsfTranslationKey) =>
+    key
+        .split(":")
+        .slice(1)
+        .reduce<unknown>(
+            (node, segment) => (node as Record<string, unknown>)[segment],
+            texts,
+        ) as string;
+
+/**
+ * The same text as `adminText`, as a `{ cs, en }` record for the few config
+ * slots that take no translation function, such as `admin.group` or a UI
+ * field's label.
+ */
+export const adminStaticText = (
+    key: CsfTranslationKey,
+): Record<keyof typeof csfTextsByLanguage, string> => ({
+    cs: lookupCsfText(csfTextsByLanguage.cs, key),
+    en: lookupCsfText(csfTextsByLanguage.en, key),
+});
+
+/**
+ * The text in the admin's fallback language, for config slots that take only
+ * a plain string, such as a block thumbnail's alt text or a live preview
+ * breakpoint label.
+ */
+export const adminFallbackText = (key: CsfTranslationKey): string =>
+    adminStaticText(key)[defaultLocale];
 
 /**
  * Nav group shared by globals and the header/footer collections. Payload's
  * `admin.group` takes no translation function, so the collections reuse the
  * value that `general:globals` renders for the globals' own section.
  */
-export const globalsNavGroup = { cs: "Globální obsah", en: "Globals" };
+export const globalsNavGroup = adminStaticText("csf:navigation:globals");
 
 export const adminTranslations = {
     cs: {

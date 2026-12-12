@@ -1,5 +1,6 @@
 import type { ArrayField } from "payload";
 import { highlightedTextsField } from "./highlightedTexts";
+import { adminText } from "@/i18n/admin";
 
 type CatalogTableNames = {
     categories: string;
@@ -14,8 +15,8 @@ export const computerCategoriesField = (
     name: "categories",
     type: "array",
     labels: {
-        singular: { cs: "Kategorie", en: "Category" },
-        plural: { cs: "Kategorie", en: "Categories" },
+        singular: adminText("csf:fields:computerCatalog:categories:singular"),
+        plural: adminText("csf:fields:computerCatalog:categories:plural"),
     },
     dbName: names.categories,
     admin: {
@@ -25,19 +26,17 @@ export const computerCategoriesField = (
         {
             name: "label",
             type: "text",
-            label: {
-                cs: "Název záložky",
-                en: "Tab label",
-            },
+            label: adminText(
+                "csf:fields:computerCatalog:categories:labelField:label",
+            ),
             required: true,
         },
         {
             name: "heading",
             type: "textarea",
-            label: {
-                cs: "Nadpis kategorie",
-                en: "Category heading",
-            },
+            label: adminText(
+                "csf:fields:computerCatalog:categories:heading:label",
+            ),
             required: true,
         },
         highlightedTextsField({
@@ -47,8 +46,12 @@ export const computerCategoriesField = (
             name: "products",
             type: "array",
             labels: {
-                singular: { cs: "Produkt", en: "Product" },
-                plural: { cs: "Produkty", en: "Products" },
+                singular: adminText(
+                    "csf:fields:computerCatalog:categories:products:singular",
+                ),
+                plural: adminText(
+                    "csf:fields:computerCatalog:categories:products:plural",
+                ),
             },
             dbName: names.products,
             admin: {
@@ -58,43 +61,38 @@ export const computerCategoriesField = (
                 {
                     name: "image",
                     type: "upload",
-                    label: {
-                        cs: "Obrázek produktu",
-                        en: "Product image",
-                    },
+                    label: adminText(
+                        "csf:fields:computerCatalog:categories:products:image:label",
+                    ),
                     relationTo: "media",
                     required: true,
                 },
                 {
                     name: "name",
                     type: "text",
-                    label: {
-                        cs: "Název produktu",
-                        en: "Product name",
-                    },
+                    label: adminText(
+                        "csf:fields:computerCatalog:categories:products:name:label",
+                    ),
                     required: true,
                 },
                 {
                     name: "summary",
                     type: "textarea",
-                    label: {
-                        cs: "Popis produktu",
-                        en: "Product description",
-                    },
+                    label: adminText(
+                        "csf:fields:computerCatalog:categories:products:summary:label",
+                    ),
                     required: true,
                 },
                 {
                     name: "specifications",
                     type: "array",
                     labels: {
-                        singular: {
-                            cs: "Parametr",
-                            en: "Specification",
-                        },
-                        plural: {
-                            cs: "Parametry",
-                            en: "Specifications",
-                        },
+                        singular: adminText(
+                            "csf:fields:computerCatalog:categories:products:specifications:singular",
+                        ),
+                        plural: adminText(
+                            "csf:fields:computerCatalog:categories:products:specifications:plural",
+                        ),
                     },
                     dbName: names.specs,
                     admin: {
@@ -104,40 +102,33 @@ export const computerCategoriesField = (
                         {
                             name: "label",
                             type: "text",
-                            label: {
-                                cs: "Parametr",
-                                en: "Specification",
-                            },
+                            label: adminText(
+                                "csf:fields:computerCatalog:categories:products:specifications:labelField:label",
+                            ),
                             required: true,
                         },
                         {
                             name: "value",
                             type: "textarea",
-                            label: {
-                                cs: "Hodnota",
-                                en: "Value",
-                            },
+                            label: adminText(
+                                "csf:fields:computerCatalog:categories:products:specifications:value:label",
+                            ),
                             required: true,
                         },
                     ],
-                    label: {
-                        cs: "Technické parametry",
-                        en: "Specifications",
-                    },
+                    label: adminText(
+                        "csf:fields:computerCatalog:categories:products:specifications:label",
+                    ),
                 },
             ],
-            label: {
-                cs: "Produkty",
-                en: "Products",
-            },
+            label: adminText(
+                "csf:fields:computerCatalog:categories:products:label",
+            ),
             minRows: 1,
             required: true,
         },
     ],
-    label: {
-        cs: "Kategorie produktů",
-        en: "Product categories",
-    },
+    label: adminText("csf:fields:computerCatalog:categories:label"),
     minRows: 1,
     required: true,
 });

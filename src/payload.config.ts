@@ -2,7 +2,7 @@ import sharp from "sharp";
 import path from "path";
 import { buildConfig, PayloadRequest } from "payload";
 import { cs } from "payload/i18n/cs";
-import { adminTranslations } from "@/i18n/admin";
+import { adminFallbackText, adminTranslations } from "@/i18n/admin";
 import { fileURLToPath } from "url";
 
 import { Media } from "./collections/Media";
@@ -60,19 +60,19 @@ export default buildConfig({
         livePreview: {
             breakpoints: [
                 {
-                    label: "Mobil",
+                    label: adminFallbackText("csf:livePreview:mobile"),
                     name: "mobile",
                     width: 375,
                     height: 667,
                 },
                 {
-                    label: "Tablet",
+                    label: adminFallbackText("csf:livePreview:tablet"),
                     name: "tablet",
                     width: 768,
                     height: 1024,
                 },
                 {
-                    label: "Počítač",
+                    label: adminFallbackText("csf:livePreview:desktop"),
                     name: "desktop",
                     width: 1440,
                     height: 900,

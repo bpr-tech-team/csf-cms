@@ -2,6 +2,7 @@ import { blockSpacingFields } from "@/fields/blockSpacing";
 import type { Block } from "payload";
 
 import { homepageSectionIntro } from "@/fields/homepageSection";
+import { adminFallbackText, adminText } from "@/i18n/admin";
 
 export const CompanyTimeline: Block = {
     slug: "companyTimeline",
@@ -9,7 +10,9 @@ export const CompanyTimeline: Block = {
         images: {
             thumbnail: {
                 url: "/block-previews/company-timeline.webp",
-                alt: "Časová osa společnosti",
+                alt: adminFallbackText(
+                    "csf:blocks:companyTimeline:thumbnailAlt",
+                ),
             },
         },
     },
@@ -21,8 +24,10 @@ export const CompanyTimeline: Block = {
             name: "items",
             type: "array",
             labels: {
-                singular: { cs: "Událost", en: "Event" },
-                plural: { cs: "Události", en: "Events" },
+                singular: adminText(
+                    "csf:blocks:companyTimeline:items:singular",
+                ),
+                plural: adminText("csf:blocks:companyTimeline:items:plural"),
             },
             admin: {
                 initCollapsed: true,
@@ -31,48 +36,36 @@ export const CompanyTimeline: Block = {
                 {
                     name: "year",
                     type: "text",
-                    label: {
-                        cs: "Rok",
-                        en: "Year",
-                    },
+                    label: adminText(
+                        "csf:blocks:companyTimeline:items:year:label",
+                    ),
                     required: true,
                 },
                 {
                     name: "title",
                     type: "text",
-                    label: {
-                        cs: "Název události",
-                        en: "Event title",
-                    },
+                    label: adminText(
+                        "csf:blocks:companyTimeline:items:title:label",
+                    ),
                     required: true,
                 },
                 {
                     name: "description",
                     type: "textarea",
-                    label: {
-                        cs: "Popis",
-                        en: "Description",
-                    },
+                    label: adminText(
+                        "csf:blocks:companyTimeline:items:descriptionField:label",
+                    ),
                     required: true,
                 },
             ],
-            label: {
-                cs: "Události",
-                en: "Events",
-            },
+            label: adminText("csf:blocks:companyTimeline:items:label"),
             maxRows: 12,
             minRows: 2,
             required: true,
         },
     ],
     labels: {
-        plural: {
-            cs: "Časové osy společnosti",
-            en: "Company timelines",
-        },
-        singular: {
-            cs: "Časová osa společnosti",
-            en: "Company timeline",
-        },
+        plural: adminText("csf:blocks:companyTimeline:plural"),
+        singular: adminText("csf:blocks:companyTimeline:singular"),
     },
 };

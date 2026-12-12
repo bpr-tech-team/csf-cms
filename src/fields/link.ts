@@ -1,25 +1,20 @@
-import type { Field, GroupField, StaticLabel } from "payload";
+import type { Field, GroupField, OptionLabel } from "payload";
 
 import deepMerge from "@/utilities/deepMerge";
+import { adminText } from "@/i18n/admin";
 
 export type LinkAppearances = "default" | "outline";
 
 export const appearanceOptions: Record<
     LinkAppearances,
-    { label: StaticLabel; value: string }
+    { label: OptionLabel; value: string }
 > = {
     default: {
-        label: {
-            cs: "Výchozí",
-            en: "Default",
-        },
+        label: adminText("csf:fields:link:appearance:options:default"),
         value: "default",
     },
     outline: {
-        label: {
-            cs: "Obrys",
-            en: "Outline",
-        },
+        label: adminText("csf:fields:link:appearance:options:outline"),
         value: "outline",
     },
 };
@@ -41,10 +36,7 @@ export const link: LinkType = ({
         admin: {
             hideGutter: true,
         },
-        label: {
-            cs: "Odkaz",
-            en: "Link",
-        },
+        label: adminText("csf:fields:link:label"),
         fields: [
             {
                 type: "row",
@@ -57,23 +49,18 @@ export const link: LinkType = ({
                             width: "50%",
                         },
                         defaultValue: "reference",
-                        label: {
-                            cs: "Typ odkazu",
-                            en: "Link type",
-                        },
+                        label: adminText("csf:fields:link:type:label"),
                         options: [
                             {
-                                label: {
-                                    cs: "Interní odkaz",
-                                    en: "Internal link",
-                                },
+                                label: adminText(
+                                    "csf:fields:link:type:options:reference",
+                                ),
                                 value: "reference",
                             },
                             {
-                                label: {
-                                    cs: "Vlastní URL",
-                                    en: "Custom URL",
-                                },
+                                label: adminText(
+                                    "csf:fields:link:type:options:custom",
+                                ),
                                 value: "custom",
                             },
                         ],
@@ -87,10 +74,7 @@ export const link: LinkType = ({
                             },
                             width: "50%",
                         },
-                        label: {
-                            cs: "Otevřít v novém panelu",
-                            en: "Open in new tab",
-                        },
+                        label: adminText("csf:fields:link:newTab:label"),
                     },
                 ],
             },
@@ -105,10 +89,7 @@ export const link: LinkType = ({
                 condition: (_, siblingData) =>
                     siblingData?.type === "reference",
             },
-            label: {
-                cs: "Dokument pro odkaz",
-                en: "Document to link to",
-            },
+            label: adminText("csf:fields:link:reference:label"),
             // Keep the stored polymorphic shape of existing page links.
             relationTo: ["pages"],
             required: true,
@@ -119,10 +100,7 @@ export const link: LinkType = ({
             admin: {
                 condition: (_, siblingData) => siblingData?.type === "custom",
             },
-            label: {
-                cs: "Vlastní URL",
-                en: "Custom URL",
-            },
+            label: adminText("csf:fields:link:url:label"),
             localized: true,
             required: true,
         },
@@ -147,10 +125,7 @@ export const link: LinkType = ({
                     admin: {
                         width: "50%",
                     },
-                    label: {
-                        cs: "Text odkazu",
-                        en: "Label",
-                    },
+                    label: adminText("csf:fields:link:labelField:label"),
                     localized: true,
                     required: true,
                 },
@@ -176,16 +151,12 @@ export const link: LinkType = ({
             name: "appearance",
             type: "select",
             admin: {
-                description: {
-                    cs: "Vyberte, jak se má odkaz zobrazit.",
-                    en: "Choose how the link should be rendered.",
-                },
+                description: adminText(
+                    "csf:fields:link:appearance:description",
+                ),
             },
             defaultValue: "default",
-            label: {
-                cs: "Vzhled",
-                en: "Appearance",
-            },
+            label: adminText("csf:fields:link:appearance:label"),
             options: appearanceOptionsToUse,
         });
     }

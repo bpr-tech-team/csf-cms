@@ -1,6 +1,7 @@
 import { blockSpacingFields } from "@/fields/blockSpacing";
 import type { Block, TextFieldSingleValidation } from "payload";
 import { text, textarea } from "payload/shared";
+import { adminFallbackText, adminText } from "@/i18n/admin";
 
 const validateEmployeeText: TextFieldSingleValidation = (value, options) =>
     text(typeof value === "string" ? value.trim() : "", options);
@@ -11,7 +12,7 @@ export const FormBlock: Block = {
         images: {
             thumbnail: {
                 url: "/block-previews/form-simple.webp",
-                alt: "Formulářový blok",
+                alt: adminFallbackText("csf:blocks:formBlock:thumbnailAlt"),
             },
         },
     },
@@ -22,23 +23,18 @@ export const FormBlock: Block = {
             name: "appearance",
             type: "select",
             defaultValue: "default",
-            label: {
-                cs: "Vzhled",
-                en: "Appearance",
-            },
+            label: adminText("csf:blocks:formBlock:appearance:label"),
             options: [
                 {
-                    label: {
-                        cs: "Výchozí",
-                        en: "Default",
-                    },
+                    label: adminText(
+                        "csf:blocks:formBlock:appearance:options:default",
+                    ),
                     value: "default",
                 },
                 {
-                    label: {
-                        cs: "Tmavý",
-                        en: "Dark",
-                    },
+                    label: adminText(
+                        "csf:blocks:formBlock:appearance:options:homepageDark",
+                    ),
                     value: "homepageDark",
                 },
             ],
@@ -46,32 +42,22 @@ export const FormBlock: Block = {
         {
             name: "eyebrow",
             type: "text",
-            label: {
-                cs: "Nadpis sekce",
-                en: "Eyebrow",
-            },
+            label: adminText("csf:blocks:formBlock:eyebrow:label"),
         },
         {
             name: "largeText",
             type: "checkbox",
-            label: {
-                cs: "Větší nadpis a popisky polí",
-                en: "Larger heading and field labels",
-            },
+            label: adminText("csf:blocks:formBlock:largeText:label"),
             admin: {
-                description: {
-                    cs: "Zvětší nadpis a popisky textových polí v tomto bloku.",
-                    en: "Enlarges the heading and text-field labels in this block.",
-                },
+                description: adminText(
+                    "csf:blocks:formBlock:largeText:description",
+                ),
             },
         },
         {
             name: "form",
             type: "relationship",
-            label: {
-                cs: "Formulář",
-                en: "Form",
-            },
+            label: adminText("csf:blocks:formBlock:form:label"),
             relationTo: "forms",
             required: true,
         },
@@ -79,25 +65,18 @@ export const FormBlock: Block = {
             name: "enableEmployee",
             type: "checkbox",
             defaultValue: false,
-            label: {
-                cs: "Zobrazit kontaktní osobu",
-                en: "Show employee",
-            },
+            label: adminText("csf:blocks:formBlock:enableEmployee:label"),
         },
         {
             name: "employee",
             type: "group",
-            label: {
-                cs: "Kontaktní osoba",
-                en: "Employee",
-            },
+            label: adminText("csf:blocks:formBlock:employee:label"),
             admin: {
                 condition: (_, { enableEmployee } = {}) =>
                     Boolean(enableEmployee),
-                description: {
-                    cs: "Vyplňte všechny údaje. E-mail slouží pouze k zobrazení kontaktu; příjemci zpráv se nastavují ve formuláři.",
-                    en: "Complete all employee details. The email is for display only; submission recipients are configured in the form.",
-                },
+                description: adminText(
+                    "csf:blocks:formBlock:employee:description",
+                ),
             },
             fields: [
                 {
@@ -108,49 +87,44 @@ export const FormBlock: Block = {
                     filterOptions: {
                         mimeType: { contains: "image/" },
                     },
-                    label: {
-                        cs: "Fotografie",
-                        en: "Photo",
-                    },
+                    label: adminText(
+                        "csf:blocks:formBlock:employee:photo:label",
+                    ),
                 },
                 {
                     name: "name",
                     type: "text",
                     required: true,
                     validate: validateEmployeeText,
-                    label: {
-                        cs: "Jméno a příjmení",
-                        en: "Full name",
-                    },
+                    label: adminText(
+                        "csf:blocks:formBlock:employee:name:label",
+                    ),
                 },
                 {
                     name: "position",
                     type: "text",
                     required: true,
                     validate: validateEmployeeText,
-                    label: {
-                        cs: "Pracovní pozice",
-                        en: "Position",
-                    },
+                    label: adminText(
+                        "csf:blocks:formBlock:employee:position:label",
+                    ),
                 },
                 {
                     name: "phone",
                     type: "text",
                     required: true,
                     validate: validateEmployeeText,
-                    label: {
-                        cs: "Telefon",
-                        en: "Phone",
-                    },
+                    label: adminText(
+                        "csf:blocks:formBlock:employee:phone:label",
+                    ),
                 },
                 {
                     name: "email",
                     type: "email",
                     required: true,
-                    label: {
-                        cs: "E-mail",
-                        en: "Email",
-                    },
+                    label: adminText(
+                        "csf:blocks:formBlock:employee:email:label",
+                    ),
                 },
                 {
                     name: "address",
@@ -158,20 +132,16 @@ export const FormBlock: Block = {
                     required: true,
                     validate: (value, options) =>
                         textarea(value?.trim(), options),
-                    label: {
-                        cs: "Adresa",
-                        en: "Address",
-                    },
+                    label: adminText(
+                        "csf:blocks:formBlock:employee:address:label",
+                    ),
                 },
             ],
         },
         {
             name: "enableIntro",
             type: "checkbox",
-            label: {
-                cs: "Povolit úvodní obsah",
-                en: "Enable Intro Content",
-            },
+            label: adminText("csf:blocks:formBlock:enableIntro:label"),
         },
         {
             name: "introContent",
@@ -179,23 +149,14 @@ export const FormBlock: Block = {
             admin: {
                 condition: (_, { enableIntro }) => Boolean(enableIntro),
             },
-            label: {
-                cs: "Úvodní obsah",
-                en: "Intro Content",
-            },
+            label: adminText("csf:blocks:formBlock:introContent:label"),
         },
     ],
     graphQL: {
         singularName: "FormBlock",
     },
     labels: {
-        plural: {
-            cs: "Formulářové bloky",
-            en: "Form Blocks",
-        },
-        singular: {
-            cs: "Formulářový blok",
-            en: "Form Block",
-        },
+        plural: adminText("csf:blocks:formBlock:plural"),
+        singular: adminText("csf:blocks:formBlock:singular"),
     },
 };

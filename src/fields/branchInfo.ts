@@ -5,41 +5,35 @@ import { text, textarea } from "payload/shared";
 
 import { branchMapPositions } from "@/components/BranchesMap/positions";
 import { isGoogleMapsEmbedURL } from "@/utilities/branchData";
+import { adminText, translateCsf } from "@/i18n/admin";
 
 const validateText: TextFieldSingleValidation = (value, options) =>
     text(value?.trim(), options);
-const validateMapURL: TextFieldSingleValidation = (value) =>
+const validateMapURL: TextFieldSingleValidation = (value, { req }) =>
     !value ||
     isGoogleMapsEmbedURL(value) ||
-    "Vložte platnou HTTPS adresu vložené mapy Google Maps.";
+    translateCsf(req.t, "csf:fields:branchInfo:mapEmbedUrl:invalid");
 
 export const branchInfo: GroupField = {
     name: "branchInfo",
     type: "group",
-    label: { cs: "Údaje pobočky", en: "Branch details" },
+    label: adminText("csf:fields:branchInfo:label"),
     admin: {
         condition: (data) => data?.pageType === "branch",
-        description: {
-            cs: "Tyto údaje se zobrazují na stránce pobočky i v přehledu poboček.",
-            en: "These details are shared by the branch page and branch grids.",
-        },
+        description: adminText("csf:fields:branchInfo:description"),
     },
     fields: [
         {
             name: "mapPosition",
             type: "select",
-            label: {
-                cs: "Zvýrazněný bod na mapě",
-                en: "Highlighted map point",
-            },
+            label: adminText("csf:fields:branchInfo:mapPosition:label"),
             options: Object.entries(branchMapPositions).map(
                 ([value, { label }]) => ({ value, label }),
             ),
             admin: {
-                description: {
-                    cs: "Bod zvýrazněný v úvodním bloku pobočky, společný pro všechny jazyky. Bez výběru se mapa zobrazí bez zvýrazněného bodu.",
-                    en: "Point highlighted in the branch hero, shared across all languages. Leave empty to display the map without a highlighted point.",
-                },
+                description: adminText(
+                    "csf:fields:branchInfo:mapPosition:description",
+                ),
             },
         },
         {
@@ -48,25 +42,27 @@ export const branchInfo: GroupField = {
             localized: true,
             required: true,
             validate: (value, options) => textarea(value?.trim(), options),
-            label: { cs: "Adresa", en: "Address" },
+            label: adminText("csf:fields:branchInfo:address:label"),
         },
         {
             name: "phones",
             type: "array",
             labels: {
-                singular: { cs: "Telefon", en: "Phone" },
-                plural: { cs: "Telefony", en: "Phones" },
+                singular: adminText("csf:fields:branchInfo:phones:singular"),
+                plural: adminText("csf:fields:branchInfo:phones:plural"),
             },
             minRows: 1,
             required: true,
-            label: { cs: "Telefony", en: "Phone numbers" },
+            label: adminText("csf:fields:branchInfo:phones:label"),
             fields: [
                 {
                     name: "number",
                     type: "text",
                     required: true,
                     validate: validateText,
-                    label: { cs: "Telefonní číslo", en: "Phone number" },
+                    label: adminText(
+                        "csf:fields:branchInfo:phones:number:label",
+                    ),
                 },
             ],
         },
@@ -74,12 +70,12 @@ export const branchInfo: GroupField = {
             name: "email",
             type: "email",
             required: true,
-            label: { cs: "E-mail", en: "Email" },
+            label: adminText("csf:fields:branchInfo:email:label"),
         },
         {
             name: "companyName",
             type: "text",
-            label: { cs: "Název společnosti", en: "Company name" },
+            label: adminText("csf:fields:branchInfo:companyName:label"),
         },
         {
             type: "row",
@@ -87,12 +83,12 @@ export const branchInfo: GroupField = {
                 {
                     name: "companyId",
                     type: "text",
-                    label: { cs: "IČ", en: "Company ID" },
+                    label: adminText("csf:fields:branchInfo:companyId:label"),
                 },
                 {
                     name: "vatId",
                     type: "text",
-                    label: { cs: "DIČ", en: "VAT ID" },
+                    label: adminText("csf:fields:branchInfo:vatId:label"),
                 },
             ],
         },
@@ -100,21 +96,16 @@ export const branchInfo: GroupField = {
             name: "openingHours",
             type: "array",
             labels: {
-                singular: {
-                    cs: "Záznam provozní doby",
-                    en: "Opening hours entry",
-                },
-                plural: {
-                    cs: "Záznamy provozní doby",
-                    en: "Opening hours entries",
-                },
+                singular: adminText(
+                    "csf:fields:branchInfo:openingHours:singular",
+                ),
+                plural: adminText("csf:fields:branchInfo:openingHours:plural"),
             },
-            label: { cs: "Provozní doba", en: "Opening hours" },
+            label: adminText("csf:fields:branchInfo:openingHours:label"),
             admin: {
-                description: {
-                    cs: "Volitelné. Každý řádek může obsahovat jeden den nebo skupinu dnů.",
-                    en: "Optional. Each row can describe one day or a group of days.",
-                },
+                description: adminText(
+                    "csf:fields:branchInfo:openingHours:description",
+                ),
             },
             fields: [
                 {
@@ -122,43 +113,42 @@ export const branchInfo: GroupField = {
                     type: "text",
                     localized: true,
                     required: true,
-                    label: { cs: "Den / dny", en: "Day / days" },
+                    label: adminText(
+                        "csf:fields:branchInfo:openingHours:days:label",
+                    ),
                 },
                 {
                     name: "hours",
                     type: "text",
                     localized: true,
                     required: true,
-                    label: { cs: "Čas nebo poznámka", en: "Hours or note" },
+                    label: adminText(
+                        "csf:fields:branchInfo:openingHours:hours:label",
+                    ),
                 },
             ],
         },
         {
             ...galleryImagesField({ required: false, minRows: 0 }),
             admin: {
-                description: {
-                    cs: "Volitelné fotografie pobočky, společné pro všechny jazyky. Pořadí můžete měnit přetažením. Alternativní text se přebírá z média v aktuálním jazyce.",
-                    en: "Optional branch photos, shared across all languages. Drag to reorder. Each image uses the media's alt text in the current language.",
-                },
+                description: adminText(
+                    "csf:fields:branchInfo:images:description",
+                ),
             },
         },
         {
             name: "mapEmbedUrl",
             type: "text",
-            label: {
-                cs: "Google Maps – URL pro vložení",
-                en: "Google Maps embed URL",
-            },
+            label: adminText("csf:fields:branchInfo:mapEmbedUrl:label"),
             admin: {
-                description: {
-                    cs: "V Google Maps zvolte Sdílet → Vložení mapy. Vložte pouze URL z atributu src, nikoli celý HTML kód.",
-                    en: "In Google Maps choose Share → Embed a map. Paste only the src URL, not the full HTML code.",
-                },
+                description: adminText(
+                    "csf:fields:branchInfo:mapEmbedUrl:description",
+                ),
             },
             validate: validateMapURL,
         },
         contentIcon({
-            label: { cs: "Ikona v přehledu poboček", en: "Branch card icon" },
+            label: adminText("csf:fields:branchInfo:icon:label"),
         }),
     ],
 };

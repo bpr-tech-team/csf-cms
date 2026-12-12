@@ -11,8 +11,9 @@ import {
     type RangeSelection,
 } from "@payloadcms/richtext-lexical/lexical";
 import { $getSelectionStyleValueForProperty } from "@payloadcms/richtext-lexical/lexical/selection";
-import { Popup } from "@payloadcms/ui";
+import { Popup, useTranslation } from "@payloadcms/ui";
 import { useId, useRef, useState } from "react";
+import type { CsfTranslationKey } from "@/i18n/admin";
 import { getTextColor, normalizeHexColor, textColorPalette } from "./colors";
 import { applyTextColor } from "./selection";
 import "./styles.css";
@@ -21,6 +22,7 @@ const ColorPicker: NonNullable<ToolbarGroupItem["Component"]> = ({
     editor,
     enabled,
 }) => {
+    const { t } = useTranslation<object, CsfTranslationKey>();
     const inputID = useId();
     const selectionRef = useRef<RangeSelection | null>(null);
     const [hex, setHex] = useState("#111111");
@@ -68,7 +70,7 @@ const ColorPicker: NonNullable<ToolbarGroupItem["Component"]> = ({
         >
             <Popup
                 button={
-                    <span title="Barva textu">
+                    <span title={t("csf:components:textColor:title")}>
                         <span
                             aria-hidden="true"
                             className="text-color-picker__icon"
@@ -76,7 +78,7 @@ const ColorPicker: NonNullable<ToolbarGroupItem["Component"]> = ({
                             A
                         </span>
                         <span className="text-color-picker__sr-only">
-                            Barva textu
+                            {t("csf:components:textColor:title")}
                         </span>
                     </span>
                 }
@@ -89,24 +91,28 @@ const ColorPicker: NonNullable<ToolbarGroupItem["Component"]> = ({
                 render={({ close }) => (
                     <div
                         className="text-color-picker__panel"
-                        aria-label="Barva textu"
+                        aria-label={t("csf:components:textColor:title")}
                     >
                         <div className="text-color-picker__palette">
-                            {textColorPalette.map(({ label, value }) => (
+                            {textColorPalette.map(({ labelKey, value }) => (
                                 <button
                                     key={value}
                                     type="button"
-                                    title={label}
-                                    aria-label={label}
+                                    title={t(labelKey)}
+                                    aria-label={t(labelKey)}
                                     style={{ backgroundColor: value }}
                                     onClick={() => apply(value, close)}
                                 />
                             ))}
                         </div>
-                        <label htmlFor={inputID}>Vlastní barva (HEX)</label>
+                        <label htmlFor={inputID}>
+                            {t("csf:components:textColor:customColor")}
+                        </label>
                         <div className="text-color-picker__custom">
                             <input
-                                aria-label="Vybrat vlastní barvu"
+                                aria-label={t(
+                                    "csf:components:textColor:pickCustomColor",
+                                )}
                                 type="color"
                                 value={normalizeHexColor(hex) ?? "#111111"}
                                 onChange={(event) => {
@@ -139,7 +145,7 @@ const ColorPicker: NonNullable<ToolbarGroupItem["Component"]> = ({
                         </div>
                         {error && (
                             <p id={`${inputID}-error`} role="alert">
-                                Zadejte HEX, například #afcb08 nebo #abc.
+                                {t("csf:components:textColor:invalidHex")}
                             </p>
                         )}
                         <div className="text-color-picker__actions">
@@ -147,13 +153,13 @@ const ColorPicker: NonNullable<ToolbarGroupItem["Component"]> = ({
                                 type="button"
                                 onClick={() => apply(null, close)}
                             >
-                                Výchozí barva
+                                {t("csf:components:textColor:defaultColor")}
                             </button>
                             <button
                                 type="button"
                                 onClick={() => apply(hex, close)}
                             >
-                                Použít
+                                {t("csf:components:textColor:apply")}
                             </button>
                         </div>
                     </div>

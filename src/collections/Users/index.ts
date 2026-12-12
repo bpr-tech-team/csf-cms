@@ -1,6 +1,7 @@
 import type { CollectionConfig } from "payload";
 
 import { authenticated } from "../../access/authenticated";
+import { adminText } from "@/i18n/admin";
 
 export const Users: CollectionConfig = {
     slug: "users",
@@ -20,21 +21,12 @@ export const Users: CollectionConfig = {
         {
             name: "name",
             type: "text",
-            label: {
-                cs: "Jméno",
-                en: "Name",
-            },
+            label: adminText("csf:collections:users:name:label"),
         },
     ],
     labels: {
-        plural: {
-            cs: "Uživatelé",
-            en: "Users",
-        },
-        singular: {
-            cs: "Uživatel",
-            en: "User",
-        },
+        plural: adminText("csf:collections:users:plural"),
+        singular: adminText("csf:collections:users:singular"),
     },
     timestamps: true,
 };

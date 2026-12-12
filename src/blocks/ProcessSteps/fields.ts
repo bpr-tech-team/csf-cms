@@ -2,6 +2,7 @@ import type { Field } from "payload";
 
 import { blockSpacingFields } from "@/fields/blockSpacing";
 import { homepageSectionIntro } from "@/fields/homepageSection";
+import { adminText } from "@/i18n/admin";
 
 export const processStepsFields = (): Field[] => [
     blockSpacingFields(),
@@ -10,8 +11,8 @@ export const processStepsFields = (): Field[] => [
         name: "items",
         type: "array",
         labels: {
-            singular: { cs: "Krok", en: "Step" },
-            plural: { cs: "Kroky", en: "Steps" },
+            singular: adminText("csf:blocks:processSteps:items:singular"),
+            plural: adminText("csf:blocks:processSteps:items:plural"),
         },
         admin: {
             initCollapsed: true,
@@ -20,25 +21,18 @@ export const processStepsFields = (): Field[] => [
             {
                 name: "title",
                 type: "text",
-                label: {
-                    cs: "Název kroku",
-                    en: "Step title",
-                },
+                label: adminText("csf:blocks:processSteps:items:title:label"),
                 required: true,
             },
             {
                 name: "description",
                 type: "textarea",
-                label: {
-                    cs: "Popis",
-                    en: "Description",
-                },
+                label: adminText(
+                    "csf:blocks:processSteps:items:descriptionField:label",
+                ),
             },
         ],
-        label: {
-            cs: "Kroky",
-            en: "Steps",
-        },
+        label: adminText("csf:blocks:processSteps:items:label"),
         maxRows: 6,
         minRows: 1,
         required: true,

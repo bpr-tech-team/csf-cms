@@ -1,6 +1,7 @@
 import type { Block } from "payload";
 
 import { blockSpacingFields } from "@/fields/blockSpacing";
+import { adminFallbackText, adminText } from "@/i18n/admin";
 
 export const RelatedPosts: Block = {
     slug: "relatedPosts",
@@ -8,26 +9,25 @@ export const RelatedPosts: Block = {
         images: {
             thumbnail: {
                 url: "/block-previews/related-posts.webp",
-                alt: "Související články",
+                alt: adminFallbackText("csf:blocks:relatedPosts:thumbnailAlt"),
             },
         },
     },
     interfaceName: "RelatedPostsBlock",
     labels: {
-        singular: { cs: "Související články", en: "Related posts" },
-        plural: { cs: "Související články", en: "Related posts" },
+        singular: adminText("csf:blocks:relatedPosts:singular"),
+        plural: adminText("csf:blocks:relatedPosts:plural"),
     },
     fields: [
         blockSpacingFields(),
         {
             name: "heading",
             type: "text",
-            label: { cs: "Nadpis", en: "Heading" },
+            label: adminText("csf:blocks:relatedPosts:heading:label"),
             admin: {
-                description: {
-                    cs: "Články vyberte v poli Související články na záložce Metadata. Blok se zobrazí pouze tehdy, pokud výběr obsahuje publikované články.",
-                    en: "Choose posts in Related posts on the Meta tab. The block is hidden if no published posts are selected.",
-                },
+                description: adminText(
+                    "csf:blocks:relatedPosts:heading:description",
+                ),
             },
         },
     ],

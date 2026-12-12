@@ -1,5 +1,6 @@
 import { blockSpacingFields } from "@/fields/blockSpacing";
 import type { Block } from "payload";
+import { adminFallbackText, adminText } from "@/i18n/admin";
 
 export const MetricsStrip: Block = {
     slug: "metricsStrip",
@@ -7,7 +8,7 @@ export const MetricsStrip: Block = {
         images: {
             thumbnail: {
                 url: "/block-previews/metrics-strip.webp",
-                alt: "Pás metrik",
+                alt: adminFallbackText("csf:blocks:metricsStrip:thumbnailAlt"),
             },
         },
     },
@@ -17,18 +18,15 @@ export const MetricsStrip: Block = {
         {
             name: "heading",
             type: "text",
-            label: {
-                cs: "Nadpis",
-                en: "Heading",
-            },
+            label: adminText("csf:blocks:metricsStrip:heading:label"),
             required: true,
         },
         {
             name: "items",
             type: "array",
             labels: {
-                singular: { cs: "Metrika", en: "Metric" },
-                plural: { cs: "Metriky", en: "Metrics" },
+                singular: adminText("csf:blocks:metricsStrip:items:singular"),
+                plural: adminText("csf:blocks:metricsStrip:items:plural"),
             },
             admin: {
                 initCollapsed: true,
@@ -37,70 +35,55 @@ export const MetricsStrip: Block = {
                 {
                     name: "prefix",
                     type: "text",
-                    label: {
-                        cs: "Předpona",
-                        en: "Prefix",
-                    },
+                    label: adminText(
+                        "csf:blocks:metricsStrip:items:prefix:label",
+                    ),
                 },
                 {
                     name: "value",
                     type: "number",
-                    label: {
-                        cs: "Hodnota",
-                        en: "Value",
-                    },
+                    label: adminText(
+                        "csf:blocks:metricsStrip:items:value:label",
+                    ),
                     required: true,
                 },
                 {
                     name: "showDecimals",
                     type: "checkbox",
-                    label: {
-                        cs: "Zobrazovat desetinná čísla",
-                        en: "Show decimal numbers",
-                    },
+                    label: adminText(
+                        "csf:blocks:metricsStrip:items:showDecimals:label",
+                    ),
                     defaultValue: false,
                     admin: {
-                        description: {
-                            cs: "Během animace zobrazí jeden znak za desetinnou čárkou. Na konci se vždy zobrazí původní hodnota.",
-                            en: "Show one decimal place during animation. The original value is always displayed at the end.",
-                        },
+                        description: adminText(
+                            "csf:blocks:metricsStrip:items:showDecimals:description",
+                        ),
                     },
                 },
                 {
                     name: "suffix",
                     type: "text",
-                    label: {
-                        cs: "Přípona",
-                        en: "Suffix",
-                    },
+                    label: adminText(
+                        "csf:blocks:metricsStrip:items:suffix:label",
+                    ),
                 },
                 {
                     name: "label",
                     type: "text",
-                    label: {
-                        cs: "Popisek",
-                        en: "Label",
-                    },
+                    label: adminText(
+                        "csf:blocks:metricsStrip:items:labelField:label",
+                    ),
                     required: true,
                 },
             ],
-            label: {
-                cs: "Metriky",
-                en: "Metrics",
-            },
+            label: adminText("csf:blocks:metricsStrip:items:label"),
             maxRows: 4,
             minRows: 1,
             required: true,
         },
     ],
     labels: {
-        plural: {
-            cs: "Pásy metrik",
-            en: "Metric strips",
-        },
-        singular: {
-            cs: "Pás metrik",
-            en: "Metrics strip",
-        },
+        plural: adminText("csf:blocks:metricsStrip:plural"),
+        singular: adminText("csf:blocks:metricsStrip:singular"),
     },
 };

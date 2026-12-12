@@ -2,19 +2,20 @@ import { blockSpacingFields } from "@/fields/blockSpacing";
 import type { Block } from "payload";
 
 import { clientServiceDefaults } from "./defaults";
+import { adminFallbackText, adminText } from "@/i18n/admin";
 
 export const ClientService: Block = {
     slug: "clientService",
     interfaceName: "ClientServiceBlock",
     labels: {
-        singular: { cs: "Přihlášení", en: "Client sign-in" },
-        plural: { cs: "Přihlašovací bloky", en: "Client sign-in blocks" },
+        singular: adminText("csf:blocks:clientService:singular"),
+        plural: adminText("csf:blocks:clientService:plural"),
     },
     admin: {
         images: {
             thumbnail: {
                 url: "/block-previews/client-service.webp",
-                alt: "Přihlášení do zákaznické zóny",
+                alt: adminFallbackText("csf:blocks:clientService:thumbnailAlt"),
             },
         },
     },
@@ -23,55 +24,56 @@ export const ClientService: Block = {
         {
             name: "eyebrow",
             type: "text",
-            label: { cs: "Podtitulek nad nadpisem", en: "Eyebrow" },
+            label: adminText("csf:blocks:clientService:eyebrow:label"),
             defaultValue: clientServiceDefaults.eyebrow,
         },
         {
             name: "heading",
             type: "text",
-            label: { cs: "Nadpis", en: "Heading" },
+            label: adminText("csf:blocks:clientService:heading:label"),
             defaultValue: clientServiceDefaults.heading,
             required: true,
         },
         {
             name: "description",
             type: "textarea",
-            label: { cs: "Popis", en: "Description" },
+            label: adminText("csf:blocks:clientService:descriptionField:label"),
             defaultValue: clientServiceDefaults.description,
         },
         {
             name: "loginLabel",
             type: "text",
-            label: { cs: "Popisek přihlašovacího jména", en: "Login label" },
+            label: adminText("csf:blocks:clientService:loginLabel:label"),
             defaultValue: clientServiceDefaults.loginLabel,
             required: true,
         },
         {
             name: "loginPlaceholder",
             type: "text",
-            label: {
-                cs: "Nápověda přihlašovacího jména",
-                en: "Login placeholder",
-            },
+            label: adminText("csf:blocks:clientService:loginPlaceholder:label"),
             defaultValue: clientServiceDefaults.loginPlaceholder,
         },
         {
             name: "passwordLabel",
             type: "text",
-            label: { cs: "Popisek hesla", en: "Password label" },
+            label: adminText("csf:blocks:clientService:passwordLabel:label"),
             defaultValue: clientServiceDefaults.passwordLabel,
             required: true,
         },
         {
             name: "passwordPlaceholder",
             type: "text",
-            label: { cs: "Nápověda hesla", en: "Password placeholder" },
+            label: adminText(
+                "csf:blocks:clientService:passwordPlaceholder:label",
+            ),
             defaultValue: clientServiceDefaults.passwordPlaceholder,
         },
         {
             name: "submitButtonLabel",
             type: "text",
-            label: { cs: "Text tlačítka", en: "Button label" },
+            label: adminText(
+                "csf:blocks:clientService:submitButtonLabel:label",
+            ),
             defaultValue: clientServiceDefaults.submitButtonLabel,
             required: true,
         },

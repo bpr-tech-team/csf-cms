@@ -1,5 +1,6 @@
 import { blockSpacingFields } from "@/fields/blockSpacing";
 import type { Block } from "payload";
+import { adminFallbackText, adminText } from "@/i18n/admin";
 
 export const LogoMarquee: Block = {
     slug: "logoMarquee",
@@ -7,7 +8,7 @@ export const LogoMarquee: Block = {
         images: {
             thumbnail: {
                 url: "/block-previews/partners-carousel.webp",
-                alt: "Pás log partnerů",
+                alt: adminFallbackText("csf:blocks:logoMarquee:thumbnailAlt"),
             },
         },
     },
@@ -17,18 +18,15 @@ export const LogoMarquee: Block = {
         {
             name: "eyebrow",
             type: "text",
-            label: {
-                cs: "Nadpis sekce",
-                en: "Eyebrow",
-            },
+            label: adminText("csf:blocks:logoMarquee:eyebrow:label"),
             required: true,
         },
         {
             name: "items",
             type: "array",
             labels: {
-                singular: { cs: "Partner", en: "Partner" },
-                plural: { cs: "Partneři", en: "Partners" },
+                singular: adminText("csf:blocks:logoMarquee:items:singular"),
+                plural: adminText("csf:blocks:logoMarquee:items:plural"),
             },
             admin: {
                 initCollapsed: true,
@@ -37,35 +35,23 @@ export const LogoMarquee: Block = {
                 {
                     name: "logo",
                     type: "upload",
-                    label: {
-                        cs: "Logo",
-                        en: "Logo",
-                    },
+                    label: adminText("csf:blocks:logoMarquee:items:logo:label"),
                     relationTo: "media",
                     required: true,
                 },
                 {
                     name: "name",
                     type: "text",
-                    label: {
-                        cs: "Název partnera",
-                        en: "Partner name",
-                    },
+                    label: adminText("csf:blocks:logoMarquee:items:name:label"),
                     required: true,
                 },
                 {
                     name: "url",
                     type: "text",
-                    label: {
-                        cs: "URL partnera",
-                        en: "Partner URL",
-                    },
+                    label: adminText("csf:blocks:logoMarquee:items:url:label"),
                 },
             ],
-            label: {
-                cs: "Partneři",
-                en: "Partners",
-            },
+            label: adminText("csf:blocks:logoMarquee:items:label"),
             maxRows: 20,
             minRows: 1,
             required: true,
@@ -74,16 +60,12 @@ export const LogoMarquee: Block = {
             name: "duration",
             type: "number",
             admin: {
-                description: {
-                    cs: "Délka jednoho průchodu v sekundách.",
-                    en: "Duration of one complete pass in seconds.",
-                },
+                description: adminText(
+                    "csf:blocks:logoMarquee:duration:description",
+                ),
             },
             defaultValue: 40,
-            label: {
-                cs: "Délka animace",
-                en: "Animation duration",
-            },
+            label: adminText("csf:blocks:logoMarquee:duration:label"),
             max: 120,
             min: 10,
             required: true,
@@ -92,20 +74,11 @@ export const LogoMarquee: Block = {
             name: "pauseOnHover",
             type: "checkbox",
             defaultValue: true,
-            label: {
-                cs: "Pozastavit při najetí",
-                en: "Pause on hover",
-            },
+            label: adminText("csf:blocks:logoMarquee:pauseOnHover:label"),
         },
     ],
     labels: {
-        plural: {
-            cs: "Pásy log partnerů",
-            en: "Logo marquees",
-        },
-        singular: {
-            cs: "Pás log partnerů",
-            en: "Logo marquee",
-        },
+        plural: adminText("csf:blocks:logoMarquee:plural"),
+        singular: adminText("csf:blocks:logoMarquee:singular"),
     },
 };

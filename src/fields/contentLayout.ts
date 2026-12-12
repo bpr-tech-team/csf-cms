@@ -29,6 +29,7 @@ import { ServiceSectionIntro } from "@/blocks/ServiceSectionIntro/config";
 import { SplitContent } from "@/blocks/SplitContent/config";
 import { validateContentLayout } from "./validateContentLayout";
 import { collapseContentFields } from "./collapseContentFields";
+import { adminText } from "@/i18n/admin";
 
 const contentBlocks: Block[] = [
     Hero,
@@ -64,8 +65,8 @@ export const contentLayout = (): BlocksField => ({
     name: "layout",
     type: "blocks",
     labels: {
-        singular: { cs: "Obsahový blok", en: "Content block" },
-        plural: { cs: "Obsahové bloky", en: "Content blocks" },
+        singular: adminText("csf:fields:contentLayout:layout:singular"),
+        plural: adminText("csf:fields:contentLayout:layout:plural"),
     },
     blocks: contentBlocks.map((block) => ({
         ...block,
@@ -89,6 +90,6 @@ export const contentLayout = (): BlocksField => ({
             Field: "@/fields/ContentLayoutField#ContentLayoutField",
         },
     },
-    label: { cs: "Obsahové bloky", en: "Content blocks" },
+    label: adminText("csf:fields:contentLayout:layout:label"),
     localized: true,
 });

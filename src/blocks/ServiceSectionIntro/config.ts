@@ -1,6 +1,7 @@
 import { blockSpacingFields } from "@/fields/blockSpacing";
 import type { Block } from "payload";
 import { sectionDividerField } from "@/fields/sectionDivider";
+import { adminFallbackText, adminText } from "@/i18n/admin";
 
 export const ServiceSectionIntro: Block = {
     slug: "serviceSectionIntro",
@@ -8,7 +9,9 @@ export const ServiceSectionIntro: Block = {
         images: {
             thumbnail: {
                 url: "/block-previews/heading-description.png",
-                alt: "Nadpis a popis",
+                alt: adminFallbackText(
+                    "csf:blocks:serviceSectionIntro:thumbnailAlt",
+                ),
             },
         },
     },
@@ -20,43 +23,29 @@ export const ServiceSectionIntro: Block = {
             name: "anchorId",
             type: "text",
             admin: {
-                description: {
-                    cs: "Volitelné ID pro odkazy, například it-outsourcing.",
-                    en: "Optional link target, for example it-outsourcing.",
-                },
+                description: adminText(
+                    "csf:blocks:serviceSectionIntro:anchorId:description",
+                ),
             },
-            label: {
-                cs: "ID kotvy",
-                en: "Anchor ID",
-            },
+            label: adminText("csf:blocks:serviceSectionIntro:anchorId:label"),
         },
         {
             name: "heading",
             type: "textarea",
-            label: {
-                cs: "Nadpis",
-                en: "Heading",
-            },
+            label: adminText("csf:blocks:serviceSectionIntro:heading:label"),
             required: true,
         },
         {
             name: "description",
             type: "textarea",
-            label: {
-                cs: "Popis",
-                en: "Description",
-            },
+            label: adminText(
+                "csf:blocks:serviceSectionIntro:descriptionField:label",
+            ),
             required: true,
         },
     ],
     labels: {
-        plural: {
-            cs: "Nadpisy a popisy",
-            en: "Headings and descriptions",
-        },
-        singular: {
-            cs: "Nadpis a popis",
-            en: "Heading and description",
-        },
+        plural: adminText("csf:blocks:serviceSectionIntro:plural"),
+        singular: adminText("csf:blocks:serviceSectionIntro:singular"),
     },
 };
