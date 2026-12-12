@@ -41,6 +41,8 @@ import * as migration_20261203_062658_client_service from "./20261203_062658_cli
 import * as migration_20261203_073840_service_customer_login_index from "./20261203_073840_service_customer_login_index";
 import * as migration_20261209_111124_form_checkbox_rich_label from "./20261209_111124_form_checkbox_rich_label";
 import * as migration_20261211_021506_documents_block from "./20261211_021506_documents_block";
+import * as migration_20261211_035151_cookie_consent from "./20261211_035151_cookie_consent";
+import * as migration_20261211_042908_cookie_consent_maps_videos from "./20261211_042908_cookie_consent_maps_videos";
 
 export const migrations = [
     {
@@ -257,5 +259,15 @@ export const migrations = [
         up: migration_20261211_021506_documents_block.up,
         down: migration_20261211_021506_documents_block.down,
         name: "20261211_021506_documents_block",
+    },
+    {
+        up: migration_20261211_035151_cookie_consent.up,
+        down: migration_20261211_035151_cookie_consent.down,
+        name: "20261211_035151_cookie_consent",
+    },
+    {
+        up: migration_20261211_042908_cookie_consent_maps_videos.up,
+        down: migration_20261211_042908_cookie_consent_maps_videos.down,
+        name: "20261211_042908_cookie_consent_maps_videos",
     },
 ];

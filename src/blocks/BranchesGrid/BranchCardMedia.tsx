@@ -4,6 +4,7 @@ import { MapPin } from "lucide-react";
 import Image from "next/image";
 import { useId, useState, type ReactNode } from "react";
 
+import { GoogleMapEmbed } from "@/components/ExternalEmbed/GoogleMapEmbed";
 import type { AppLocale } from "@/i18n/config";
 import { branchLabels } from "@/utilities/branchData";
 
@@ -76,10 +77,9 @@ export function BranchCardMedia({
             )}
             <div className="absolute inset-0" id={panelId}>
                 {mapUrl && mapVisible ? (
-                    <iframe
-                        allowFullScreen
-                        className="absolute inset-0 size-full border-0"
-                        referrerPolicy="no-referrer-when-downgrade"
+                    <GoogleMapEmbed
+                        className="gap-2 px-4 pt-3 pb-15"
+                        locale={locale}
                         src={mapUrl}
                         title={`${labels.map} – ${branchName}`}
                     />

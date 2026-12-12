@@ -1,5 +1,18 @@
 import sanitizeHtml from "sanitize-html";
 
+import { embedHost, isYouTubeHost } from "./embedHost";
+
+const embedSandbox = "allow-scripts allow-presentation";
+
+/**
+ * The YouTube player stays black without access to its own origin. Never allow
+ * this for our own origin: such an embed could remove its sandbox.
+ */
+const sandboxFor = (src = "") =>
+    isYouTubeHost(embedHost(src))
+        ? `${embedSandbox} allow-same-origin`
+        : embedSandbox;
+
 // HTML fragments can contain embeds, but cannot execute code in the host page.
 export const sanitizeFlexibleHTML = (html: string): string =>
     sanitizeHtml(html, {
@@ -53,7 +66,7 @@ export const sanitizeFlexibleHTML = (html: string): string =>
                     title: attribs.title || "Vložený obsah",
                     loading: "lazy",
                     referrerpolicy: "strict-origin-when-cross-origin",
-                    sandbox: "allow-scripts allow-presentation",
+                    sandbox: sandboxFor(attribs.src),
                 },
             }),
         },

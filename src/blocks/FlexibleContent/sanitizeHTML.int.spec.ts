@@ -15,7 +15,7 @@ describe("Flexible content HTML", () => {
         expect(iframe.title).toBe("Video");
         expect(iframe.style.width).toBe("100%");
         expect(iframe.getAttribute("sandbox")).toBe(
-            "allow-scripts allow-presentation",
+            "allow-scripts allow-presentation allow-same-origin",
         );
     });
 
@@ -36,6 +36,21 @@ describe("Flexible content HTML", () => {
             /allow-same-origin|allow-top-navigation|onload/,
         );
         expect(result).toContain('rel="noopener noreferrer"');
+    });
+
+    it.each([
+        "https://www.youtube.com.example.com/embed/a",
+        "https://www.youtube.com@example.com/embed/a",
+        "https://www.youtube.com:x@example.com/embed/a",
+        "https://example.com/www.youtube.com/embed/a",
+        // Browsers resolve these two against the current site.
+        "https:www.youtube.com/embed/a",
+        "https:/www.youtube.com/embed/a",
+        "/www.youtube.com/embed/a",
+        "https://www.google.com/maps/embed?pb=1",
+    ])("keeps %s without access to its origin", (src) => {
+        const html = sanitizeFlexibleHTML(`<iframe src="${src}"></iframe>`);
+        expect(html).not.toContain("allow-same-origin");
     });
 
     it("removes CSS that can escape the column or load code", () => {

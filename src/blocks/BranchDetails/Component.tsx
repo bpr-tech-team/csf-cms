@@ -3,6 +3,7 @@ import { BlockSection } from "@/components/BlockSection";
 import type { BlockSpacingProps } from "@/utilities/blockSpacing";
 import type { BranchDetailsBlock as Props, Page } from "@/payload-types";
 import { BranchOpeningHours } from "@/components/BranchOpeningHours";
+import { GoogleMapEmbed } from "@/components/ExternalEmbed/GoogleMapEmbed";
 import { Gallery } from "@/components/Gallery";
 import { defaultLocale, type AppLocale } from "@/i18n/config";
 import {
@@ -159,7 +160,7 @@ export const BranchDetailsBlock = ({
                                 />
                             </div>
                         )}
-                        {hasMap && (
+                        {hasMap && mapUrl && (
                             <div
                                 className={cn(
                                     "relative min-w-0 overflow-hidden rounded-[1.25rem] bg-paper-0",
@@ -169,13 +170,10 @@ export const BranchDetailsBlock = ({
                                 )}
                                 data-branch-map
                             >
-                                <iframe
+                                <GoogleMapEmbed
+                                    locale={locale}
                                     src={mapUrl}
                                     title={`${labels.map} — ${page.title}`}
-                                    className="absolute inset-0 size-full border-0"
-                                    loading="lazy"
-                                    allowFullScreen
-                                    referrerPolicy="strict-origin-when-cross-origin"
                                 />
                             </div>
                         )}

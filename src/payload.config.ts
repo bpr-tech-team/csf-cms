@@ -11,6 +11,7 @@ import { Users } from "./collections/Users";
 import { Footer } from "./globals/Footer/config";
 import { Header } from "./globals/Header/config";
 import { ContactDetails } from "./globals/ContactDetails/config";
+import { CookieConsent } from "./globals/CookieConsent/config";
 import { plugins } from "./plugins";
 import { defaultLexical } from "@/fields/defaultLexical";
 import { getServerSideURL } from "./utilities/getURL";
@@ -114,7 +115,7 @@ export default buildConfig({
     folders: {
         browseByFolder: false,
     },
-    globals: [Header, Footer, ContactDetails],
+    globals: [Header, Footer, ContactDetails, CookieConsent],
     plugins,
     secret: process.env.PAYLOAD_SECRET,
     sharp,

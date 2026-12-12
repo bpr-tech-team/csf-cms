@@ -15,6 +15,7 @@ const expireNavigation = () => {
     // Expire immediately so the next request cannot reuse a broken URL.
     revalidateTag("global_header", { expire: 0 });
     revalidateTag("global_footer", { expire: 0 });
+    revalidateTag("global_cookie-consent", { expire: 0 });
 };
 
 export const revalidateNavigation: CollectionAfterChangeHook<
