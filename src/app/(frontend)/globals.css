@@ -7,7 +7,8 @@
 
 @layer base {
     @media (prefers-reduced-motion: no-preference) {
-        html {
+        /* Set after load by InitSmoothScroll, so the initial scroll restoration is instant. */
+        html[data-smooth-scroll] {
             scroll-behavior: smooth;
         }
     }

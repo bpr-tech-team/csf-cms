@@ -21,6 +21,8 @@ export const Card: React.FC<{
     className?: string;
     doc?: CardPostData;
     locale?: AppLocale;
+    /** Load the image eagerly with high priority, for a card at the top of the page. */
+    priority?: boolean;
     theme?: "light" | "dark";
     title?: string;
 }> = (props) => {
@@ -29,6 +31,7 @@ export const Card: React.FC<{
         className,
         doc,
         locale = defaultLocale,
+        priority = false,
         theme = "light",
         title: titleFromProps,
     } = props;
@@ -54,7 +57,11 @@ export const Card: React.FC<{
                     </div>
                 )}
                 {heroImage && typeof heroImage === "object" && (
-                    <Media resource={heroImage} size="33vw" />
+                    <Media
+                        priority={priority}
+                        resource={heroImage}
+                        size="33vw"
+                    />
                 )}
             </div>
             <div className="p-4">

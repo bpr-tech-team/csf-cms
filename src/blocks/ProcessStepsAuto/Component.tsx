@@ -5,6 +5,7 @@ import { SectionHeading } from "@/components/SectionHeading";
 import { defaultLocale, type AppLocale } from "@/i18n/config";
 import type { ProcessStepsAutoBlock as ProcessStepsAutoBlockProps } from "@/payload-types";
 import type { BlockSpacingProps } from "@/utilities/blockSpacing";
+import { isInViewport } from "@/utilities/isInViewport";
 import { applyTypography } from "@/utilities/typography";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -30,6 +31,9 @@ export const ProcessStepsAutoBlock = ({
     useLayoutEffect(() => {
         const steps = stepsRef.current;
         if (!steps || !items.length) return;
+
+        // Steps already on screen stay as the server rendered them.
+        if (!startedRef.current && isInViewport(steps)) progressRef.current = 1;
 
         gsap.registerPlugin(ScrollTrigger);
         const media = gsap.matchMedia();
