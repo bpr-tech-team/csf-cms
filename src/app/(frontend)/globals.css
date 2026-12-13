@@ -29,6 +29,19 @@ html[data-hero-reveal-enabled] [data-hero-reveal="error"] img[data-hero-image] {
     visibility: hidden;
 }
 
+/* After the fallback delay the text is already visible: fade a late photo in. */
+html[data-hero-reveal-enabled]
+    [data-hero-reveal="timeout"]
+    img[data-hero-image] {
+    opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    html[data-hero-reveal-enabled] [data-hero-reveal] img[data-hero-image] {
+        transition: opacity 0.4s ease-out;
+    }
+}
+
 .payload-richtext .richtext-color * {
     color: inherit;
 }

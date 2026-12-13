@@ -26,6 +26,7 @@ export const heroRevealScript = `
             clearTimeout(timer);
             image.removeEventListener('load', loaded);
             image.removeEventListener('error', failed);
+            document.removeEventListener('visibilitychange', visibilityChanged);
         }
 
         function finish(status) {
@@ -38,22 +39,44 @@ export const heroRevealScript = `
             finish('error');
         }
 
+        function ready() {
+            finish('ready');
+        }
+
         function loaded() {
             if (settled || decoding) return;
             if (!image.naturalWidth) return failed();
+            // A hidden document may postpone decode() until it is shown,
+            // and nobody sees the reveal yet, so do not wait for it.
+            if (document.hidden || typeof image.decode !== 'function') return ready();
             decoding = true;
-            if (typeof image.decode === 'function') {
-                image.decode().then(function () { finish('ready'); }, failed);
-            } else {
-                finish('ready');
-            }
+            image.decode().then(ready, failed);
+        }
+
+        // A stalled photo must not leave the hero text inaccessible: show the
+        // text, keep the photo hidden and fade it in once it is ready.
+        function timedOut() {
+            if (settled || watched.get(image) !== state) return;
+            section.setAttribute('data-hero-reveal', 'timeout');
+        }
+
+        // Count the delay only while the page is visible.
+        function arm() {
+            clearTimeout(timer);
+            if (settled || document.hidden) return;
+            if (section.getAttribute('data-hero-reveal') !== 'pending') return;
+            timer = setTimeout(timedOut, 8000);
+        }
+
+        function visibilityChanged() {
+            if (document.hidden) clearTimeout(timer);
+            else arm();
         }
 
         image.addEventListener('load', loaded);
         image.addEventListener('error', failed);
-        // A failed or stalled photo must not leave the hero text inaccessible.
-        // The error state keeps a late image hidden, avoiding a second reveal.
-        timer = setTimeout(failed, 8000);
+        document.addEventListener('visibilitychange', visibilityChanged);
+        arm();
         if (image.complete) loaded();
     }
 
