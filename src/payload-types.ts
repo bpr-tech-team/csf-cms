@@ -1636,7 +1636,17 @@ export interface FooterBrandBlock {
 export interface FooterContactsBlock {
   items?:
     | {
-        kind: 'phone' | 'email' | 'socialLink' | 'dataBox';
+        kind: 'phone' | 'email' | 'socialLink' | 'dataBox' | 'link';
+        link?: {
+          type?: ('reference' | 'custom') | null;
+          newTab?: boolean | null;
+          reference?: {
+            relationTo: 'pages';
+            value: number | Page;
+          } | null;
+          url?: string | null;
+          label: string;
+        };
         socialLinkId?: string | null;
         label?: string | null;
         icon: ContentIcon;
@@ -3008,6 +3018,15 @@ export interface FooterContactsBlockSelect<T extends boolean = true> {
     | T
     | {
         kind?: T;
+        link?:
+          | T
+          | {
+              type?: T;
+              newTab?: T;
+              reference?: T;
+              url?: T;
+              label?: T;
+            };
         socialLinkId?: T;
         label?: T;
         icon?: T | ContentIconSelect<T>;

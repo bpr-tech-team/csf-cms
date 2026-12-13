@@ -45,6 +45,7 @@ import * as migration_20261211_035151_cookie_consent from "./20261211_035151_coo
 import * as migration_20261211_042908_cookie_consent_maps_videos from "./20261211_042908_cookie_consent_maps_videos";
 import * as migration_20261212_100404_separate_footers from "./20261212_100404_separate_footers";
 import * as migration_20261212_105818_separate_headers from "./20261212_105818_separate_headers";
+import * as migration_20261212_180052_footer_contact_link from "./20261212_180052_footer_contact_link";
 
 export const migrations = [
     {
@@ -281,5 +282,10 @@ export const migrations = [
         up: migration_20261212_105818_separate_headers.up,
         down: migration_20261212_105818_separate_headers.down,
         name: "20261212_105818_separate_headers",
+    },
+    {
+        up: migration_20261212_180052_footer_contact_link.up,
+        down: migration_20261212_180052_footer_contact_link.down,
+        name: "20261212_180052_footer_contact_link",
     },
 ];

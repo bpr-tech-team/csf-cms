@@ -109,8 +109,26 @@ export const footerBlocks: Block[] = [
                                 ),
                                 value: "dataBox",
                             },
+                            {
+                                label: adminText(
+                                    "csf:footers:contacts:kindLink",
+                                ),
+                                value: "link",
+                            },
                         ],
                     },
+                    link({
+                        appearances: false,
+                        overrides: {
+                            admin: {
+                                condition: (_, siblingData) =>
+                                    siblingData?.kind === "link",
+                                description: adminText(
+                                    "csf:footers:contacts:linkDescription",
+                                ),
+                            },
+                        },
+                    }),
                     {
                         name: "socialLinkId",
                         type: "text",
@@ -133,6 +151,9 @@ export const footerBlocks: Block[] = [
                         localized: true,
                         label: adminText("csf:footers:contacts:label"),
                         admin: {
+                            // A link row takes its text from the link label.
+                            condition: (_, siblingData) =>
+                                siblingData?.kind !== "link",
                             description: adminText(
                                 "csf:footers:contacts:labelDescription",
                             ),

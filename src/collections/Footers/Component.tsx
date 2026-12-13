@@ -24,11 +24,15 @@ type ContentBlock = NonNullable<Column["content"]>[number];
 const contactLinkClassName =
     "flex max-w-full items-start gap-3 wrap-anywhere no-underline transition-colors duration-fast hover:text-brand-400 focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-primary";
 
+type ContactItem = NonNullable<FooterContactsBlock["items"]>[number];
+
 type ContactRow = {
     id: string;
     text: string;
     href?: string;
     icon?: ContentIconValue | null;
+    /** Site page or custom URL, rendered through CMSLink. */
+    link?: ContactItem["link"];
     newTab?: boolean;
 };
 
@@ -42,6 +46,19 @@ function ContactDetails({
     locale: AppLocale;
 }) {
     const items = (block.items ?? []).flatMap<ContactRow>((item, index) => {
+        if (item.kind === "link") {
+            const text = item.link?.label?.trim();
+            return text && getLinkHref(item.link, locale)
+                ? [
+                      {
+                          id: item.id ?? String(index),
+                          text,
+                          icon: item.icon,
+                          link: item.link,
+                      },
+                  ]
+                : [];
+        }
         if (item.kind === "socialLink") {
             const social = contacts.socialLinks?.find(
                 ({ id }) => id === item.socialLinkId,
@@ -99,6 +116,19 @@ function ContactDetails({
                         <span>{item.text}</span>
                     </>
                 );
+
+                if (item.link)
+                    return (
+                        <CMSLink
+                            {...item.link}
+                            className={contactLinkClassName}
+                            key={item.id}
+                            label={null}
+                            locale={locale}
+                        >
+                            {content}
+                        </CMSLink>
+                    );
 
                 return item.href ? (
                     <a

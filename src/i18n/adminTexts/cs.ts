@@ -76,6 +76,9 @@ export const csfAdminCs = {
             kindEmail: "E-mail",
             kindSocialLink: "Sociální síť / další odkaz",
             kindDataBox: "Datová schránka",
+            kindLink: "Odkaz",
+            linkDescription:
+                "Odkaz na stránku webu nebo vlastní URL. Popisek odkazu se zobrazí jako text kontaktu.",
             socialLink: "Sociální síť / odkaz",
             socialLinkDescription:
                 "Odkazy spravujete v samostatné sekci Kontaktní údaje.",

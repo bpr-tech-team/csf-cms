@@ -43,6 +43,12 @@ export async function PostsArchiveTemplate({
         select: postCardSelect,
     });
 
+    // Page numbers past the last page would render an empty archive with 200
+    // and add an ISR entry for every guessed URL. Page 1 stays even when empty.
+    if (pageNumber > 1 && pageNumber > posts.totalPages) {
+        notFound();
+    }
+
     return (
         <PageFrame locale={locale} system>
             <div className="pt-24 pb-24">
