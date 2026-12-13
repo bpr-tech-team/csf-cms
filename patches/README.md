@@ -1,8 +1,9 @@
 # Payload UI locale-copy patch
 
-`@payloadcms__ui@3.90.2.patch` retains the locale-copy fix originally applied
-to 3.88.0. The upstream utility is unchanged in 3.90.2, so the same patch still
-applies. It resolves global configs correctly, excludes document IDs from update
+`@payloadcms__ui@3.96.0.patch` retains the locale-copy fix originally applied
+to 3.88.0. In 3.96.0 the upstream utility only replaces bson-objectid with
+`generateObjectIdHex`; the fix itself is still missing, so the patch was
+retargeted to the new imports. It resolves global configs correctly, excludes document IDs from update
 data, and regenerates row IDs inside localized arrays and blocks without
 removing IDs from unrelated data.
 

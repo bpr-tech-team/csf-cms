@@ -15,17 +15,15 @@ import { CookieConsent } from "./globals/CookieConsent/config";
 import { SiteSettings } from "./globals/SiteSettings/config";
 import { plugins } from "./plugins";
 import { defaultLexical } from "@/fields/defaultLexical";
-import { getServerSideURL } from "./utilities/getURL";
+import { getAdminOrigins, getServerSideURL } from "./utilities/getURL";
 import { defaultLocale, localeLabels, locales } from "@/i18n/config";
-import { createGraphEmailAdapter } from "@/email/graph";
-import { createSMTPEmailAdapter } from "@/email/smtp";
+import { createEmailAdapter } from "@/email/emailAdapter";
 import { accentInsensitivePostgresAdapter } from "./db/accentInsensitivePostgresAdapter";
 import { clientServiceTables } from "./client-service/schema";
 
 const filename = fileURLToPath(import.meta.url);
 const dirname = path.dirname(filename);
-// Microsoft Graph is preferred; SMTP remains available when Graph is not configured.
-const email = createGraphEmailAdapter() ?? createSMTPEmailAdapter();
+const email = createEmailAdapter();
 
 export default buildConfig({
     admin: {
@@ -113,6 +111,7 @@ export default buildConfig({
     ...(email ? { email } : {}),
     collections: [Pages, Headers, Footers, Media, Users],
     cors: [getServerSideURL()].filter(Boolean),
+    csrf: getAdminOrigins(),
     folders: {
         browseByFolder: false,
     },

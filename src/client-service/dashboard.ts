@@ -1,11 +1,12 @@
-import { asc, desc, eq, sql } from "@payloadcms/db-postgres/drizzle";
+import { and, asc, desc, eq, sql } from "@payloadcms/db-postgres/drizzle";
 import { getServiceDatabase } from "./database";
 import { serviceCustomers, serviceRepairs } from "./schema";
-import { serviceSessionCustomerId } from "./session-token";
+import { readServiceSession } from "./session-token";
 
 export async function getServiceDashboard(token: string | undefined) {
-    const customerId = serviceSessionCustomerId(token);
-    if (customerId === undefined) return null;
+    const session = readServiceSession(token);
+    if (!session) return null;
+    const { customerId, sessionVersion } = session;
     const db = await getServiceDatabase();
     const [customer] = await db
         .select({
@@ -13,7 +14,13 @@ export async function getServiceDashboard(token: string | undefined) {
             contactName: serviceCustomers.contactName,
         })
         .from(serviceCustomers)
-        .where(eq(serviceCustomers.customerId, customerId))
+        .where(
+            and(
+                eq(serviceCustomers.customerId, customerId),
+                // A revoked session no longer matches the customer's version.
+                eq(serviceCustomers.sessionVersion, sessionVersion),
+            ),
+        )
         .limit(1);
     if (!customer) return null;
 

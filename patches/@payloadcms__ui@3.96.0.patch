@@ -1,15 +1,13 @@
 diff --git a/dist/utilities/copyDataFromLocale.js b/dist/utilities/copyDataFromLocale.js
-index a038ed715b50d5245f9deb90343ecebe834248d3..816d611e79124b1deed3169c452b6475e5ad7863 100644
 --- a/dist/utilities/copyDataFromLocale.js
 +++ b/dist/utilities/copyDataFromLocale.js
-@@ -1,5 +1,5 @@
- import ObjectIdImport from 'bson-objectid';
+@@ -1,4 +1,4 @@
 -import { canAccessAdmin, traverseFields } from 'payload';
 +import { canAccessAdmin } from 'payload';
- import { fieldAffectsData, fieldShouldBeLocalized, tabHasName } from 'payload/shared';
- const ObjectId = 'default' in ObjectIdImport ? ObjectIdImport.default : ObjectIdImport;
+ import { fieldAffectsData, fieldShouldBeLocalized, generateObjectIdHex, tabHasName } from 'payload/shared';
  function iterateFields(fields, fromLocaleData, toLocaleData, req, parentIsLocalized) {
-@@ -41,7 +41,7 @@ function iterateFields(fields, fromLocaleData, toLocaleData, req, parentIsLocali
+   fields.map(field => {
+@@ -39,7 +39,7 @@
            // if the field has a value - loop over the data from target
            if (field.name in toLocaleData) {
              toLocaleData[field.name].map((blockData, index) => {
@@ -18,7 +16,7 @@ index a038ed715b50d5245f9deb90343ecebe834248d3..816d611e79124b1deed3169c452b6475
                // Generate new IDs if the field is localized to prevent errors with relational DBs.
                if (fieldShouldBeLocalized({
                  field,
-@@ -114,19 +114,71 @@ function mergeData(fromLocaleData, toLocaleData, fields, req, parentIsLocalized)
+@@ -112,19 +112,71 @@
   * We don't have to recursively remove all ids,
   * just the ones from the fields inside a localized array or block.
   */
@@ -102,7 +100,7 @@ index a038ed715b50d5245f9deb90343ecebe834248d3..816d611e79124b1deed3169c452b6475
    });
    return data;
  }
-@@ -205,11 +257,15 @@ export const copyDataFromLocale = async args => {
+@@ -203,11 +255,15 @@
    if (toLocaleData.status === 'rejected') {
      throw new Error(`Error fetching data from locale "${toLocale}"`);
    }

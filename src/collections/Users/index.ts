@@ -2,6 +2,7 @@ import type { CollectionConfig } from "payload";
 
 import { authenticated } from "../../access/authenticated";
 import { adminText } from "@/i18n/admin";
+import { getServerSideURL } from "@/utilities/getURL";
 
 export const Users: CollectionConfig = {
     slug: "users",
@@ -16,7 +17,13 @@ export const Users: CollectionConfig = {
         defaultColumns: ["name", "email"],
         useAsTitle: "name",
     },
-    auth: true,
+    auth: {
+        cookies: {
+            sameSite: "Lax",
+            // Local development runs over plain HTTP.
+            secure: getServerSideURL().startsWith("https://"),
+        },
+    },
     fields: [
         {
             name: "name",

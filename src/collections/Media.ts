@@ -7,7 +7,13 @@ import { anyone } from "../access/anyone";
 import { authenticated } from "../access/authenticated";
 import { prepareMediaUpload } from "../hooks/prepareMediaUpload";
 import { revalidateMedia } from "../hooks/revalidateMedia";
+import { storedThumbnailURL } from "../hooks/storedThumbnailURL";
 import { adminText } from "@/i18n/admin";
+import { documentMimeTypes } from "@/blocks/Documents/documentLink";
+
+// Files the site's blocks can show: documents and images, plus videos for
+// FlexibleContent. SVG and HTML are excluded because they can carry scripts.
+export const mediaMimeTypes = [...documentMimeTypes, "video/mp4", "video/webm"];
 
 const filename = fileURLToPath(import.meta.url);
 const dirname = path.dirname(filename);
@@ -17,6 +23,7 @@ export const Media: CollectionConfig = {
     folders: true,
     hooks: {
         afterOperation: [revalidateMedia],
+        afterRead: [storedThumbnailURL],
         beforeChange: [prepareMediaUpload],
     },
     access: {
@@ -50,6 +57,7 @@ export const Media: CollectionConfig = {
             process.env.MEDIA_UPLOAD_DIR ||
             path.resolve(dirname, "../../public/media"),
         adminThumbnail: "thumbnail",
+        mimeTypes: mediaMimeTypes,
         focalPoint: true,
         imageSizes: [
             {
