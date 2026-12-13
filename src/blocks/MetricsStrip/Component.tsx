@@ -6,7 +6,7 @@ import type { MetricsStripBlock as MetricsStripBlockProps } from "@/payload-type
 
 import { Eyebrow } from "@/components/Eyebrow";
 import React from "react";
-import { AnimatedMetric } from "./AnimatedMetric";
+import { AnimatedMetric } from "./AnimatedMetric.lazy";
 
 export const MetricsStripBlock = ({
     sectionSpacing,

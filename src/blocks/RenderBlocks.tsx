@@ -18,21 +18,23 @@ import { defaultLocale } from "@/i18n/config";
 import { BranchesGridBlock } from "@/blocks/BranchesGrid/Component";
 import { BranchDetailsBlock } from "@/blocks/BranchDetails/Component";
 import { HeroBlock } from "@/blocks/Hero/Component";
+import {
+    CompanyTimelineBlock,
+    FormBlock,
+    ProcessStepsAutoBlock,
+    ProcessStepsBlock,
+} from "@/blocks/lazyClientBlocks";
 import { HomepageHero } from "@/blocks/HomepageHero/Component";
 import { CenteredCTABlock } from "@/blocks/CenteredCTA/Component";
-import { CompanyTimelineBlock } from "@/blocks/CompanyTimeline/Component";
 import { ComputerAudienceBlock } from "@/blocks/ComputerAudience/Component";
 import { ComputerCatalogBlock } from "@/blocks/ComputerCatalog/Component";
 import { ComputerProductCatalogBlock } from "@/blocks/ComputerProductCatalog/Component";
 import { EditorialColumnsBlock } from "@/blocks/EditorialColumns/Component";
-import { FormBlock } from "@/blocks/Form/Component";
 import { ClientServiceBlock } from "@/blocks/ClientService/Component";
 import { LogoMarqueeBlock } from "@/blocks/LogoMarquee/Component";
 import { MediaFeatureGridBlock } from "@/blocks/MediaFeatureGrid/Component";
 import { MetricsStripBlock } from "@/blocks/MetricsStrip/Component";
 import { DocumentsBlock } from "@/blocks/Documents/Component";
-import { ProcessStepsBlock } from "@/blocks/ProcessSteps/Component";
-import { ProcessStepsAutoBlock } from "@/blocks/ProcessStepsAuto/Component";
 import { ProductsGridBlock } from "@/blocks/ProductsGrid/Component";
 import { ServicesGridBlock } from "@/blocks/ServicesGrid/Component";
 import { FlexibleContentBlock } from "@/blocks/FlexibleContent/Component";
