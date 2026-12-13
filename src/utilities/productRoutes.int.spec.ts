@@ -1,14 +1,18 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { NextRequest } from "next/server";
+import { NextRequest, type NextFetchEvent } from "next/server";
 import { unstable_doesMiddlewareMatch } from "next/experimental/testing/server";
 import type { PayloadRequest } from "payload";
 import type { Page } from "@/payload-types";
-import { config, proxy } from "@/proxy";
+import { config, proxy as runProxy } from "@/proxy";
 import { getPageRoutes, type PageRoute } from "./pageRoutes";
 import { getLinkHref } from "./getLinkHref";
 import { getPagePath, getPageRoutePaths } from "./getPagePath";
 import { generatePreviewPath } from "./generatePreviewPath";
+
+const waitUntil = vi.fn();
+const proxy = (request: NextRequest) =>
+    runProxy(request, { waitUntil } as unknown as NextFetchEvent);
 
 vi.mock("./pageRoutes", async (importOriginal) => ({
     ...(await importOriginal<typeof import("./pageRoutes")>()),
@@ -120,6 +124,16 @@ describe("product URLs", () => {
             new NextRequest("https://example.test/produkty/missing"),
         );
         expect(response.headers.get("location")).toBeNull();
+    });
+
+    it("keeps a background refresh of the route table alive after the response", async () => {
+        const refresh = Promise.resolve();
+        vi.mocked(getPageRoutes).mockImplementation(async (keepAlive) => {
+            keepAlive?.(refresh);
+            return [productRoute];
+        });
+        await proxy(new NextRequest("https://example.test/produkty/pocitace"));
+        expect(waitUntil).toHaveBeenCalledWith(refresh);
     });
 
     it("lets the page render when the route table cannot be loaded", async () => {

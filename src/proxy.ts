@@ -1,4 +1,8 @@
-import { NextResponse, type NextRequest } from "next/server";
+import {
+    NextResponse,
+    type NextFetchEvent,
+    type NextRequest,
+} from "next/server";
 import { defaultLocale, type AppLocale } from "@/i18n/config";
 import {
     getPageRoutePrefixes,
@@ -7,7 +11,7 @@ import {
 } from "@/utilities/getPagePath";
 import { getPageRoutes, resolvePagePath } from "@/utilities/pageRoutes";
 
-export async function proxy(request: NextRequest) {
+export async function proxy(request: NextRequest, event: NextFetchEvent) {
     // Preview URLs are generated from the draft. The page still validates
     // both Next's signed preview cookie and its canonical path.
     if (
@@ -36,7 +40,9 @@ export async function proxy(request: NextRequest) {
 
     let canonicalPath: string | null;
     try {
-        canonicalPath = resolvePagePath(await getPageRoutes(), {
+        // A refresh of the table may outlive this response; keep it running.
+        const routes = await getPageRoutes((work) => event.waitUntil(work));
+        canonicalPath = resolvePagePath(routes, {
             locale,
             slug,
             pageTypes,
