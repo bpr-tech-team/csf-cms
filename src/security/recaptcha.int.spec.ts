@@ -91,3 +91,18 @@ describe("reCAPTCHA v3 verification", () => {
         ).resolves.toMatchObject({ ok: false, reason });
     });
 });
+
+describe("reCAPTCHA configuration warning", () => {
+    it("warns once when production runs without keys", async () => {
+        vi.resetModules();
+        const { getRecaptchaConfig: load } = await import("./recaptcha");
+        const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+
+        expect(load({ VERCEL_ENV: "preview" })).toBeUndefined();
+        expect(warn).not.toHaveBeenCalled();
+        expect(load({ VERCEL_ENV: "production" })).toBeUndefined();
+        expect(load({ VERCEL_ENV: "production" })).toBeUndefined();
+        expect(warn).toHaveBeenCalledTimes(1);
+        warn.mockRestore();
+    });
+});

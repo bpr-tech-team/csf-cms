@@ -13,9 +13,12 @@ type RecaptchaEnvironment = {
     NEXT_PUBLIC_RECAPTCHA_SITE_KEY?: string;
     RECAPTCHA_MIN_SCORE?: string;
     RECAPTCHA_SECRET_KEY?: string;
+    VERCEL_ENV?: string;
 };
 
 export type RecaptchaConfig = { minScore: number; secret: string };
+
+let warnedDisabledInProduction = false;
 
 /** Enabled only when both keys are set; otherwise forms work without reCAPTCHA. */
 export const getRecaptchaConfig = (
@@ -23,7 +26,19 @@ export const getRecaptchaConfig = (
 ): RecaptchaConfig | undefined => {
     const siteKey = environment.NEXT_PUBLIC_RECAPTCHA_SITE_KEY?.trim();
     const secret = environment.RECAPTCHA_SECRET_KEY?.trim();
-    if (!siteKey || !secret) return undefined;
+    if (!siteKey || !secret) {
+        // Warn once per server instance: production forms then run without bot protection.
+        if (
+            environment.VERCEL_ENV === "production" &&
+            !warnedDisabledInProduction
+        ) {
+            warnedDisabledInProduction = true;
+            console.warn(
+                "reCAPTCHA is disabled in production: set NEXT_PUBLIC_RECAPTCHA_SITE_KEY and RECAPTCHA_SECRET_KEY.",
+            );
+        }
+        return undefined;
+    }
     const minScore = Number(environment.RECAPTCHA_MIN_SCORE);
     return {
         minScore:

@@ -21,6 +21,8 @@ type AddressInput =
     | null;
 
 const GRAPH_URL = "https://graph.microsoft.com/v1.0";
+// Bounds each Microsoft request; a timeout fails the attempt like any network error.
+export const GRAPH_REQUEST_TIMEOUT_MS = 10_000;
 
 /** Splits a header-style list ("A <a@x.cz>, b@y.cz; c@z.cz") outside quotes. */
 const splitAddressList = (value: string) => {
@@ -185,6 +187,7 @@ export const createGraphTokenProvider = ({
                 headers: {
                     "Content-Type": "application/x-www-form-urlencoded",
                 },
+                signal: AbortSignal.timeout(GRAPH_REQUEST_TIMEOUT_MS),
                 body: new URLSearchParams({
                     client_id: clientId,
                     client_secret: clientSecret,
@@ -262,6 +265,7 @@ export const createGraphEmailAdapter = (
                         "Content-Type": "application/json",
                     },
                     body: JSON.stringify(body),
+                    signal: AbortSignal.timeout(GRAPH_REQUEST_TIMEOUT_MS),
                 },
             );
             // Graph returns 202 Accepted; delivery failures arrive later as NDRs.
