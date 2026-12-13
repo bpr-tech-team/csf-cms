@@ -22,6 +22,7 @@ import {
 } from "@/email/fallback";
 import { checkboxWithRichLabel } from "./formCheckbox";
 import { formLabels, formSubmissionLabels } from "./formLabels";
+import { limitAnonymousQueries } from "./limitAnonymousQueries";
 import { adminText } from "@/i18n/admin";
 
 const generateTitle: GenerateTitle<Page> = ({ doc, locale }) =>
@@ -104,4 +105,6 @@ export const plugins: Plugin[] = [
             },
         },
     }),
+    // Must stay last: it wraps the collections added by the plugins above.
+    limitAnonymousQueries(),
 ];
