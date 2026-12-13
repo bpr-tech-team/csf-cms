@@ -15,7 +15,7 @@ import { CookieConsent } from "./globals/CookieConsent/config";
 import { SiteSettings } from "./globals/SiteSettings/config";
 import { plugins } from "./plugins";
 import { defaultLexical } from "@/fields/defaultLexical";
-import { getServerSideURL } from "./utilities/getURL";
+import { getAdminOrigins, getServerSideURL } from "./utilities/getURL";
 import { defaultLocale, localeLabels, locales } from "@/i18n/config";
 import { createGraphEmailAdapter } from "@/email/graph";
 import { createSMTPEmailAdapter } from "@/email/smtp";
@@ -113,6 +113,7 @@ export default buildConfig({
     ...(email ? { email } : {}),
     collections: [Pages, Headers, Footers, Media, Users],
     cors: [getServerSideURL()].filter(Boolean),
+    csrf: getAdminOrigins(),
     folders: {
         browseByFolder: false,
     },
