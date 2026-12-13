@@ -4,7 +4,7 @@ import { defaultLocale, type AppLocale } from "@/i18n/config";
 import type { PagesSelect } from "@/payload-types";
 import type { PageType } from "./getPagePath";
 
-// The renderer loads content; Proxy selects only slug and pageType at depth 0.
+// Loads one page for rendering. Proxy resolves aliases from `pageRoutes` instead.
 export async function findPageBySlug<
     TSelect extends PagesSelect<true> | PagesSelect<false>,
 >({

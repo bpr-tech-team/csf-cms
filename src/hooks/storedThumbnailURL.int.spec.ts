@@ -28,6 +28,17 @@ describe("media admin thumbnail", () => {
         ).toBe(`${blob}/small.png`);
     });
 
+    it("drops a stale image thumbnail from a video", () => {
+        expect(
+            run({
+                mimeType: "video/mp4",
+                url: `${blob}/clip.mp4`,
+                thumbnailURL: "/api/media/file/old-300x221.png",
+                sizes: { thumbnail: { url: `${blob}/old-300x221.png` } },
+            }).thumbnailURL,
+        ).toBeNull();
+    });
+
     it("keeps documents that are not images", () => {
         const doc = {
             mimeType: "application/pdf",

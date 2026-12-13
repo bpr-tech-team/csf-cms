@@ -5,14 +5,21 @@ import { unstable_doesMiddlewareMatch } from "next/experimental/testing/server";
 import type { PayloadRequest } from "payload";
 import type { Page } from "@/payload-types";
 import { config, proxy } from "@/proxy";
-import { findPageBySlug } from "./findPageBySlug";
+import { getPageRoutes, type PageRoute } from "./pageRoutes";
 import { getLinkHref } from "./getLinkHref";
 import { getPagePath, getPageRoutePaths } from "./getPagePath";
 import { generatePreviewPath } from "./generatePreviewPath";
 
-vi.mock("./findPageBySlug", () => ({ findPageBySlug: vi.fn() }));
+vi.mock("./pageRoutes", async (importOriginal) => ({
+    ...(await importOriginal<typeof import("./pageRoutes")>()),
+    getPageRoutes: vi.fn(),
+}));
 
 const product = { slug: "pocitace", pageType: "computer" } as Page;
+const productRoute: PageRoute = {
+    pageType: "computer",
+    slug: { cs: "pocitace", en: "pocitace" },
+};
 
 beforeEach(() => {
     vi.resetAllMocks();
@@ -85,7 +92,7 @@ describe("product URLs", () => {
     ] as const)(
         "redirects the former flat %s URL and retains the query",
         async (_, source, destination) => {
-            vi.mocked(findPageBySlug).mockResolvedValue(product);
+            vi.mocked(getPageRoutes).mockResolvedValue([productRoute]);
             const response = await proxy(
                 new NextRequest(`https://example.test${source}?ref=home`),
             );
@@ -97,24 +104,30 @@ describe("product URLs", () => {
     );
 
     it("serves the canonical product route without redirecting", async () => {
-        vi.mocked(findPageBySlug).mockResolvedValue(product);
+        vi.mocked(getPageRoutes).mockResolvedValue([productRoute]);
         const response = await proxy(
             new NextRequest("https://example.test/produkty/pocitace"),
         );
-        expect(findPageBySlug).toHaveBeenCalledWith(
-            expect.objectContaining({
-                slug: "pocitace",
-                pageTypes: ["computer"],
-            }),
-        );
+        expect(getPageRoutes).toHaveBeenCalledOnce();
         expect(response.headers.get("location")).toBeNull();
     });
 
     it("does not redirect an unpublished or missing product", async () => {
-        vi.mocked(findPageBySlug).mockResolvedValue(null);
+        vi.mocked(getPageRoutes).mockResolvedValue([
+            { pageType: "computer", slug: { cs: "jina" } },
+        ]);
         const response = await proxy(
             new NextRequest("https://example.test/produkty/missing"),
         );
+        expect(response.headers.get("location")).toBeNull();
+    });
+
+    it("lets the page render when the route table cannot be loaded", async () => {
+        vi.mocked(getPageRoutes).mockRejectedValue(new Error("database down"));
+        const response = await proxy(
+            new NextRequest("https://example.test/pocitace"),
+        );
+        expect(response.status).toBe(200);
         expect(response.headers.get("location")).toBeNull();
     });
 });
@@ -156,17 +169,15 @@ describe("article pages", () => {
         expect(
             unstable_doesMiddlewareMatch({ config, url: "/en/posts/novinka" }),
         ).toBe(true);
-        vi.mocked(findPageBySlug).mockResolvedValue({
-            slug: "news",
-            pageType: "post",
-        } as Page);
+        vi.mocked(getPageRoutes).mockResolvedValue([
+            // Only page types allowed by the `posts` prefix are considered.
+            { pageType: "standard", slug: { cs: "novinka", en: "other" } },
+            { pageType: "post", slug: { cs: "novinka", en: "news" } },
+        ]);
         const response = await proxy(
             new NextRequest(
                 "https://example.test/en/posts/novinka?ref=archive",
             ),
-        );
-        expect(findPageBySlug).toHaveBeenCalledWith(
-            expect.objectContaining({ pageTypes: ["post"] }),
         );
         expect(response.status).toBe(308);
         expect(response.headers.get("location")).toBe(
