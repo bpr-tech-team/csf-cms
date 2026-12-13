@@ -43,18 +43,6 @@ const generateURL: GenerateURL<Page> = ({ doc, locale: incomingLocale }) => {
     return getCanonicalUrl(withLocalePrefix(path, locale));
 };
 
-// plugin-seo authorizes its generate endpoints only for listed collections, but
-// listing one also appends a second `meta` group. Pages define their SEO tab with
-// seoFields(), so keep the collections unchanged and take the endpoints only.
-export const seoGenerateEndpoints =
-    (collections: string[]): Plugin =>
-    async (config) => ({
-        ...(await seoPlugin({ collections, generateTitle, generateURL })(
-            config,
-        )),
-        collections: config.collections,
-    });
-
 export const plugins: Plugin[] = [
     // The pinned Blob adapter patch reserves a new object key before each upload,
     // including replacements, so duplicate names cannot overwrite other originals.
@@ -83,7 +71,10 @@ export const plugins: Plugin[] = [
             },
         },
     }),
-    seoGenerateEndpoints(["pages"]),
+    seoPlugin({
+        generateTitle,
+        generateURL,
+    }),
     formBuilderPlugin({
         // Sends form emails itself so failed deliveries can fall back to EMAIL_*_FALLBACK.
         beforeEmail: withEmailFallback(renderFormEmails),
