@@ -30,9 +30,6 @@ import { RowLabel as RowLabel_6939ecd27ce7684a38f6da08674a9e9e } from '@/collect
 import { SystemPagesNotice as SystemPagesNotice_0e3b6447651f67e9d2cdcc1e7fbba3af } from '@/layoutParts/SystemPagesNotice'
 import { SocialLinkField as SocialLinkField_249e54ca66ac714d08a26b5bb31464e3 } from '@/collections/Footers/SocialLinkField'
 import { ColumnRowLabel as ColumnRowLabel_a15b2afae33ad0c2566306ec20876190 } from '@/collections/Footers/RowLabel'
-import { FolderTableCell as FolderTableCell_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
-import { FolderField as FolderField_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
-import { FolderTypeField as FolderTypeField_2b8867833a34864a02ddf429b0728a40 } from '@payloadcms/next/client'
 import { RowLabel as RowLabel_5493e03670e112eca5fb9764f4b4b390 } from '@/globals/ContactDetails/RowLabel'
 import { AdminLogo as AdminLogo_d0335e7a62aec198e4416a8134eda638 } from '@/components/Logo/AdminLogo'
 import { default as default_1a7510af427896d367a49dbf838d2de6 } from '@/components/BeforeDashboard'
@@ -75,9 +72,6 @@ export const importMap = {
   "@/layoutParts/SystemPagesNotice#SystemPagesNotice": SystemPagesNotice_0e3b6447651f67e9d2cdcc1e7fbba3af,
   "@/collections/Footers/SocialLinkField#SocialLinkField": SocialLinkField_249e54ca66ac714d08a26b5bb31464e3,
   "@/collections/Footers/RowLabel#ColumnRowLabel": ColumnRowLabel_a15b2afae33ad0c2566306ec20876190,
-  "@payloadcms/next/rsc#FolderTableCell": FolderTableCell_f9c02e79a4aed9a3924487c0cd4cafb1,
-  "@payloadcms/next/rsc#FolderField": FolderField_f9c02e79a4aed9a3924487c0cd4cafb1,
-  "@payloadcms/next/client#FolderTypeField": FolderTypeField_2b8867833a34864a02ddf429b0728a40,
   "@/globals/ContactDetails/RowLabel#RowLabel": RowLabel_5493e03670e112eca5fb9764f4b4b390,
   "@/components/Logo/AdminLogo#AdminLogo": AdminLogo_d0335e7a62aec198e4416a8134eda638,
   "@/components/BeforeDashboard#default": default_1a7510af427896d367a49dbf838d2de6,

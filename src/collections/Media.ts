@@ -20,7 +20,6 @@ const dirname = path.dirname(filename);
 
 export const Media: CollectionConfig = {
     slug: "media",
-    folders: true,
     hooks: {
         afterOperation: [revalidateMedia],
         afterRead: [storedThumbnailURL],

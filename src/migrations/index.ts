@@ -48,6 +48,7 @@ import * as migration_20261212_105818_separate_headers from "./20261212_105818_s
 import * as migration_20261212_180052_footer_contact_link from "./20261212_180052_footer_contact_link";
 import * as migration_20261213_083551_customer_session_version from "./20261213_083551_customer_session_version";
 import * as migration_20261213_090543_payload_3_96_0 from "./20261213_090543_payload_3_96_0";
+import * as migration_20261213_114839_disable_media_folders from "./20261213_114839_disable_media_folders";
 
 export const migrations = [
     {
@@ -299,5 +300,10 @@ export const migrations = [
         up: migration_20261213_090543_payload_3_96_0.up,
         down: migration_20261213_090543_payload_3_96_0.down,
         name: "20261213_090543_payload_3_96_0",
+    },
+    {
+        up: migration_20261213_114839_disable_media_folders.up,
+        down: migration_20261213_114839_disable_media_folders.down,
+        name: "20261213_114839_disable_media_folders",
     },
 ];
