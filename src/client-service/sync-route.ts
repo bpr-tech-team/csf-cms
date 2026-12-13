@@ -1,4 +1,5 @@
 import { createHash, timingSafeEqual } from "node:crypto";
+import { loggableServiceError } from "./errors";
 import { serviceNoStoreHeaders } from "./request";
 import {
     InvalidSyncInput,
@@ -103,11 +104,13 @@ function createSyncRoute<Input>(
             }
             return errorResponse(syncErrorCodes[result]);
         } catch (error) {
-            return errorResponse(
-                error instanceof InvalidSyncInput
-                    ? "INVALID_INPUT"
-                    : "INTERNAL_ERROR",
+            if (error instanceof InvalidSyncInput)
+                return errorResponse("INVALID_INPUT");
+            console.error(
+                `Service sync of ${resource} failed.`,
+                loggableServiceError(error),
             );
+            return errorResponse("INTERNAL_ERROR");
         }
     }
 

@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { signInServiceCustomer } from "@/client-service/authentication";
+import { loggableServiceError } from "@/client-service/errors";
 import { serviceOrdersPath } from "@/client-service/paths";
 import {
     rejectInvalidServiceOrigin,
@@ -80,7 +81,8 @@ export async function POST(request: NextRequest) {
             expires: result.expiresAt,
         });
         return response;
-    } catch {
+    } catch (error) {
+        console.error("Customer sign-in failed.", loggableServiceError(error));
         return loginError("SERVICE_UNAVAILABLE", 503);
     }
 }

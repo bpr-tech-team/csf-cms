@@ -79,6 +79,15 @@ describe("Form submission validation", () => {
         );
     });
 
+    it.each([[[null]], [[...valid, "jmeno"]], [[[]]]])(
+        "rejects malformed entries with a validation error (%j)",
+        async (submissionData) => {
+            await expect(run(submissionData)).rejects.toBeInstanceOf(
+                ValidationError,
+            );
+        },
+    );
+
     it("leaves updates alone", async () => {
         const result = await run([{ field: "x", value: "y" }], "update");
         expect(result?.submissionData).toEqual([{ field: "x", value: "y" }]);

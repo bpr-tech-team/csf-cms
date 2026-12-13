@@ -62,9 +62,31 @@ export const validateFormSubmission: CollectionBeforeValidateHook = async ({
         .catch(() => undefined);
     if (!form) return data;
 
-    const submitted: SubmittedValue[] = Array.isArray(data.submissionData)
+    const submitted: unknown[] = Array.isArray(data.submissionData)
         ? data.submissionData
         : [];
+    // A null or non-object entry would otherwise crash the lookup below with a 500.
+    if (
+        !submitted.every(
+            (entry): entry is SubmittedValue =>
+                typeof entry === "object" &&
+                entry !== null &&
+                !Array.isArray(entry),
+        )
+    )
+        throw new ValidationError(
+            {
+                collection: "form-submissions",
+                errors: [
+                    {
+                        message:
+                            "Odeslaná data formuláře mají neplatný formát.",
+                        path: "submissionData",
+                    },
+                ],
+            },
+            req.t,
+        );
     const blocks = ((form.fields ?? []) as FieldBlock[]).filter(
         (block): block is FieldBlock & { name: string } => Boolean(block.name),
     );
