@@ -7,6 +7,7 @@ vi.mock("@payload-config", () => ({ default: {} }));
 
 import {
     getPageRoutes,
+    PAGE_ROUTES_RETRY_MS,
     PAGE_ROUTES_TTL_MS,
     resetPageRoutesCache,
     resolvePagePath,
@@ -194,24 +195,59 @@ describe("getPageRoutes", () => {
         expect(find).toHaveBeenCalledTimes(2);
     });
 
-    it("keeps the last table when a refresh fails and retries later", async () => {
+    it("retries a failed query on another connection without logging", async () => {
+        find.mockRejectedValueOnce(
+            new Error("Connection terminated unexpectedly"),
+        ).mockResolvedValueOnce({ docs: [] });
+        await expect(getPageRoutes()).resolves.toEqual([]);
+        expect(find).toHaveBeenCalledTimes(2);
+        expect(console.error).not.toHaveBeenCalled();
+    });
+
+    it("keeps the last table when a refresh fails and waits before the next try", async () => {
         const table = [{ pageType: "standard", slug: { cs: "kept" } }];
         find.mockResolvedValueOnce({ docs: table });
         await getPageRoutes();
 
-        find.mockRejectedValueOnce(new Error("database down"));
+        find.mockRejectedValue(new Error("database down"));
         vi.advanceTimersByTime(PAGE_ROUTES_TTL_MS);
         await expect(getPageRoutes()).resolves.toEqual(table);
-        await vi.waitFor(() => expect(console.error).toHaveBeenCalled());
+        // Let every attempt fail without moving the clock.
+        await vi.advanceTimersByTimeAsync(0);
+        expect(console.error).toHaveBeenCalledOnce();
+        expect(find).toHaveBeenCalledTimes(4);
 
-        find.mockResolvedValueOnce({ docs: [] });
+        // No new query, and no new log line, until the retry delay has passed.
+        vi.advanceTimersByTime(PAGE_ROUTES_RETRY_MS - 1);
+        await expect(getPageRoutes()).resolves.toEqual(table);
+        expect(find).toHaveBeenCalledTimes(4);
+
+        find.mockReset();
+        find.mockResolvedValue({ docs: [] });
+        vi.advanceTimersByTime(1);
         await expect(getPageRoutes()).resolves.toEqual(table);
         await vi.waitFor(async () => expect(await getPageRoutes()).toEqual([]));
     });
 
+    it("hands a refresh that outlives the response to keepAlive", async () => {
+        const keepAlive = vi.fn();
+        find.mockResolvedValue({ docs: [] });
+        // The first load is awaited by the caller, so it needs no keep-alive.
+        await getPageRoutes(keepAlive);
+        expect(keepAlive).not.toHaveBeenCalled();
+
+        find.mockRejectedValue(new Error("database down"));
+        vi.advanceTimersByTime(PAGE_ROUTES_TTL_MS);
+        await getPageRoutes(keepAlive);
+        expect(keepAlive).toHaveBeenCalledOnce();
+        // The handed promise settles without rejecting, even on failure.
+        await expect(keepAlive.mock.calls[0][0]).resolves.toBeUndefined();
+    });
+
     it("rejects when the first load fails, then retries on the next request", async () => {
-        find.mockRejectedValueOnce(new Error("database down"));
+        find.mockRejectedValue(new Error("database down"));
         await expect(getPageRoutes()).rejects.toThrow("database down");
+        find.mockReset();
         find.mockResolvedValueOnce({ docs: [] });
         await expect(getPageRoutes()).resolves.toEqual([]);
     });

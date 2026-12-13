@@ -48,11 +48,16 @@ export function resolvePagePath(
  * Staleness only delays new alias redirects: canonical URLs still render.
  */
 export const PAGE_ROUTES_TTL_MS = 60_000;
+/** After a failed refresh the stale table is kept this long before the next try. */
+export const PAGE_ROUTES_RETRY_MS = 5_000;
+// Pooled connections can be dead after the instance sat idle. The pool drops a
+// connection when a query fails on it, so the next attempt uses another one.
+const LOAD_ATTEMPTS = 3;
 
 let cached: { routes: PageRoute[]; loadedAt: number } | undefined;
 let loading: Promise<PageRoute[]> | undefined;
 
-async function loadPageRoutes(): Promise<PageRoute[]> {
+async function queryPageRoutes(): Promise<PageRoute[]> {
     const payload = await getPayload({ config });
     const { docs } = await payload.find({
         collection: "pages",
@@ -74,7 +79,25 @@ async function loadPageRoutes(): Promise<PageRoute[]> {
     }));
 }
 
-export async function getPageRoutes(): Promise<PageRoute[]> {
+async function loadPageRoutes(): Promise<PageRoute[]> {
+    for (let attempt = 1; ; attempt++) {
+        try {
+            return await queryPageRoutes();
+        } catch (error) {
+            if (attempt === LOAD_ATTEMPTS) throw error;
+        }
+    }
+}
+
+/**
+ * `keepAlive` receives the refresh that continues after a stale table has been
+ * returned. Proxy passes `event.waitUntil`: without it the platform may
+ * suspend the instance once the response is sent, and the unfinished query
+ * fails when the instance resumes on a closed connection.
+ */
+export async function getPageRoutes(
+    keepAlive?: (work: Promise<unknown>) => void,
+): Promise<PageRoute[]> {
     const expired =
         !cached || Date.now() - cached.loadedAt >= PAGE_ROUTES_TTL_MS;
     if (expired && !loading) {
@@ -83,13 +106,24 @@ export async function getPageRoutes(): Promise<PageRoute[]> {
                 cached = { routes, loadedAt: Date.now() };
                 return routes;
             })
+            .catch((error: unknown) => {
+                console.error("Page routes could not be loaded.", error);
+                // Keep serving the stale table and wait before the next try.
+                if (cached)
+                    cached.loadedAt =
+                        Date.now() - PAGE_ROUTES_TTL_MS + PAGE_ROUTES_RETRY_MS;
+                throw error;
+            })
             .finally(() => {
                 if (loading === request) loading = undefined;
             });
         loading = request;
-        request.catch((error: unknown) => {
-            console.error("Page routes could not be loaded.", error);
-        });
+        // The stale table is returned below; the failure is already logged.
+        const settled = request.then(
+            () => undefined,
+            () => undefined,
+        );
+        if (cached) keepAlive?.(settled);
     }
 
     return cached ? cached.routes : loading!;
