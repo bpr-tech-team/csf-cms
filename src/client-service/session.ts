@@ -1,4 +1,4 @@
-import { signServiceSession } from "./session-token";
+import { signServiceSession, type ServiceSession } from "./session-token";
 
 export const serviceSessionCookie = "csf-service-session";
 export const serviceSessionOptions = {
@@ -10,10 +10,10 @@ export const serviceSessionOptions = {
 
 const sessionLifetime = 8 * 60 * 60 * 1000;
 
-export function createServiceSession(customerId: number) {
+export function createServiceSession(session: ServiceSession) {
     const expiresAt = new Date(Date.now() + sessionLifetime);
     return {
-        token: signServiceSession(customerId, expiresAt),
+        token: signServiceSession(session, expiresAt),
         expiresAt,
     };
 }

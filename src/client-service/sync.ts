@@ -1,7 +1,7 @@
 import { DrizzleQueryError, eq, sql } from "@payloadcms/db-postgres/drizzle";
 import { hasDefinedValues } from "@/utilities/hasDefinedValues";
 import { getServiceDatabase } from "./database";
-import { hashServicePassword } from "./passwords";
+import { hashServicePassword, verifyServicePassword } from "./passwords";
 import {
     serviceCustomerLoginIndex,
     serviceCustomers,
@@ -43,7 +43,10 @@ export async function syncCustomer(
                 hashtext('csf-service-customer'), ${customerId}
             )`);
             const [existing] = await tx
-                .select({ id: serviceCustomers.customerId })
+                .select({
+                    id: serviceCustomers.customerId,
+                    passwordHash: serviceCustomers.passwordHash,
+                })
                 .from(serviceCustomers)
                 .where(byId)
                 .limit(1);
@@ -74,9 +77,22 @@ export async function syncCustomer(
                 if (password !== undefined && passwordHash === undefined) {
                     passwordHash = await hashServicePassword(password);
                 }
+                // A new password signs the customer out on all devices.
+                const passwordChanged =
+                    password !== undefined &&
+                    !(await verifyServicePassword(
+                        existing?.passwordHash,
+                        password,
+                    ));
                 await tx
                     .update(serviceCustomers)
-                    .set({ ...details, passwordHash })
+                    .set({
+                        ...details,
+                        passwordHash,
+                        ...(passwordChanged && {
+                            sessionVersion: sql`${serviceCustomers.sessionVersion} + 1`,
+                        }),
+                    })
                     .where(byId);
             }
             return "saved";

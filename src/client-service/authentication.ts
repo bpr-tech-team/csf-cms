@@ -10,6 +10,7 @@ export async function signInServiceCustomer(login: string, password: string) {
         .select({
             customerId: serviceCustomers.customerId,
             passwordHash: serviceCustomers.passwordHash,
+            sessionVersion: serviceCustomers.sessionVersion,
         })
         .from(serviceCustomers)
         .where(sql`lower(${serviceCustomers.login}) = lower(${login})`)
@@ -17,5 +18,5 @@ export async function signInServiceCustomer(login: string, password: string) {
     const valid = await verifyServicePassword(customer?.passwordHash, password);
     if (!valid || !customer) return null;
 
-    return createServiceSession(customer.customerId);
+    return createServiceSession(customer);
 }

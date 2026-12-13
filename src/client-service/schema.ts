@@ -20,6 +20,8 @@ export const serviceCustomers = pgTable(
         passwordHash: text("password_hash").notNull(),
         company: varchar("company"),
         contactName: varchar("contact_name"),
+        // Incremented on logout and password change to revoke issued sessions.
+        sessionVersion: integer("session_version").notNull().default(0),
     },
     (table) => [
         uniqueIndex(serviceCustomerLoginIndex).on(sql`lower(${table.login})`),

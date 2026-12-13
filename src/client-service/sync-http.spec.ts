@@ -36,6 +36,30 @@ function signIn(login: string, password: string) {
     });
 }
 
+async function signedInCustomer() {
+    const uid = externalId();
+    const login = `CSF-${uid}`;
+    const created = await syncRequest("POST", customers, {
+        uid,
+        login,
+        code: password,
+    });
+    expect(created.status).toBe(201);
+    const signedIn = await signIn(login, password);
+    expect(signedIn.status).toBe(200);
+    const cookie = signedIn.headers.get("set-cookie")?.split(";", 1)[0];
+    if (!cookie) throw new Error("Missing customer session cookie");
+    return { cookie, login, path: `${customers}/${uid}` };
+}
+
+async function dashboardStatus(cookie: string) {
+    const response = await fetch(new URL(serviceOrdersPath, baseUrl), {
+        headers: { Cookie: cookie },
+        redirect: "manual",
+    });
+    return response.status;
+}
+
 describe("CSF synchronization over HTTP", { timeout: 20_000 }, () => {
     it("creates a customer and accepts a repeated POST without changing the login", async () => {
         const uid = externalId();
@@ -264,4 +288,36 @@ describe("CSF synchronization over HTTP", { timeout: 20_000 }, () => {
             }
         },
     );
+
+    it("revokes the session on logout, on every device", async () => {
+        const { cookie, login } = await signedInCustomer();
+        const otherDevice = (await signIn(login, password)).headers
+            .get("set-cookie")
+            ?.split(";", 1)[0];
+        expect(await dashboardStatus(cookie)).toBe(200);
+
+        const loggedOut = await fetch(
+            new URL("/api/client-service/logout", baseUrl),
+            { method: "POST", headers: { Cookie: cookie }, redirect: "manual" },
+        );
+        expect(loggedOut.status).toBe(303);
+        expect(await dashboardStatus(cookie)).toBe(307);
+        expect(await dashboardStatus(otherDevice!)).toBe(307);
+    });
+
+    it("revokes sessions when the synchronized password changes", async () => {
+        const { cookie, path } = await signedInCustomer();
+        const updated = await syncRequest("PATCH", path, {
+            code: "synthetic-replacement-password",
+        });
+        expect(updated.status).toBe(200);
+        expect(await dashboardStatus(cookie)).toBe(307);
+    });
+
+    it("keeps sessions when a sync leaves the password unchanged", async () => {
+        const { cookie, path } = await signedInCustomer();
+        for (const body of [{ uname: "Testovací kontakt" }, { code: password }])
+            expect((await syncRequest("PATCH", path, body)).status).toBe(200);
+        expect(await dashboardStatus(cookie)).toBe(200);
+    });
 });
