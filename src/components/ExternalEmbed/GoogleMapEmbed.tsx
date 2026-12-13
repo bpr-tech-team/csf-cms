@@ -35,6 +35,8 @@ export function GoogleMapEmbed({
             <iframe
                 allowFullScreen
                 className="absolute inset-0 size-full border-0"
+                // With consent already given, a map below the fold loads on approach.
+                loading="lazy"
                 ref={requested ? focusMap : undefined}
                 referrerPolicy="strict-origin-when-cross-origin"
                 src={src}
