@@ -47,4 +47,9 @@ describe("media admin thumbnail", () => {
         };
         expect(run(doc)).toBe(doc);
     });
+
+    it("adds no thumbnail to a read that did not select it", () => {
+        const doc = { mimeType: "image/png", url: `${blob}/a.png` };
+        expect(run(doc)).toBe(doc);
+    });
 });

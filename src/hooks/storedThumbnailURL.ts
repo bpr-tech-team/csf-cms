@@ -9,6 +9,9 @@ import type { CollectionAfterReadHook } from "payload";
  * of the image it replaced, whose objects no longer exist.
  */
 export const storedThumbnailURL: CollectionAfterReadHook = ({ doc }) => {
+    // A read that did not select thumbnailURL, such as a media file populated
+    // into a page, gets no thumbnail added.
+    if (!doc || !("thumbnailURL" in doc)) return doc;
     const isImage =
         typeof doc?.mimeType === "string" && doc.mimeType.startsWith("image/");
     if (!isImage)
