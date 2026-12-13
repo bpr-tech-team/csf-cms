@@ -1,12 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { defaultLocale, type AppLocale } from "@/i18n/config";
-import { findPageBySlug } from "@/utilities/findPageBySlug";
 import {
-    getPagePath,
     getPageRoutePrefixes,
     pagePathPrefixes,
     type PageType,
 } from "@/utilities/getPagePath";
+import { getPageRoutes, resolvePagePath } from "@/utilities/pageRoutes";
 
 export async function proxy(request: NextRequest) {
     // Preview URLs are generated from the draft. The page still validates
@@ -35,17 +34,19 @@ export async function proxy(request: NextRequest) {
     );
     if (!pageTypes.length) return NextResponse.next();
 
-    const page = await findPageBySlug({
-        locale,
-        slug,
-        pageTypes,
-        depth: 0,
-        select: { slug: true, pageType: true },
-    });
-    if (!page) return NextResponse.next();
-
-    const canonicalPath = getPagePath(page, locale);
-    if (request.nextUrl.pathname === canonicalPath) return NextResponse.next();
+    let canonicalPath: string | null;
+    try {
+        canonicalPath = resolvePagePath(await getPageRoutes(), {
+            locale,
+            slug,
+            pageTypes,
+        });
+    } catch {
+        // Without the table the page still renders; only alias redirects wait.
+        return NextResponse.next();
+    }
+    if (!canonicalPath || request.nextUrl.pathname === canonicalPath)
+        return NextResponse.next();
 
     // Redirect before rendering/ISR, avoiding Next.js's duplicate Location
     // on a cache miss (vercel/next.js#82117). Preserve the query string.

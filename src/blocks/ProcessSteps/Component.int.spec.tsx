@@ -64,8 +64,22 @@ vi.mock("@/utilities/typography", () => ({
 import { ProcessStepsBlock } from "./Component";
 import { SmoothHashLink } from "@/components/Link/SmoothHashLink";
 
-const mount = (after?: React.ReactNode) =>
-    render(
+const rect = (top: number) => ({
+    top,
+    bottom: top + 400,
+    left: 0,
+    right: 390,
+    width: 390,
+    height: 400,
+    x: 0,
+    y: top,
+    toJSON: () => ({}),
+});
+// The steps start below the fold and are on screen once the page has scrolled.
+const mount = (after?: React.ReactNode, top = 900) => {
+    const bounds = vi.mocked(HTMLElement.prototype.getBoundingClientRect);
+    bounds.mockReturnValue(rect(top));
+    const view = render(
         <>
             <ProcessStepsBlock
                 blockType="processSteps"
@@ -75,6 +89,9 @@ const mount = (after?: React.ReactNode) =>
             {after}
         </>,
     );
+    bounds.mockReturnValue(rect(100));
+    return view;
+};
 const enter = (velocity = 0) =>
     animation.create.mock.calls[0][0].onEnter({ getVelocity: () => velocity });
 const observer = () => animation.observe.mock.calls[0][0];
@@ -123,17 +140,9 @@ beforeEach(() => {
     vi.spyOn(window, "scrollTo").mockImplementation(() => {});
     vi.spyOn(window, "scrollBy").mockImplementation(() => {});
     vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(400);
-    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({
-        top: 100,
-        bottom: 500,
-        left: 0,
-        right: 390,
-        width: 390,
-        height: 400,
-        x: 0,
-        y: 100,
-        toJSON: () => ({}),
-    });
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue(
+        rect(100),
+    );
     Object.defineProperties(window, {
         innerHeight: { configurable: true, value: 800 },
         innerWidth: { configurable: true, value: 390 },
@@ -150,6 +159,14 @@ afterEach(() => {
 });
 
 describe("ProcessSteps page lock with animation momentum", () => {
+    it("keeps steps that are already on screen on initial load as rendered", () => {
+        mount(undefined, 100);
+
+        expect(animation.progress).toBe(1);
+        expect(animation.create).not.toHaveBeenCalled();
+        expect(animation.observe).not.toHaveBeenCalled();
+    });
+
     it("completes intermediate steps before a smooth hash link scrolls, including an active lock", () => {
         const view = mount(
             <>

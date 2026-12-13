@@ -25,6 +25,7 @@ afterEach(() => {
     vi.clearAllTimers();
     vi.useRealTimers();
     vi.unstubAllGlobals();
+    setHidden(false);
     document.body.innerHTML = "";
     document.documentElement.removeAttribute("data-hero-reveal-enabled");
 });
@@ -38,6 +39,13 @@ function initialize() {
     const container = document.createElement("div");
     container.innerHTML = renderToStaticMarkup(<InitHeroReveal />);
     window.eval(container.querySelector("script")!.textContent!);
+}
+
+function setHidden(hidden: boolean) {
+    Object.defineProperty(document, "hidden", {
+        configurable: true,
+        get: () => hidden,
+    });
 }
 
 function createHero({ cached = false } = {}) {
@@ -106,15 +114,59 @@ describe("atomic hero reveal without Next.js hydration", () => {
         expect(hero.section.dataset.heroReveal).toBe("error");
     });
 
-    it("falls back after a stalled request and never reveals a late photo", async () => {
+    it("releases text after a stalled request and still reveals the late photo", async () => {
+        initialize();
+        const hero = createHero();
+        await flush();
+        vi.advanceTimersByTime(7999);
+        expect(hero.section.dataset.heroReveal).toBe("pending");
+        vi.advanceTimersByTime(1);
+        expect(hero.section.dataset.heroReveal).toBe("timeout");
+        hero.image.dispatchEvent(new Event("load"));
+        expect(hero.decode).toHaveBeenCalledOnce();
+        hero.decoded();
+        await flush();
+        expect(hero.section.dataset.heroReveal).toBe("ready");
+    });
+
+    it("hides a late photo that fails after the fallback", async () => {
         initialize();
         const hero = createHero();
         await flush();
         vi.advanceTimersByTime(8000);
+        hero.image.dispatchEvent(new Event("error"));
         expect(hero.section.dataset.heroReveal).toBe("error");
+    });
+
+    it("does not wait for decode() in a hidden document", async () => {
+        setHidden(true);
+        initialize();
+        const hero = createHero();
+        await flush();
         hero.image.dispatchEvent(new Event("load"));
         expect(hero.decode).not.toHaveBeenCalled();
-        expect(hero.section.dataset.heroReveal).toBe("error");
+        expect(hero.section.dataset.heroReveal).toBe("ready");
+    });
+
+    it("counts the fallback delay only while the document is visible", async () => {
+        setHidden(true);
+        initialize();
+        const hero = createHero();
+        await flush();
+        vi.advanceTimersByTime(20000);
+        expect(hero.section.dataset.heroReveal).toBe("pending");
+        setHidden(false);
+        document.dispatchEvent(new Event("visibilitychange"));
+        vi.advanceTimersByTime(7999);
+        expect(hero.section.dataset.heroReveal).toBe("pending");
+        setHidden(true);
+        document.dispatchEvent(new Event("visibilitychange"));
+        vi.advanceTimersByTime(20000);
+        expect(hero.section.dataset.heroReveal).toBe("pending");
+        setHidden(false);
+        document.dispatchEvent(new Event("visibilitychange"));
+        vi.advanceTimersByTime(8000);
+        expect(hero.section.dataset.heroReveal).toBe("timeout");
     });
 
     it("watches a newly inserted route and ignores the previous source's decode", async () => {

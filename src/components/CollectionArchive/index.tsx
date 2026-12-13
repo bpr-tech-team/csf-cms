@@ -8,6 +8,8 @@ import { Card, CardPostData } from "@/components/Card";
 export type Props = {
     locale?: AppLocale;
     posts: CardPostData[];
+    /** The grid opens the page, so the first card image is the likely LCP element. */
+    priority?: boolean;
     theme?: "light" | "dark";
 };
 
@@ -16,7 +18,12 @@ export const CollectionArchive: React.FC<Props> = (props) => {
 
     return (
         <div className={cn("container")}>
-            <PostCardGrid locale={locale} posts={posts} theme={props.theme} />
+            <PostCardGrid
+                locale={locale}
+                posts={posts}
+                priority={props.priority}
+                theme={props.theme}
+            />
         </div>
     );
 };
@@ -24,16 +31,18 @@ export const CollectionArchive: React.FC<Props> = (props) => {
 export function PostCardGrid({
     posts,
     locale = defaultLocale,
+    priority = false,
     theme = "light",
 }: Props) {
     return (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">
-            {posts.map((doc) => (
+            {posts.map((doc, index) => (
                 <Card
                     key={doc.id}
                     className="h-full"
                     doc={doc}
                     locale={locale}
+                    priority={priority && index === 0}
                     theme={theme}
                 />
             ))}

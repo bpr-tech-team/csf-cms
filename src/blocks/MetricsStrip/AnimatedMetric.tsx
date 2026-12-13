@@ -3,6 +3,8 @@
 import { CountUp } from "countup.js";
 import { useEffect, useRef } from "react";
 
+import { isInViewport } from "@/utilities/isInViewport";
+
 type Props = {
     value: number;
     showDecimals?: boolean | null;
@@ -25,7 +27,9 @@ export function AnimatedMetric({
             !Number.isFinite(value) ||
             value === 0 ||
             typeof IntersectionObserver === "undefined" ||
-            window.matchMedia("(prefers-reduced-motion: reduce)").matches
+            window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+            // A number already on screen keeps its value instead of restarting from 0.
+            isInViewport(numberRef.current)
         ) {
             return;
         }
@@ -55,7 +59,13 @@ export function AnimatedMetric({
             </span>
             <span aria-hidden="true">
                 {prefix}
-                <span ref={numberRef}>{value}</span>
+                {/* The hidden copy keeps the final width, so the text around the number stays put while it counts. */}
+                <span className="inline-grid justify-items-end">
+                    <span className="invisible [grid-area:1/1]">{value}</span>
+                    <span ref={numberRef} className="[grid-area:1/1]">
+                        {value}
+                    </span>
+                </span>
                 {suffix}
             </span>
         </span>

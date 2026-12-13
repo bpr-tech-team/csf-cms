@@ -171,14 +171,14 @@ describe("ProcessStepsAuto viewport playback", () => {
         expect(document.documentElement.style.overflow).toBe("");
     });
 
-    it("plays immediately if the steps are already visible on initial load", () => {
+    it("keeps steps that are already on screen on initial load as rendered", () => {
         animation.top = 100;
         animation.bottom = 500;
-        mount();
+        const view = mount();
 
-        expect(animation.timelines[0].play).toHaveBeenCalledTimes(1);
-        animation.create.mock.calls[0][0].onEnter();
-        expect(animation.timelines[0].play).toHaveBeenCalledTimes(1);
+        expect(view.getByText("First description")).toBeDefined();
+        expect(animation.timeline).not.toHaveBeenCalled();
+        expect(animation.create).not.toHaveBeenCalled();
     });
 
     it("keeps content visible when scroll restoration starts below the block", () => {

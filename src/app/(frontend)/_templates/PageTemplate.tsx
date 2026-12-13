@@ -3,7 +3,7 @@ import { JsonLd, blogPostingJsonLd } from "@/seo/structuredData";
 import { getRelatedPostCards } from "@/utilities/postCards";
 
 import { PayloadRedirects } from "@/components/PayloadRedirects";
-import { LivePreviewListener } from "@/components/LivePreviewListener";
+import { LivePreviewListener } from "@/components/LivePreviewListener/lazy";
 import { RenderBlocks } from "@/blocks/RenderBlocks";
 import { PageFrame } from "@/components/PageFrame";
 import { HERO_BLOCK_TYPES } from "@/fields/validateContentLayout";

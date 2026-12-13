@@ -4,6 +4,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 
+import { isInViewport } from "@/utilities/isInViewport";
 import { cn } from "@/utilities/ui";
 
 import styles from "./styles.module.css";
@@ -65,6 +66,9 @@ export const ContentReveal = ({
                   });
         resizeObserver?.observe(root);
         void document.fonts?.ready.then(fitHeadings);
+
+        // Content already on screen stays as the server rendered it.
+        if (isInViewport(root)) startedRef.current = true;
 
         gsap.registerPlugin(ScrollTrigger);
         const media = gsap.matchMedia();

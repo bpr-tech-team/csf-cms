@@ -10,7 +10,7 @@ import { Gallery } from "@/components/Gallery";
 import RichText from "@/components/RichText";
 import { SectionDivider } from "@/components/SectionDivider";
 import { ContentHeading } from "@/components/ContentHeading";
-import { ContentReveal } from "@/components/ContentReveal";
+import { ContentReveal } from "@/components/ContentReveal/lazy";
 import { defaultLocale, type AppLocale } from "@/i18n/config";
 import { getMediaUrl } from "@/utilities/getMediaUrl";
 import { applyTypography } from "@/utilities/typography";
