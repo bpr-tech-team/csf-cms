@@ -78,6 +78,38 @@ const nextConfig: NextConfig = {
 
         return webpackConfig;
     },
+    // Also drops the X-Powered-By header that withPayload adds.
+    poweredByHeader: false,
+    // SAMEORIGIN rather than DENY: Payload live preview frames the site from the admin on the same origin.
+    async headers() {
+        return [
+            {
+                source: "/:path*",
+                headers: [
+                    { key: "X-Content-Type-Options", value: "nosniff" },
+                    {
+                        key: "Referrer-Policy",
+                        value: "strict-origin-when-cross-origin",
+                    },
+                    { key: "X-Frame-Options", value: "SAMEORIGIN" },
+                    {
+                        key: "Content-Security-Policy",
+                        value: "frame-ancestors 'self'",
+                    },
+                ],
+            },
+            {
+                // Config headers override the route's own CSP, so keep the SVG sandbox here.
+                source: "/api/content-icons/:path*",
+                headers: [
+                    {
+                        key: "Content-Security-Policy",
+                        value: "default-src 'none'; sandbox; frame-ancestors 'self'",
+                    },
+                ],
+            },
+        ];
+    },
     reactStrictMode: true,
     redirects,
     turbopack: {
