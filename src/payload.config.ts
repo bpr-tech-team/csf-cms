@@ -112,9 +112,6 @@ export default buildConfig({
     collections: [Pages, Headers, Footers, Media, Users],
     cors: [getServerSideURL()].filter(Boolean),
     csrf: getAdminOrigins(),
-    folders: {
-        browseByFolder: false,
-    },
     globals: [ContactDetails, CookieConsent, SiteSettings],
     plugins,
     secret: process.env.PAYLOAD_SECRET,

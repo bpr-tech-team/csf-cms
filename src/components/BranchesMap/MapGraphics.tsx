@@ -22,8 +22,9 @@ export function BranchesMapImage({
             draggable={false}
             height={branchMapSize.height}
             loading={loading}
-            src="/footer/footer-map.svg"
-            unoptimized
+            // The map is at most as wide as the page container.
+            sizes="(min-width: 80rem) 1183px, 100vw"
+            src="/media/block/footer/map.png"
             width={branchMapSize.width}
         />
     );

@@ -1,0 +1,529 @@
+openapi: 3.0.4
+info:
+    title: API zákaznického servisu CSF
+    version: 2.0.0
+    description: >-
+        Interní aplikace CSF synchronizuje zákazníky a servisní zakázky přes HTTPS. Data posílejte v těle
+        jako JSON v UTF-8. URL neobsahuje parametry dotazu.
+
+
+        Ve Swagger UI vyberte hostitele testovacího prostředí a přes **Authorize** zadejte jeho klíč. API
+        přijímá hlavičku `Authorization: Bearer <klíč>`.
+
+
+        `POST` přijímá ID záznamu v JSON. `PATCH` přijímá ID aktualizovaného záznamu v cestě a mění pouze
+        pole zaslaná v těle. Pro vytvoření chybějícího záznamu vyžaduje `PATCH` povinná pole popsaná u
+        operace.
+
+
+        `GET` a `HEAD` na těchto cestách vracejí `405` s hlavičkou `Allow`. `OPTIONS` vrací `204` a
+        povolené metody. U cest pro `PATCH` vrací navíc `Accept-Patch: application/json`.
+servers:
+    - url: https://{host}
+      description: Nahraďte hostitele adresou prostředí, kterou obdržíte pro testování
+      variables:
+          host:
+              default: csf-cms.vercel.app/
+security:
+    - SyncKey: []
+tags:
+    - name: Zákazníci
+    - name: Servisní zakázky
+paths:
+    /api/service-sync/customers:
+        post:
+            operationId: createCustomer
+            tags:
+                - Zákazníci
+            summary: Vytvořit zákazníka
+            description: >-
+                Opakovaný platný požadavek se stejným uid vrátí 200 a ponechá stávající záznam beze
+                změny.
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            $ref: "#/components/schemas/CustomerCreate"
+                        example:
+                            uid: 900001
+                            login: CSFTEST01
+                            code: Demo-Only-123!
+                            comp: Testovací firma
+            responses:
+                "200":
+                    $ref: "#/components/responses/Saved"
+                "201":
+                    $ref: "#/components/responses/Created"
+                "400":
+                    $ref: "#/components/responses/InvalidInput"
+                "401":
+                    $ref: "#/components/responses/Unauthorized"
+                "409":
+                    $ref: "#/components/responses/LoginConflict"
+                "415":
+                    $ref: "#/components/responses/UnsupportedMediaType"
+                "500":
+                    $ref: "#/components/responses/InternalError"
+                "503":
+                    $ref: "#/components/responses/ServiceUnavailable"
+    /api/service-sync/customers/{uid}:
+        patch:
+            operationId: updateCustomer
+            tags:
+                - Zákazníci
+            summary: Aktualizovat zákazníka
+            description: >-
+                U existujícího zákazníka se mění zadaná pole a přihlašovací jméno se zachová. Odpověď je
+                200. Pokud zákazník s daným uid chybí, neprázdné login a code umožní jeho vytvoření,
+                které vrátí 201 s Location. Platný požadavek s nedostatečnými údaji pro vytvoření vrátí
+                404 NOT_FOUND.
+            parameters:
+                - name: uid
+                  in: path
+                  required: true
+                  schema:
+                      $ref: "#/components/schemas/ExternalId"
+                  description: >-
+                      Externí ID zákazníka. Pro příklad aktualizace použijte existující ID, pro
+                      příklady vytvoření a odpovědi 404 použijte volné ID.
+                  example: 900001
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            $ref: "#/components/schemas/CustomerUpdate"
+                        examples:
+                            updateExisting:
+                                summary: Aktualizace existujícího zákazníka (200)
+                                value:
+                                    uname: Testovací kontakt
+                            createMissing:
+                                summary: Vytvoření chybějícího zákazníka (201)
+                                value:
+                                    login: CSFTEST02
+                                    code: Demo-Only-456!
+                            missingWithPartialData:
+                                summary: Chybějící zákazník bez přihlašovacích údajů (404)
+                                value:
+                                    comp: Testovací firma
+            responses:
+                "200":
+                    $ref: "#/components/responses/Saved"
+                "201":
+                    $ref: "#/components/responses/Created"
+                "400":
+                    $ref: "#/components/responses/InvalidInput"
+                "401":
+                    $ref: "#/components/responses/Unauthorized"
+                "404":
+                    $ref: "#/components/responses/NotFound"
+                "409":
+                    $ref: "#/components/responses/LoginConflict"
+                "415":
+                    $ref: "#/components/responses/UnsupportedMediaType"
+                "500":
+                    $ref: "#/components/responses/InternalError"
+                "503":
+                    $ref: "#/components/responses/ServiceUnavailable"
+    /api/service-sync/repairs:
+        post:
+            operationId: createRepair
+            tags:
+                - Servisní zakázky
+            summary: Vytvořit servisní zakázku
+            description: >-
+                Zakázku lze založit před zákazníkem. Opakovaný platný požadavek se stejným repid vrátí
+                200 a ponechá stávající záznam beze změny.
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            $ref: "#/components/schemas/RepairCreate"
+                        example:
+                            repid: 990001
+                            uid: 900001
+                            success: 0
+                            dname: Testovací notebook
+                            startdate: 01.12.2026
+            responses:
+                "200":
+                    $ref: "#/components/responses/Saved"
+                "201":
+                    $ref: "#/components/responses/Created"
+                "400":
+                    $ref: "#/components/responses/InvalidInput"
+                "401":
+                    $ref: "#/components/responses/Unauthorized"
+                "415":
+                    $ref: "#/components/responses/UnsupportedMediaType"
+                "500":
+                    $ref: "#/components/responses/InternalError"
+                "503":
+                    $ref: "#/components/responses/ServiceUnavailable"
+    /api/service-sync/repairs/{repid}:
+        patch:
+            operationId: updateRepair
+            tags:
+                - Servisní zakázky
+            summary: Aktualizovat servisní zakázku
+            description: >-
+                U existující zakázky se mění zadaná pole. Odpověď je 200. Pokud zakázka s daným repid
+                chybí, pole uid a success umožní její vytvoření, které vrátí 201 s Location. Platný
+                požadavek s nedostatečnými údaji pro vytvoření vrátí 404 NOT_FOUND.
+            parameters:
+                - name: repid
+                  in: path
+                  required: true
+                  schema:
+                      $ref: "#/components/schemas/ExternalId"
+                  description: >-
+                      Externí ID servisní zakázky. Pro příklad aktualizace použijte existující ID, pro
+                      příklady vytvoření a odpovědi 404 použijte volné ID.
+                  example: 990001
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            $ref: "#/components/schemas/RepairUpdate"
+                        examples:
+                            updateExisting:
+                                summary: Dokončení existující zakázky (200)
+                                value:
+                                    success: 1
+                                    state: Ukončeno
+                                    enddate: 05.12.2026
+                            createMissing:
+                                summary: Vytvoření chybějící zakázky (201)
+                                value:
+                                    uid: 900001
+                                    success: 0
+                                    dname: Testovací tiskárna
+                            missingWithPartialData:
+                                summary: Chybějící zakázka bez povinných údajů (404)
+                                value:
+                                    state: Přijato
+            responses:
+                "200":
+                    $ref: "#/components/responses/Saved"
+                "201":
+                    $ref: "#/components/responses/Created"
+                "400":
+                    $ref: "#/components/responses/InvalidInput"
+                "401":
+                    $ref: "#/components/responses/Unauthorized"
+                "404":
+                    $ref: "#/components/responses/NotFound"
+                "415":
+                    $ref: "#/components/responses/UnsupportedMediaType"
+                "500":
+                    $ref: "#/components/responses/InternalError"
+                "503":
+                    $ref: "#/components/responses/ServiceUnavailable"
+components:
+    securitySchemes:
+        SyncKey:
+            type: http
+            scheme: bearer
+            description: Klíč synchronizace pro zvolené prostředí.
+    headers:
+        NoStore:
+            schema:
+                type: string
+                enum:
+                    - no-store
+    schemas:
+        ExternalId:
+            type: integer
+            format: int32
+            minimum: -2147483648
+            maximum: 2147483647
+        Login:
+            type: string
+            description: >-
+                Přihlašovací jméno. Při změně existujícího zákazníka se jeho původní přihlašovací jméno
+                zachová.
+            pattern: ^[^\u0000]*$
+        Password:
+            type: string
+            format: password
+            minLength: 1
+            writeOnly: true
+            description: Heslo zákazníka. Okrajové mezery se zachovávají.
+            pattern: ^[^\u0000]*$
+        CustomerCreate:
+            type: object
+            additionalProperties: false
+            required:
+                - uid
+                - login
+                - code
+            properties:
+                uid:
+                    $ref: "#/components/schemas/ExternalId"
+                login:
+                    $ref: "#/components/schemas/NewLogin"
+                code:
+                    $ref: "#/components/schemas/Password"
+                comp:
+                    type: string
+                    description: Název společnosti.
+                    pattern: ^[^\u0000]*$
+                uname:
+                    type: string
+                    description: Jméno kontaktní osoby.
+                    pattern: ^[^\u0000]*$
+        CustomerUpdate:
+            type: object
+            additionalProperties: false
+            properties:
+                login:
+                    $ref: "#/components/schemas/Login"
+                code:
+                    $ref: "#/components/schemas/Password"
+                comp:
+                    type: string
+                    description: Název společnosti.
+                    pattern: ^[^\u0000]*$
+                uname:
+                    type: string
+                    description: Jméno kontaktní osoby.
+                    pattern: ^[^\u0000]*$
+        RepairCreate:
+            type: object
+            additionalProperties: false
+            required:
+                - repid
+                - uid
+                - success
+            properties:
+                repid:
+                    $ref: "#/components/schemas/ExternalId"
+                uid:
+                    $ref: "#/components/schemas/ExternalId"
+                success:
+                    type: integer
+                    enum:
+                        - 0
+                        - 1
+                    description: 0 označuje aktuální zakázku, 1 ukončenou zakázku.
+                type:
+                    type: string
+                    description: Typ opravy.
+                    pattern: ^[^\u0000]*$
+                dname:
+                    type: string
+                    description: Název zařízení.
+                    pattern: ^[^\u0000]*$
+                dsn:
+                    type: string
+                    description: Výrobní číslo zařízení.
+                    pattern: ^[^\u0000]*$
+                state:
+                    type: string
+                    description: Textový stav zakázky.
+                    pattern: ^[^\u0000]*$
+                startdate:
+                    type: string
+                    description: >-
+                        Platné datum přijetí ve formátu DD.MM.RRRR. Prázdná hodnota se při aktualizaci
+                        vynechá.
+                    pattern: ^(?:[0-9]{2}\.[0-9]{2}\.(?!0000)[0-9]{4})?$
+                enddate:
+                    type: string
+                    description: >-
+                        Platné datum dokončení ve formátu DD.MM.RRRR. Prázdná hodnota se při aktualizaci
+                        vynechá.
+                    pattern: ^(?:[0-9]{2}\.[0-9]{2}\.(?!0000)[0-9]{4})?$
+        RepairUpdate:
+            type: object
+            additionalProperties: false
+            properties:
+                uid:
+                    $ref: "#/components/schemas/ExternalId"
+                success:
+                    type: integer
+                    enum:
+                        - 0
+                        - 1
+                    description: 0 označuje aktuální zakázku, 1 ukončenou zakázku.
+                type:
+                    type: string
+                    description: Typ opravy.
+                    pattern: ^[^\u0000]*$
+                dname:
+                    type: string
+                    description: Název zařízení.
+                    pattern: ^[^\u0000]*$
+                dsn:
+                    type: string
+                    description: Výrobní číslo zařízení.
+                    pattern: ^[^\u0000]*$
+                state:
+                    type: string
+                    description: Textový stav zakázky.
+                    pattern: ^[^\u0000]*$
+                startdate:
+                    type: string
+                    description: >-
+                        Platné datum přijetí ve formátu DD.MM.RRRR. Prázdná hodnota se při aktualizaci
+                        vynechá.
+                    pattern: ^(?:[0-9]{2}\.[0-9]{2}\.(?!0000)[0-9]{4})?$
+                enddate:
+                    type: string
+                    description: >-
+                        Platné datum dokončení ve formátu DD.MM.RRRR. Prázdná hodnota se při aktualizaci
+                        vynechá.
+                    pattern: ^(?:[0-9]{2}\.[0-9]{2}\.(?!0000)[0-9]{4})?$
+        Success:
+            type: object
+            additionalProperties: false
+            required:
+                - ok
+            properties:
+                ok:
+                    type: boolean
+                    enum:
+                        - true
+        Error:
+            type: object
+            additionalProperties: false
+            required:
+                - ok
+                - code
+            properties:
+                ok:
+                    type: boolean
+                    enum:
+                        - false
+                code:
+                    type: string
+        NewLogin:
+            allOf:
+                - $ref: "#/components/schemas/Login"
+                - type: string
+                  pattern: '[^\s\u0000]'
+            description: >-
+                Přihlašovací jméno nového zákazníka. Po oříznutí musí být neprázdné a jedinečné bez
+                ohledu na velikost písmen.
+    responses:
+        Saved:
+            description: Záznam byl aktualizován nebo požadavek nezměnil stávající záznam.
+            headers:
+                Cache-Control:
+                    $ref: "#/components/headers/NoStore"
+            content:
+                application/json:
+                    schema:
+                        $ref: "#/components/schemas/Success"
+                    example:
+                        ok: true
+        Created:
+            description: Nový záznam byl vytvořen.
+            headers:
+                Cache-Control:
+                    $ref: "#/components/headers/NoStore"
+                Location:
+                    description: Relativní cesta k vytvořenému záznamu.
+                    schema:
+                        type: string
+            content:
+                application/json:
+                    schema:
+                        $ref: "#/components/schemas/Success"
+                    example:
+                        ok: true
+        InvalidInput:
+            description: Neplatné JSON, ID, pole nebo parametry URL, případně neúplné údaje pro POST.
+            headers:
+                Cache-Control:
+                    $ref: "#/components/headers/NoStore"
+            content:
+                application/json:
+                    schema:
+                        $ref: "#/components/schemas/Error"
+                    example:
+                        ok: false
+                        code: INVALID_INPUT
+        Unauthorized:
+            description: Klíč v hlavičce Authorization chybí nebo je neplatný.
+            headers:
+                Cache-Control:
+                    $ref: "#/components/headers/NoStore"
+                WWW-Authenticate:
+                    schema:
+                        type: string
+                        enum:
+                            - Bearer
+            content:
+                application/json:
+                    schema:
+                        $ref: "#/components/schemas/Error"
+                    example:
+                        ok: false
+                        code: UNAUTHORIZED
+        NotFound:
+            description: >-
+                Záznam s uvedeným ID chybí a platný PATCH neobsahuje všechna povinná pole pro jeho
+                vytvoření. Požadavek databázi nezmění.
+            headers:
+                Cache-Control:
+                    $ref: "#/components/headers/NoStore"
+            content:
+                application/json:
+                    schema:
+                        $ref: "#/components/schemas/Error"
+                    example:
+                        ok: false
+                        code: NOT_FOUND
+        LoginConflict:
+            description: Přihlašovací jméno už patří jinému zákazníkovi.
+            headers:
+                Cache-Control:
+                    $ref: "#/components/headers/NoStore"
+            content:
+                application/json:
+                    schema:
+                        $ref: "#/components/schemas/Error"
+                    example:
+                        ok: false
+                        code: LOGIN_CONFLICT
+        UnsupportedMediaType:
+            description: Požadavek vyžaduje Content-Type application/json.
+            headers:
+                Cache-Control:
+                    $ref: "#/components/headers/NoStore"
+            content:
+                application/json:
+                    schema:
+                        $ref: "#/components/schemas/Error"
+                    example:
+                        ok: false
+                        code: UNSUPPORTED_MEDIA_TYPE
+        InternalError:
+            description: Interní chyba při zpracování požadavku.
+            headers:
+                Cache-Control:
+                    $ref: "#/components/headers/NoStore"
+            content:
+                application/json:
+                    schema:
+                        $ref: "#/components/schemas/Error"
+                    example:
+                        ok: false
+                        code: INTERNAL_ERROR
+        ServiceUnavailable:
+            description: Na serveru není nastaven klíč synchronizace.
+            headers:
+                Cache-Control:
+                    $ref: "#/components/headers/NoStore"
+            content:
+                application/json:
+                    schema:
+                        $ref: "#/components/schemas/Error"
+                    example:
+                        ok: false
+                        code: SERVICE_UNAVAILABLE

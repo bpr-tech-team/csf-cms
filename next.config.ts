@@ -36,6 +36,9 @@ const nextConfig: NextConfig = {
         loadPaths: ["./node_modules/@payloadcms/ui/dist/scss/"],
     },
     images: {
+        // AVIF first for browsers that accept it, WebP otherwise. Each format is
+        // cached separately; the first AVIF request takes longer to encode.
+        formats: ["image/avif", "image/webp"],
         localPatterns: [
             {
                 pathname: "/api/media/file/**",

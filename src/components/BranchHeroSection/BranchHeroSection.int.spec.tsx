@@ -65,8 +65,8 @@ describe("branch-specific hero selection", () => {
                     .querySelector('[data-highlighted="true"]')
                     ?.getAttribute("data-map-point"),
             ).toBe(position);
-            expect(root.querySelector("img")?.getAttribute("src")).toBe(
-                "/footer/footer-map.svg",
+            expect(root.querySelector("img")?.getAttribute("src")).toContain(
+                encodeURIComponent("/media/block/footer/map.png"),
             );
             expect(root.querySelectorAll("img")).toHaveLength(1);
             expect(root.querySelector("[data-hero-image]")).toBeNull();

@@ -5,6 +5,7 @@ import { SiteMeasurement } from "@/components/CookieConsent/SiteMeasurement";
 import { SiteCursor } from "@/components/SiteCursor";
 import { AdminBar } from "@/components/AdminBar";
 import { InitHeroReveal } from "@/components/HeroSection/InitHeroReveal";
+import { InitSmoothScroll } from "@/components/SmoothScroll/InitSmoothScroll";
 import { getConsentContent } from "@/cookie-consent/getConsentContent";
 import type { AppLocale } from "@/i18n/config";
 import { localeLanguages, withLocalePrefix } from "@/i18n/config";
@@ -34,7 +35,7 @@ const poppins = Poppins({
     preload: false,
     subsets: ["latin", "latin-ext"],
     variable: "--font-poppins",
-    weight: ["300", "400", "500", "600", "700", "800"],
+    weight: ["300", "400", "500", "600", "700"],
 });
 
 const geistMono = localFont({
@@ -70,6 +71,9 @@ export async function FrontendShell({
     return (
         <html
             className={cn(poppins.variable, geistMono.variable)}
+            // Next.js turns smooth scrolling off while it changes pages, so a new
+            // page opens at the top at once instead of scrolling there.
+            data-scroll-behavior="smooth"
             data-theme={defaultTheme}
             lang={localeLanguages[locale]}
             suppressHydrationWarning
@@ -77,6 +81,7 @@ export async function FrontendShell({
             <head>
                 <InitTheme />
                 <InitHeroReveal />
+                <InitSmoothScroll />
                 <link href="/favicon.ico" rel="icon" sizes="any" />
                 <JsonLd data={organizationJsonLd(contactDetails, headOffice)} />
                 <JsonLd data={websiteJsonLd(locale)} />

@@ -24,6 +24,10 @@ export function SiteCursor() {
         let x = 0;
         let y = 0;
         let frame = 0;
+        // Reading a computed style forces a style recalculation, so the variant
+        // is read once per element under the pointer instead of on every frame.
+        let variantTarget: Element | null = null;
+        let isHover = false;
 
         const hide = () => {
             layer.hidden = true;
@@ -35,10 +39,13 @@ export function SiteCursor() {
             const target = document.elementFromPoint(x, y);
             if (!target) return hide();
             root.dataset.siteCursor = "ready";
-            const style = getComputedStyle(target);
-            const isHover =
-                style.getPropertyValue("--site-cursor-variant").trim() ===
-                "hover";
+            if (target !== variantTarget) {
+                variantTarget = target;
+                isHover =
+                    getComputedStyle(target)
+                        .getPropertyValue("--site-cursor-variant")
+                        .trim() === "hover";
+            }
             normal.hidden = isHover;
             hover.hidden = !isHover;
             layer.style.transform = `translate3d(${x - 32}px, ${y - 32}px, 0)`;
@@ -46,6 +53,11 @@ export function SiteCursor() {
         };
         const schedule = () => {
             if (!frame) frame = requestAnimationFrame(render);
+        };
+        // A click can change the element under the pointer, e.g. disable a button.
+        const refreshVariant = () => {
+            variantTarget = null;
+            schedule();
         };
         const move = (event: PointerEvent) => {
             if (event.pointerType === "touch") return hide();
@@ -60,6 +72,7 @@ export function SiteCursor() {
             })
             .catch(hide);
         window.addEventListener("pointermove", move);
+        window.addEventListener("pointerup", refreshVariant);
         window.addEventListener("scroll", schedule, true);
         window.addEventListener("blur", hide);
         document.documentElement.addEventListener("pointerleave", hide);
@@ -71,6 +84,7 @@ export function SiteCursor() {
             stopFollowingDialogs();
             layer.remove();
             window.removeEventListener("pointermove", move);
+            window.removeEventListener("pointerup", refreshVariant);
             window.removeEventListener("scroll", schedule, true);
             window.removeEventListener("blur", hide);
             document.documentElement.removeEventListener("pointerleave", hide);

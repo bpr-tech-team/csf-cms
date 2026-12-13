@@ -7,7 +7,7 @@ import type { SplitContentBlock as SplitContentBlockProps } from "@/payload-type
 import { MediaAsset } from "@/components/MediaAsset";
 import { SectionDivider } from "@/components/SectionDivider";
 import { ContentHeading } from "@/components/ContentHeading";
-import { ContentReveal } from "@/components/ContentReveal";
+import { ContentReveal } from "@/components/ContentReveal/lazy";
 import { HighlightedText } from "@/components/SectionHeading";
 import RichText from "@/components/RichText";
 import { cn } from "@/utilities/ui";

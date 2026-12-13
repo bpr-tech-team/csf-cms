@@ -69,7 +69,11 @@ export async function PostsArchiveTemplate({
                     />
                 </div>
 
-                <CollectionArchive locale={locale} posts={posts.docs} />
+                <CollectionArchive
+                    locale={locale}
+                    posts={posts.docs}
+                    priority
+                />
 
                 <div className="container">
                     {posts.totalPages > 1 && posts.page && (

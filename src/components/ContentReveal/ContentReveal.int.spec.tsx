@@ -143,4 +143,26 @@ describe("content reveal behavior", () => {
             gsap.getProperty(container.querySelector("h3")!, "opacity"),
         ).toBe(1);
     });
+
+    it("keeps content that is already on screen visible instead of replaying it", () => {
+        vi.mocked(HTMLElement.prototype.getBoundingClientRect).mockReturnValue({
+            top: 100,
+            bottom: 700,
+            left: 0,
+            right: 600,
+            width: 600,
+            height: 600,
+            x: 0,
+            y: 100,
+            toJSON: () => ({}),
+        });
+        const { container } = mount();
+
+        expect(triggers).toHaveLength(0);
+        for (const selector of ["h3", "[data-reveal=image]", "li", "a"]) {
+            expect(
+                gsap.getProperty(container.querySelector(selector)!, "opacity"),
+            ).toBe(1);
+        }
+    });
 });

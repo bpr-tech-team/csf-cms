@@ -5,6 +5,7 @@ import type { BlockSpacingProps } from "@/utilities/blockSpacing";
 import { defaultLocale, type AppLocale } from "@/i18n/config";
 import { applyTypography } from "@/utilities/typography";
 import { subscribeToAnchorNavigation } from "@/utilities/anchorNavigation";
+import { isInViewport } from "@/utilities/isInViewport";
 import type { ProcessStepsBlock as ProcessStepsBlockProps } from "@/payload-types";
 
 import { SectionHeading } from "@/components/SectionHeading";
@@ -34,7 +35,8 @@ export const ProcessStepsBlock = ({
 
         gsap.registerPlugin(ScrollTrigger);
         const media = gsap.matchMedia();
-        let furthestProgress = 0;
+        // Steps already on screen stay as the server rendered them.
+        let furthestProgress = isInViewport(steps) ? 1 : 0;
 
         media.add(
             {

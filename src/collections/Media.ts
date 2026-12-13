@@ -20,7 +20,24 @@ const dirname = path.dirname(filename);
 
 export const Media: CollectionConfig = {
     slug: "media",
-    folders: true,
+    // What a document that references a media file receives. Pages pass these
+    // objects to the browser, so only the fields the site renders are included;
+    // reading a media document directly still returns all of its fields.
+    defaultPopulate: {
+        alt: true,
+        url: true,
+        mimeType: true,
+        width: true,
+        height: true,
+        // The storage adapter builds url from filename, prefix and _objectKey.
+        filename: true,
+        prefix: true,
+        // Version the image URL: see getImageMediaUrl.
+        _objectKey: true,
+        updatedAt: true,
+        // Social sharing image: see generateMeta.
+        sizes: { og: { url: true, filename: true } },
+    },
     hooks: {
         afterOperation: [revalidateMedia],
         afterRead: [storedThumbnailURL],

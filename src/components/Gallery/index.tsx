@@ -2,7 +2,7 @@ import type { GalleryBlock } from "@/payload-types";
 import { defaultLocale, type AppLocale } from "@/i18n/config";
 import { getGalleryImages } from "@/utilities/gallery";
 
-import { GalleryCarousel } from "./Carousel";
+import { GalleryCarousel } from "./lazy";
 
 export const Gallery = ({
     images,
