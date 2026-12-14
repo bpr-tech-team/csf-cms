@@ -1,4 +1,5 @@
 "use client";
+import { trackGoogleFormEvent } from "@/analytics/googleTagManager";
 import { BlockSection } from "@/components/BlockSection";
 import type { BlockSpacingProps } from "@/utilities/blockSpacing";
 import { defaultLocale, type AppLocale } from "@/i18n/config";
@@ -171,6 +172,12 @@ export const FormBlock: React.FC<
                 }
 
                 setHasSubmitted(true);
+                // No form values: only which form succeeded and in which language.
+                trackGoogleFormEvent({
+                    event: "generate_lead",
+                    form_id: formID,
+                    site_language: locale,
+                });
 
                 if (confirmationType === "redirect" && redirect?.url) {
                     router.push(redirect.url);
@@ -180,7 +187,7 @@ export const FormBlock: React.FC<
                 setError(messages.networkError);
             }
         },
-        [router, formID, redirect, confirmationType, messages],
+        [router, formID, redirect, confirmationType, messages, locale],
     );
 
     return (

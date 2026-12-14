@@ -1,3 +1,4 @@
+import { hasGoogleMeasurementIds } from "@/analytics/googleMeasurement";
 import type { AppLocale } from "@/i18n/config";
 import type { CookieConsent } from "@/payload-types";
 
@@ -177,12 +178,62 @@ const recaptchaCookie: Record<AppLocale, CookieRecord> = {
     },
 };
 
-export const getDefaultTexts = (locale: AppLocale) => defaultTexts[locale];
+// GTM with GA4 loads only when its IDs are set, so it is disclosed only then.
+const googleAnalyticsDescription: Record<AppLocale, string> = {
+    cs: "Služby Vercel a Google Analytics 4 měří návštěvnost a rychlost webu. Google Analytics se načítá přes Google Tag Manager a ukládá vlastní cookies. Každou službu můžete povolit samostatně.",
+    en: "Vercel services and Google Analytics 4 measure website traffic and speed. Google Analytics loads through Google Tag Manager and stores its own cookies. You can allow each service separately.",
+};
 
-export const getDefaultCookies = (locale: AppLocale): CookieRecord[] =>
-    process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY?.trim()
-        ? [...defaultCookies[locale], recaptchaCookie[locale]]
-        : defaultCookies[locale];
+const googleAnalyticsCookies: Record<AppLocale, CookieRecord[]> = {
+    cs: [
+        {
+            category: "analytics",
+            name: "_ga",
+            provider: "Google Ireland Limited",
+            purpose: "Google Analytics 4: rozlišuje návštěvníky.",
+            duration: "2 roky",
+        },
+        {
+            category: "analytics",
+            name: "_ga_<ID>",
+            provider: "Google Ireland Limited",
+            purpose: "Google Analytics 4: uchovává stav relace.",
+            duration: "2 roky",
+        },
+    ],
+    en: [
+        {
+            category: "analytics",
+            name: "_ga",
+            provider: "Google Ireland Limited",
+            purpose: "Google Analytics 4: distinguishes visitors.",
+            duration: "2 years",
+        },
+        {
+            category: "analytics",
+            name: "_ga_<ID>",
+            provider: "Google Ireland Limited",
+            purpose: "Google Analytics 4: keeps the session state.",
+            duration: "2 years",
+        },
+    ],
+};
+
+export const getDefaultTexts = (locale: AppLocale): EditableConsentTexts =>
+    hasGoogleMeasurementIds()
+        ? {
+              ...defaultTexts[locale],
+              analyticsDescription: googleAnalyticsDescription[locale],
+          }
+        : defaultTexts[locale];
+
+export const getDefaultCookies = (locale: AppLocale): CookieRecord[] => [
+    ...defaultCookies[locale],
+    ...(hasGoogleMeasurementIds() ? googleAnalyticsCookies[locale] : []),
+    ...(process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY?.trim()
+        ? [recaptchaCookie[locale]]
+        : []),
+];
 
 type StoredContent = Partial<
     Pick<CookieConsent, keyof EditableConsentTexts | "cookies">
@@ -194,7 +245,7 @@ export function resolveConsentContent(
     locale: AppLocale,
     links: ConsentLinks,
 ): CookieConsentContent {
-    const defaults = defaultTexts[locale];
+    const defaults = getDefaultTexts(locale);
     const text = (key: keyof EditableConsentTexts) =>
         stored[key]?.trim() || defaults[key];
 
