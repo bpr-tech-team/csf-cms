@@ -114,6 +114,9 @@ export async function FrontendShell({
                         process.env.VERCEL_ENV === "preview" ||
                         process.env.VERCEL_ENV === "production"
                     }
+                    google={
+                        process.env.VERCEL_ENV === "production" && !isEnabled
+                    }
                 />
             </body>
         </html>

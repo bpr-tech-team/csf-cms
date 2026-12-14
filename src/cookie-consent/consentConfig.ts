@@ -1,5 +1,6 @@
 import type { CookieConsentConfig, Section } from "vanilla-cookieconsent";
 
+import { GOOGLE_MEASUREMENT_DOMAIN } from "@/analytics/googleMeasurement";
 import type { AppLocale } from "@/i18n/config";
 import {
     CONSENT_COOKIE_NAME,
@@ -12,7 +13,7 @@ import {
  * Increase when purposes, services or recipients change: visitors are then
  * asked for consent again.
  */
-const CONSENT_REVISION = 2;
+const CONSENT_REVISION = 3;
 
 // Buttons and categories stay in code so that an edit in the CMS cannot make
 // refusing harder than accepting or disconnect a category from its services.
@@ -135,6 +136,18 @@ export function createConsentConfig(
                 services: {
                     vercelAnalytics: { label: "Vercel Web Analytics" },
                     speedInsights: { label: "Vercel Speed Insights" },
+                    googleAnalytics: {
+                        label: "Google Analytics 4",
+                        // GA sets its cookies on the registrable domain.
+                        cookies: [
+                            { name: /^_ga(?:_|$)/, path: "/" },
+                            {
+                                name: /^_ga(?:_|$)/,
+                                path: "/",
+                                domain: GOOGLE_MEASUREMENT_DOMAIN,
+                            },
+                        ],
+                    },
                 },
             },
             external: {

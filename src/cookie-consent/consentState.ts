@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from "react";
 import * as CookieConsent from "vanilla-cookieconsent";
 
+import { synchronizeGoogleConsent } from "@/analytics/googleTagManager";
 import type { AppLocale } from "@/i18n/config";
 import { createConsentConfig } from "./consentConfig";
 import type { CookieCategory, CookieConsentContent } from "./content";
@@ -10,6 +11,7 @@ import type { CookieCategory, CookieConsentContent } from "./content";
 const serviceCategories = {
     vercelAnalytics: "analytics",
     speedInsights: "analytics",
+    googleAnalytics: "analytics",
     googleMaps: "external",
     youtube: "external",
 } satisfies Record<string, CookieCategory>;
@@ -19,13 +21,23 @@ export type ConsentService = keyof typeof serviceCategories;
 let initialization: Promise<void> | undefined;
 
 /** The library owns one banner per document, also across Strict Mode effects. */
-export const initializeConsent = (
+export function initializeConsent(
     content: CookieConsentContent,
     locale: AppLocale,
-) =>
-    (initialization ??= CookieConsent.run(
-        createConsentConfig(content, locale),
-    ));
+) {
+    if (!initialization) {
+        // Google needs the denied default before GTM or the banner loads.
+        synchronizeGoogleConsent(false);
+        const syncGoogle = () =>
+            synchronizeGoogleConsent(hasServiceConsent("googleAnalytics"));
+        initialization = CookieConsent.run({
+            ...createConsentConfig(content, locale),
+            onConsent: syncGoogle,
+            onChange: syncGoogle,
+        });
+    }
+    return initialization;
+}
 
 export async function showConsentPreferences() {
     await initialization;
