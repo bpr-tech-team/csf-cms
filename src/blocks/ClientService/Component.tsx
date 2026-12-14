@@ -137,7 +137,7 @@ export const ClientServiceBlock = ({
                 >
                     <div>
                         <Label
-                            className="mb-2 block text-xs leading-[18px] font-semibold uppercase"
+                            className="mb-2 block text-base leading-[1.35] font-semibold tracking-normal uppercase md:text-lg"
                             htmlFor={`${id}-login`}
                             typography={false}
                         >
@@ -146,7 +146,7 @@ export const ClientServiceBlock = ({
                         <Input
                             autoComplete="username"
                             autoCapitalize="none"
-                            className="h-[47px] rounded-[8px] border-brand-500/15 bg-brand-500/5 px-4 text-paper-0 placeholder:text-paper-0/50"
+                            className="h-12 rounded-[8px] border-brand-500/15 bg-brand-500/5 px-4 text-paper-0 placeholder:text-paper-0/50"
                             id={`${id}-login`}
                             name="login"
                             placeholder={loginPlaceholder ?? undefined}
@@ -157,7 +157,7 @@ export const ClientServiceBlock = ({
                     </div>
                     <div className="mt-5">
                         <Label
-                            className="mb-2 block text-xs leading-[18px] font-semibold uppercase"
+                            className="mb-2 block text-base leading-[1.35] font-semibold tracking-normal uppercase md:text-lg"
                             htmlFor={`${id}-password`}
                             typography={false}
                         >
@@ -165,7 +165,7 @@ export const ClientServiceBlock = ({
                         </Label>
                         <Input
                             autoComplete="current-password"
-                            className="h-[47px] rounded-xs border-brand-500/15 bg-brand-500/5 px-4 text-paper-0 placeholder:text-paper-0/50"
+                            className="h-12 rounded-xs border-brand-500/15 bg-brand-500/5 px-4 text-paper-0 placeholder:text-paper-0/50"
                             id={`${id}-password`}
                             name="password"
                             placeholder={passwordPlaceholder ?? undefined}
@@ -174,7 +174,7 @@ export const ClientServiceBlock = ({
                         />
                     </div>
                     <Button
-                        className="mt-[46px] min-h-[55px] w-full h-auto py-3 text-[15px] whitespace-normal"
+                        className="mt-[46px] min-h-12 w-full h-auto py-3 whitespace-normal"
                         type="submit"
                         typography={false}
                     >
