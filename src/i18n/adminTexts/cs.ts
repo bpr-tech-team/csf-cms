@@ -620,6 +620,11 @@ export const csfAdminCs = {
                 },
                 label: "Partneři",
             },
+            staticRow: {
+                label: "Statická řada (bez animace)",
+                description:
+                    "Zobrazí všechna loga v řadě na střed místo posuvného pásu.",
+            },
             duration: {
                 description: "Délka jednoho průchodu v sekundách.",
                 label: "Délka animace",

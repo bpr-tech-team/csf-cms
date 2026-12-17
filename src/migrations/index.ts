@@ -50,6 +50,7 @@ import * as migration_20261213_083551_customer_session_version from "./20261213_
 import * as migration_20261213_090543_payload_3_96_0 from "./20261213_090543_payload_3_96_0";
 import * as migration_20261213_114839_disable_media_folders from "./20261213_114839_disable_media_folders";
 import * as migration_20261217_152206_form_anchor_id from "./20261217_152206_form_anchor_id";
+import * as migration_20261217_152954_logo_marquee_static_row from "./20261217_152954_logo_marquee_static_row";
 
 export const migrations = [
     {
@@ -311,5 +312,10 @@ export const migrations = [
         up: migration_20261217_152206_form_anchor_id.up,
         down: migration_20261217_152206_form_anchor_id.down,
         name: "20261217_152206_form_anchor_id",
+    },
+    {
+        up: migration_20261217_152954_logo_marquee_static_row.up,
+        down: migration_20261217_152954_logo_marquee_static_row.down,
+        name: "20261217_152954_logo_marquee_static_row",
     },
 ];

@@ -618,6 +618,11 @@ export const csfAdminEn: CsfAdminTexts = {
                 },
                 label: "Partners",
             },
+            staticRow: {
+                label: "Static row (no animation)",
+                description:
+                    "Shows all logos in a centred row instead of a scrolling strip.",
+            },
             duration: {
                 description: "Duration of one complete pass in seconds.",
                 label: "Animation duration",

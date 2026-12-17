@@ -834,7 +834,8 @@ export interface LogoMarqueeBlock {
     url?: string | null;
     id?: string | null;
   }[];
-  duration: number;
+  staticRow?: boolean | null;
+  duration?: number | null;
   pauseOnHover?: boolean | null;
   id?: string | null;
   blockName?: string | null;
@@ -2298,6 +2299,7 @@ export interface LogoMarqueeBlockSelect<T extends boolean = true> {
         url?: T;
         id?: T;
       };
+  staticRow?: T;
   duration?: T;
   pauseOnHover?: T;
   id?: T;
