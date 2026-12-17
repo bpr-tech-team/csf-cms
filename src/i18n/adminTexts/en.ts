@@ -491,6 +491,11 @@ export const csfAdminEn: CsfAdminTexts = {
             thumbnailAlt: "Flexible content",
         },
         formBlock: {
+            anchorId: {
+                label: "Anchor ID",
+                description:
+                    "Links to #<anchor> scroll to this form, e.g. kontakt.",
+            },
             appearance: {
                 label: "Appearance",
                 options: {

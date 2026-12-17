@@ -192,6 +192,15 @@ describe("FormBlock submission states", () => {
         ).toBeTruthy();
     });
 
+    it("sets the section id only from the CMS anchor", () => {
+        const dark = renderForm({ appearance: "homepageDark" } as never);
+        expect(dark.container.querySelector("section[id]")).toBe(null);
+        dark.unmount();
+
+        const custom = renderForm({ anchorId: "kontakt" } as never);
+        expect(custom.container.querySelector("#kontakt")).toBeTruthy();
+    });
+
     it("uses English copy and omits the home link on the dark homepage form", async () => {
         fetchMock.mockResolvedValue({ ok: true });
         renderForm({ appearance: "homepageDark", locale: "en" } as never);

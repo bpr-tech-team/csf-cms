@@ -20,6 +20,16 @@ export const FormBlock: Block = {
     fields: [
         blockSpacingFields(),
         {
+            name: "anchorId",
+            type: "text",
+            label: adminText("csf:blocks:formBlock:anchorId:label"),
+            admin: {
+                description: adminText(
+                    "csf:blocks:formBlock:anchorId:description",
+                ),
+            },
+        },
+        {
             name: "appearance",
             type: "select",
             defaultValue: "default",

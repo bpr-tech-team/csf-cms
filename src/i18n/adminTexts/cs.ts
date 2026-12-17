@@ -493,6 +493,11 @@ export const csfAdminCs = {
             thumbnailAlt: "Flexibilní obsah",
         },
         formBlock: {
+            anchorId: {
+                label: "ID kotvy",
+                description:
+                    "Odkazy na #<kotva> posunou stránku k tomuto formuláři, např. kontakt.",
+            },
             appearance: {
                 label: "Vzhled",
                 options: {

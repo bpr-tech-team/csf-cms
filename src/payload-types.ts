@@ -498,6 +498,7 @@ export interface BranchDetailsBlock {
 export interface FormBlock {
   spacingTop?: ('auto' | 'none' | 'compact' | 'normal' | 'large') | null;
   spacingBottom?: ('auto' | 'none' | 'compact' | 'normal' | 'large') | null;
+  anchorId?: string | null;
   appearance?: ('default' | 'homepageDark') | null;
   eyebrow?: string | null;
   largeText?: boolean | null;
@@ -2152,6 +2153,7 @@ export interface BranchDetailsBlockSelect<T extends boolean = true> {
 export interface FormBlockSelect<T extends boolean = true> {
   spacingTop?: T;
   spacingBottom?: T;
+  anchorId?: T;
   appearance?: T;
   eyebrow?: T;
   largeText?: T;
