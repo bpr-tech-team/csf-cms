@@ -65,6 +65,7 @@ export const FormBlock: React.FC<
         BlockSpacingProps
 > = (props) => {
     const {
+        anchorId,
         sectionSpacing,
         spacingTop,
         spacingBottom,
@@ -204,7 +205,7 @@ export const FormBlock: React.FC<
                     isHomepageDark ? "text-paper-0" : "text-foreground",
                 )}
                 data-theme={isHomepageDark ? "dark" : "light"}
-                id={isHomepageDark ? "kontakt" : undefined}
+                id={anchorId || undefined}
             >
                 <div
                     className={cn(

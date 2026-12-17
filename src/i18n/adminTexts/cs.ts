@@ -493,6 +493,11 @@ export const csfAdminCs = {
             thumbnailAlt: "Flexibilní obsah",
         },
         formBlock: {
+            anchorId: {
+                label: "ID kotvy",
+                description:
+                    "Odkazy na #<kotva> posunou stránku k tomuto formuláři, např. kontakt.",
+            },
             appearance: {
                 label: "Vzhled",
                 options: {
@@ -614,6 +619,11 @@ export const csfAdminCs = {
                     label: "URL partnera",
                 },
                 label: "Partneři",
+            },
+            staticRow: {
+                label: "Statická řada (bez animace)",
+                description:
+                    "Zobrazí všechna loga v řadě na střed místo posuvného pásu.",
             },
             duration: {
                 description: "Délka jednoho průchodu v sekundách.",

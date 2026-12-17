@@ -57,9 +57,21 @@ export const LogoMarquee: Block = {
             required: true,
         },
         {
+            name: "staticRow",
+            type: "checkbox",
+            defaultValue: false,
+            label: adminText("csf:blocks:logoMarquee:staticRow:label"),
+            admin: {
+                description: adminText(
+                    "csf:blocks:logoMarquee:staticRow:description",
+                ),
+            },
+        },
+        {
             name: "duration",
             type: "number",
             admin: {
+                condition: (_, siblingData) => !siblingData?.staticRow,
                 description: adminText(
                     "csf:blocks:logoMarquee:duration:description",
                 ),
@@ -75,6 +87,9 @@ export const LogoMarquee: Block = {
             type: "checkbox",
             defaultValue: true,
             label: adminText("csf:blocks:logoMarquee:pauseOnHover:label"),
+            admin: {
+                condition: (_, siblingData) => !siblingData?.staticRow,
+            },
         },
     ],
     labels: {

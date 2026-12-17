@@ -498,6 +498,7 @@ export interface BranchDetailsBlock {
 export interface FormBlock {
   spacingTop?: ('auto' | 'none' | 'compact' | 'normal' | 'large') | null;
   spacingBottom?: ('auto' | 'none' | 'compact' | 'normal' | 'large') | null;
+  anchorId?: string | null;
   appearance?: ('default' | 'homepageDark') | null;
   eyebrow?: string | null;
   largeText?: boolean | null;
@@ -833,7 +834,8 @@ export interface LogoMarqueeBlock {
     url?: string | null;
     id?: string | null;
   }[];
-  duration: number;
+  staticRow?: boolean | null;
+  duration?: number | null;
   pauseOnHover?: boolean | null;
   id?: string | null;
   blockName?: string | null;
@@ -2152,6 +2154,7 @@ export interface BranchDetailsBlockSelect<T extends boolean = true> {
 export interface FormBlockSelect<T extends boolean = true> {
   spacingTop?: T;
   spacingBottom?: T;
+  anchorId?: T;
   appearance?: T;
   eyebrow?: T;
   largeText?: T;
@@ -2296,6 +2299,7 @@ export interface LogoMarqueeBlockSelect<T extends boolean = true> {
         url?: T;
         id?: T;
       };
+  staticRow?: T;
   duration?: T;
   pauseOnHover?: T;
   id?: T;

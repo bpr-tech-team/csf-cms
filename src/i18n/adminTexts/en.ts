@@ -491,6 +491,11 @@ export const csfAdminEn: CsfAdminTexts = {
             thumbnailAlt: "Flexible content",
         },
         formBlock: {
+            anchorId: {
+                label: "Anchor ID",
+                description:
+                    "Links to #<anchor> scroll to this form, e.g. kontakt.",
+            },
             appearance: {
                 label: "Appearance",
                 options: {
@@ -612,6 +617,11 @@ export const csfAdminEn: CsfAdminTexts = {
                     label: "Partner URL",
                 },
                 label: "Partners",
+            },
+            staticRow: {
+                label: "Static row (no animation)",
+                description:
+                    "Shows all logos in a centred row instead of a scrolling strip.",
             },
             duration: {
                 description: "Duration of one complete pass in seconds.",

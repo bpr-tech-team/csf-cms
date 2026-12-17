@@ -8,6 +8,10 @@
     }
 }
 
+.staticRow {
+    mix-blend-mode: lighten;
+}
+
 .marquee {
     animation: marquee var(--homepage-marquee-duration) linear infinite;
     mix-blend-mode: lighten;
@@ -31,7 +35,8 @@
         flex-basis: 8rem;
     }
 
-    .logoGroup[aria-hidden="true"] {
+    .logoGroup[aria-hidden="true"],
+    .logoGroup > [data-logo-copy] {
         display: none;
     }
 }
