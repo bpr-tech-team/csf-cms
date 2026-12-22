@@ -16,6 +16,11 @@ const mocks = vi.hoisted(() => ({
 vi.mock("next/headers", () => ({
     draftMode: async () => ({ isEnabled: false }),
 }));
+vi.mock("next/navigation", () => ({
+    permanentRedirect: (path: string) => {
+        throw new Error(`308 ${path}`);
+    },
+}));
 vi.mock("@payload-config", () => ({ default: {} }));
 vi.mock("@/utilities/findPageBySlug", () => ({
     findPageBySlug: mocks.findPageBySlug,
@@ -124,6 +129,58 @@ beforeEach(() => {
 afterEach(() => {
     cleanup();
     vi.clearAllMocks();
+});
+
+describe("page address", () => {
+    const service = {
+        ...page(null),
+        slug: "it-sluzby",
+        pageType: "service",
+    } as Page;
+    const renderAt = (
+        locale: "cs" | "en",
+        slug: string,
+        pageType?: Page["pageType"],
+    ) =>
+        renderTree(
+            PageTemplate({
+                locale,
+                params: Promise.resolve({ slug }),
+                pageType,
+            }),
+        );
+
+    it("redirects a legacy address to the canonical one", async () => {
+        mocks.findPageBySlug.mockResolvedValue(service);
+
+        await expect(renderAt("cs", "it-sluzby")).rejects.toThrow(
+            "308 /sluzby/it-sluzby",
+        );
+        expect(mocks.findPageBySlug).toHaveBeenCalledWith(
+            expect.objectContaining({
+                pageTypes: ["standard", "service", "computer"],
+            }),
+        );
+    });
+
+    it("redirects a default-locale slug to the localized one", async () => {
+        mocks.findPageBySlug.mockResolvedValue({
+            ...service,
+            slug: "it-services",
+        });
+
+        await expect(renderAt("en", "it-sluzby", "service")).rejects.toThrow(
+            "308 /en/services/it-services",
+        );
+    });
+
+    it("renders the canonical address, also with an encoded slug", async () => {
+        mocks.findPageBySlug.mockResolvedValue({ ...service, slug: "čš ř" });
+
+        await renderAt("cs", "čš ř", "service");
+
+        expect(screen.getByText("Page content")).toBeTruthy();
+    });
 });
 
 describe("page footer", () => {

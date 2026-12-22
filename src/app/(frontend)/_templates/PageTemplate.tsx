@@ -12,12 +12,13 @@ import { defaultLocale, withLocalePrefix } from "@/i18n/config";
 import { generateMeta } from "@/utilities/generateMeta";
 import configPromise from "@payload-config";
 import { draftMode } from "next/headers";
-import { notFound } from "next/navigation";
+import { permanentRedirect } from "next/navigation";
 import React, { cache } from "react";
 import { getPayload } from "payload";
 import { findPageBySlug } from "@/utilities/findPageBySlug";
 import {
     getPagePath,
+    getPageTypesByRoutePrefix,
     pagePathPrefixes,
     type PageType,
 } from "@/utilities/getPagePath";
@@ -85,9 +86,9 @@ export async function PageTemplate({
     }
 
     const canonicalPath = getPagePath(page, locale);
-    // Proxy handles aliases before ISR. Never render a duplicate if it is
-    // bypassed (for example during draft preview).
-    if (url !== canonicalPath) notFound();
+    // Old addresses and fallback-language slugs. ISR caches the redirect like a
+    // page, and publishing invalidates it together with the canonical path.
+    if (url !== canonicalPath) permanentRedirect(canonicalPath);
 
     const { layout } = page;
     const firstBlock = layout[0];
@@ -151,7 +152,10 @@ const resolvePageRoute = cache(
         const page = await findPageBySlug({
             locale,
             slug: slug ?? "home",
-            pageTypes: [pageType],
+            pageTypes:
+                slug === undefined
+                    ? [pageType]
+                    : getPageTypesByRoutePrefix(prefix, locale),
             draft,
         });
         return { page, url };
