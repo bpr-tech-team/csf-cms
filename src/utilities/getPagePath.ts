@@ -20,10 +20,16 @@ const legacyPrefixes = {
     post: { cs: [], en: [] },
 } satisfies Record<PageType, Record<AppLocale, string[]>>;
 
-export const getPageRoutePrefixes = (pageType: PageType, locale: AppLocale) => [
+const getPageRoutePrefixes = (pageType: PageType, locale: AppLocale) => [
     pagePathPrefixes[pageType][locale],
     ...legacyPrefixes[pageType][locale],
 ];
+
+// Page types whose canonical or legacy address uses the prefix.
+export const getPageTypesByRoutePrefix = (prefix: string, locale: AppLocale) =>
+    (Object.keys(pagePathPrefixes) as PageType[]).filter((type) =>
+        getPageRoutePrefixes(type, locale).includes(prefix),
+    );
 
 type PagePathInput = {
     slug?: string | null;
