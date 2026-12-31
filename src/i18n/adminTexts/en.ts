@@ -811,6 +811,9 @@ export const csfAdminEn: CsfAdminTexts = {
             sectionHeading: {
                 label: "Section heading",
             },
+            intro: {
+                label: "Introductory text",
+            },
             heading: {
                 label: "Content heading",
             },

@@ -813,6 +813,9 @@ export const csfAdminCs = {
             sectionHeading: {
                 label: "Nadpis celého bloku",
             },
+            intro: {
+                label: "Úvodní text",
+            },
             heading: {
                 label: "Nadpis obsahu",
             },

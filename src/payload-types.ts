@@ -972,6 +972,21 @@ export interface SplitContentBlock {
         id?: string | null;
       }[]
     | null;
+  intro?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
   divider?: ('none' | 'line') | null;
   heading: string;
   icon: ContentIcon;
@@ -2436,6 +2451,7 @@ export interface SplitContentBlockSelect<T extends boolean = true> {
         text?: T;
         id?: T;
       };
+  intro?: T;
   divider?: T;
   heading?: T;
   icon?: T | ContentIconSelect<T>;

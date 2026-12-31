@@ -51,6 +51,7 @@ import * as migration_20261213_090543_payload_3_96_0 from "./20261213_090543_pay
 import * as migration_20261213_114839_disable_media_folders from "./20261213_114839_disable_media_folders";
 import * as migration_20261217_152206_form_anchor_id from "./20261217_152206_form_anchor_id";
 import * as migration_20261217_152954_logo_marquee_static_row from "./20261217_152954_logo_marquee_static_row";
+import * as migration_20261231_085444_split_content_intro from "./20261231_085444_split_content_intro";
 
 export const migrations = [
     {
@@ -317,5 +318,10 @@ export const migrations = [
         up: migration_20261217_152954_logo_marquee_static_row.up,
         down: migration_20261217_152954_logo_marquee_static_row.down,
         name: "20261217_152954_logo_marquee_static_row",
+    },
+    {
+        up: migration_20261231_085444_split_content_intro.up,
+        down: migration_20261231_085444_split_content_intro.down,
+        name: "20261231_085444_split_content_intro",
     },
 ];
