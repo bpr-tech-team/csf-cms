@@ -21,6 +21,7 @@ export const SplitContentBlock = ({
     anchorId,
     heading,
     icon,
+    intro,
     highlightedTexts,
     media,
     mediaPosition,
@@ -56,6 +57,19 @@ export const SplitContentBlock = ({
                                 text={sectionHeading}
                             />
                         </h2>
+                        {intro ? (
+                            <RichText
+                                locale={locale}
+                                className={cn(
+                                    "mx-0 mt-6 max-w-3xl text-body-md leading-7 [&_a]:font-medium [&_a]:underline [&_a]:underline-offset-4 [&_p:first-child]:mt-0 [&_p:last-child]:mb-0",
+                                    isDark
+                                        ? "text-paper-0/85 [&_a]:text-paper-0"
+                                        : "text-neutral-secondary [&_a]:text-ink-950",
+                                )}
+                                data={intro}
+                                enableGutter={false}
+                            />
+                        ) : null}
                         {divider !== "none" ? (
                             <SectionDivider className="mt-8" />
                         ) : null}
