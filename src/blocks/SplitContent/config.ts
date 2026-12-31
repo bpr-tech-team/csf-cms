@@ -59,6 +59,15 @@ export const SplitContent: Block = {
         highlightedTextsField({
             condition: (_, { sectionHeading } = {}) => Boolean(sectionHeading),
         }),
+        {
+            name: "intro",
+            type: "richText",
+            admin: {
+                condition: (_, { sectionHeading } = {}) =>
+                    Boolean(sectionHeading),
+            },
+            label: adminText("csf:blocks:splitContent:intro:label"),
+        },
         sectionDividerField("line"),
         {
             name: "heading",
